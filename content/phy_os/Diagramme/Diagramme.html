@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="test.css">
+
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+  <div class="card">
+
+    <h1>s-t, v-t und a-t Diagramme</h1>
+
+
+
+
+
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500" role="img" aria-label="Animierter Liniengraph" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <clipPath id="blob">
+      <path id="shape" d="M250 25 C360 20 460 90 472 210 C484 330 420 450 290 475 C170 498 40 430 28 300 C16 170 90 30 250 25 Z"/>
+    </clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a2150"/>
+      <stop offset="1" stop-color="#0f1226"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4de1ff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#4de1ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b57bff"/>
+      <stop offset="1" stop-color="#4de1ff"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Figur: organische Form, kein Hintergrund drumherum -->
+  <use href="#shape" fill="url(#bg)"/>
+  <use href="#shape" fill="none" stroke="#b57bff" stroke-width="5" stroke-linejoin="round"/>
+
+  <g clip-path="url(#blob)">
+    <!-- Raster -->
+    <g stroke="#ffffff" stroke-opacity=".12" stroke-width="1.5">
+      <path d="M0 140H500M0 220H500M0 300H500M0 380H500"/>
+      <path d="M110 0V500M190 0V500M270 0V500M350 0V500M430 0V500"/>
+    </g>
+    <!-- Achsen -->
+    <path d="M85 90V400H440" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Fl�che unter der Kurve -->
+    <path d="M100 360 C140 360 150 280 190 280 S250 330 290 260 S350 170 390 200 S420 150 430 140 V400 H100 Z" fill="url(#area)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.15;0.5;0.9;1" dur="6s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- Kurve, die sich zeichnet -->
+    <path id="curve" d="M100 360 C140 360 150 280 190 280 S250 330 290 260 S350 170 390 200 S420 150 430 140"
+          fill="none" stroke="url(#line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"
+          pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" filter="url(#glow)">
+      <animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;0.5;0.9;1" dur="6s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- Wandernder Punkt mit Puls -->
+    <g>
+      <animateMotion dur="6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0" keyTimes="0;0.5;0.9;1">
+        <mpath href="#curve"/>
+      </animateMotion>
+      <circle r="8" fill="#fff"/>
+      <circle r="8" fill="none" stroke="#4de1ff" stroke-width="3">
+        <animate attributeName="r" values="8;22" dur="1.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values=".9;0" dur="1.2s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiMWVhZjY3Mi1hYzYxLTRkNWMtYjA0NC00MjQ3NWNiN2JhZTQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaA/GojV4cGM7gyHlEK9FwK4AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmZDQ2NWQ5NC1mNTBkLTRiYTMtYTEwMS1iYmViM2VlNGYzMzNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoW2n2tsfZg0v0pzVbAiCpZwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg/IulRpFdA4y1Q6pEwTOd76A647PdBru0U2rKmRnEevSkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKdhQX2NzXTeaWtU8+R8fuIAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIK5c2Jz44BUOVxo7qO7m+ijQc5fPspND2kPdKhUVa47+ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQwWZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmIxZWFmNjcyLWFjNjEtNGQ1Yy1iMDQ0LTQyNDc1Y2I3YmFlNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjYxYzUzMDJlLTAyMTktNGZjMy04ZWQ3LTY5YzBhOGExOGIwZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD8i6VGkV0DjLVDqkTBM53voDrjs90Gu7RTasqZGcR69KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggkCwc9ay+UHPSKW1dpcO3s2AJzNJUSCoomxu1kgssXpSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggdPN5OjDHX8ky3v4FXf5/ZdypeiSy2vKIhPc7LZbdU190Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIjpQUl1jN8/Zt1XPR3+21HAr7k4oJt3l/o58Tdn7c6RG0K5zcAxz65Wqs6EZZ9mYAJ9zyfw5r7uznC96qxHiso=</c2pa:manifest></metadata></svg>
+
+
+
+
+<div class="widget">
+
+      <h2>Zeit-Ort-Diagramm: </h2>
+
+
+<p>
+
+<ul dir="ltr">
+<li>beschreibt, an welchem Ort x sich ein  Gegenstand zum Zeitpunkt t befindet</li>
+<li>wenn die Steigung m > 0, dann bewegt sich der Gegenstand vorw&auml;rts</li>
+<li>wenn m <0, dann bewegt sich der Gegenstand r&uuml;ckw&auml;rts</li>
+<li>bei m = 0 findet keine Bewegung statt</li>
+<li>je gr&ouml;&szlig;er |m|, desto gr&ouml;&szlig;er auch die Geschwindigkeit v</li>
+</ul>
+
+</p>
+    </div>
+ <div class="widget">
+    <h2>Zeit-Geschwindigkeit-Diagramm:</h2>
+
+<p>
+
+<ul>
+<li>beschreibt, welche Geschwindigkeit v ein Gegenstand  zum Zeitpunkt t besitzt</li>
+<li>Steigung m > 0 &rarr; positive Beschleunigung</li>
+<li>m < 0 &rarr; negative Beschleunigung (K&ouml;rper wird abgebremst)</li>
+<li>m = 0 &rarr; v konstant (gleichf&ouml;rmige Bewegung)</li>
+<li>wenn m = 0 und f(x) = 0, dann ruht der Gegenstand (v=0)</li>
+<li>die Steigung Des v-t-Diagramms beschreibt eine Zu- oder Abnahme der Geschwindigkeit durch Beschleunigung a </li>
+</ul>
+
+</p>
+</div>
+
+ <div class="widget">
+
+<h2>Zeit-Beschleunigung-Diagramm:</h2>
+
+<p>
+
+<ul>
+<li>beschreibt die Beschleunigung a (&Auml;nderungsrate der Geschwindigkeit) zum Zeitpunkt </li>
+<li>a > 0 &rarr; die Geschwindigkeit nimmt zu</li>
+<li>a < 0 &rarr; die Geschwindigkeit nimmt ab</li>
+<li>a = 0 &rarr; die Geschwindigkeit bleibt konstant</li>
+</ul>
+
+</p>
+</div>
+
+
+
+<div class="card">
+
+    <h2>Zusammenh&auml;nge zwischen den Diagrammen:</h2>
+
+<p>Ort s(t), Geschwindigkeit v(t) und Beschleunigung a(t)
+h&auml;ngen &uuml;ber Ableitung und Integration zusammen: v(t) = s'(t)
+und a(t) = v'(t) = s"(t). Umgekehrt ist s eine Stammfunktion von v
+und v eine Stammfunktion von a.
+Das macht die Analyse einfacher: </p>
+
+<ul>
+<li>a(t) ist die Steigung von v(t), und v(t) ist die Steigung von s(t).</li>
+<li>Die orientierte Fl&auml;che unter v(t) zwischen t1 und t2 ergibt die Orts&auml;nderung s(t2) - s(t1).
+Die Fl&auml;che unter a(t) ergibt entsprechend die Geschwindigkeits&auml;nderung v(t2) - v(t1).</li>
+</ul>
+  <p>Um eine Bewegung in den verschiedenen Diagrammen zu deuten,
+  betrachtet man vorallem
+  <b>Nullstellen</b>,<b> Extremstellen</b> und <b>Wendepunkte</b>.
+  <p></p>Dabei hilft die NEW-Regel:
+
+<p></p>
+
+
+<table width="100%" border="1" cellpadding="0" cellspacing="2">
+ <tr>
+  <td>F(x)</td>
+  <td>s(t)</td>
+  <td>N</td>
+  <td>E</td>
+  <td>W</td>
+  <td></td>
+  <td></td>
+ </tr>
+ <tr>
+  <td>f(x)</td>
+  <td>v(t)</td>
+  <td></td>
+  <td>N</td>
+  <td>E</td>
+  <td>W</td>
+  <td></td>
+ </tr>
+ <tr>
+  <td>f'(x)</td>
+  <td>a(t)</td>
+  <td></td>
+  <td></td>
+  <td>N</td>
+  <td>E</td>
+  <td>W</td>
+ </tr>
+</table>
+
+
+<p>N - Nullstelle</p>
+<p>E - Extremstelle</p>
+<p>W - Wendepunkt</p>
+
+</div>
+
+
+<div class="widget bergstrasse">
+
+<style>
+  /* Alle Regeln sind auf .bergstrasse begrenzt, damit sie sich nicht mit
+     dem Rest der Seite (test.css) ueberschneiden. Ecken/Radien sind an
+     .card / .widget / span.box aus test.css angepasst. */
+  .bergstrasse{
+    --bg-deep:#12161f;
+    --bg-panel:#1a2130;
+    --bg-panel-2:#212a3c;
+    --line:rgba(238,241,246,0.10);
+    --line-strong:rgba(238,241,246,0.22);
+    --ink:#eef1f6;
+    --ink-dim:#93a1b6;
+    --ink-faint:#5c6a80;
+    --amber:#eaa64a;
+    --amber-dim:#a97a3c;
+    --teal:#49bfae;
+    --rose:#e5708a;
+    --sky-top:#212a52;
+    --sky-mid:#5a4a7a;
+    --sky-bottom:#e2874f;
+    --radius:3vw;        /* wie .card / .widget in test.css */
+    --radius-sm:10px;    /* wie span.box in test.css */
+    --border-line:#666666; /* Rahmenfarbe wie im Rest der Seite */
+    font-size:16px;
+
+    /* Hintergrund/Padding bewusst NICHT gesetzt: so greift automatisch der
+       violette Verlauf + 40px Padding von test.css' .widget-Regel, genau wie
+       bei den anderen Widgets auf der Seite - das sorgt fuer ein einheitliches
+       Erscheinungsbild.
+       Radius/Rand aber erzwingen wir mit !important: da dieses Widget als Kind
+       von .container (statt direkt von .card) im DOM steht, wuerde test.css'
+       "border-radius: inherit" sonst vom ungestylten .container erben (0px,
+       eckig) statt vom .card - das war der eckige, unpassende Kasten. */
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    overflow:hidden;
+    width:100%;
+    border-radius:var(--radius) !important;
+    border:3px solid var(--border-line) !important;
+  }
+  .bergstrasse *{box-sizing:border-box;}
+  /* test.css setzt fuer alle divs innerhalb von .card ein padding:10px -
+     das wuerde Canvas/HUD verschieben, daher hier zurueckgesetzt. */
+  .bergstrasse div{padding:0;}
+  .bergstrasse .app{
+    width:100%;
+    max-width:920px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .bergstrasse header{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .bergstrasse .eyebrow{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px;
+    letter-spacing:0.22em;
+    color:var(--amber);
+    text-transform:uppercase;
+  }
+  .bergstrasse h1{
+    margin:0;
+    font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif;
+    font-weight:600;
+    font-size:clamp(28px,5vw,40px);
+    letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+  .bergstrasse .sub{
+    margin:0;
+    color:var(--ink-dim);
+    font-size:14.5px;
+    max-width:60ch;
+    line-height:1.5;
+  }
+
+  /* Tabs */
+  .bergstrasse nav.tabs{
+    display:flex;
+    gap:4px;
+    background:var(--bg-panel);
+    border:1px solid var(--border-line);
+    border-radius:var(--radius-sm);
+    padding:4px;
+    flex-wrap:wrap;
+  }
+  .bergstrasse nav.tabs button{
+    flex:1 1 auto;
+    min-width:110px;
+    border:none;
+    background:transparent;
+    color:var(--ink-dim);
+    font-size:13px;
+    font-weight:600;
+    padding:9px 14px;
+    border-radius:var(--radius-sm);
+    cursor:pointer;
+    transition:background .18s ease, color .18s ease;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    letter-spacing:0.01em;
+  }
+  .bergstrasse nav.tabs button .dot{
+    display:inline-block;
+    width:7px;height:7px;
+    border-radius:50%;
+    margin-right:7px;
+    background:currentColor;
+    opacity:.55;
+  }
+  .bergstrasse nav.tabs button.active{
+    background:var(--bg-panel-2);
+    color:var(--ink);
+  }
+  .bergstrasse nav.tabs button[data-tab="s"].active{ color:var(--amber); }
+  .bergstrasse nav.tabs button[data-tab="v"].active{ color:var(--teal); }
+  .bergstrasse nav.tabs button[data-tab="a"].active{ color:var(--rose); }
+  .bergstrasse nav.tabs button[data-tab="all"].active{ color:var(--ink); }
+  .bergstrasse nav.tabs button:hover{ color:var(--ink); }
+  .bergstrasse nav.tabs button:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+
+  /* Stage */
+  .bergstrasse .stage-wrap{
+    background:var(--bg-panel);
+    border:1px solid var(--border-line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .bergstrasse .stage{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9.5;
+    background:var(--bg-panel);
+  }
+  .bergstrasse canvas#scene{
+    display:block;
+    width:100%;
+    height:100%;
+    background:transparent;
+  }
+
+  /* HUD */
+  .bergstrasse .hud{
+    position:absolute;
+    top:12px;
+    left:12px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    pointer-events:none;
+  }
+  .bergstrasse .hud .chip{
+    background:rgba(18,22,31,0.72);
+    backdrop-filter:blur(3px);
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius-sm);
+    padding:6px 10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;
+    line-height:1.15;
+  }
+  .bergstrasse .hud .chip .k{ color:var(--ink-faint); display:block; font-size:9.5px; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:2px;}
+  .bergstrasse .hud .chip .v{ color:var(--ink); font-size:15px; font-weight:600; }
+  .bergstrasse .hud .chip.s .v{ color:var(--amber); }
+  .bergstrasse .hud .chip.v .v{ color:var(--teal); }
+  .bergstrasse .hud .chip.a .v{ color:var(--rose); }
+
+  .bergstrasse .banner{
+    position:absolute;
+    left:50%;
+    top:14px;
+    transform:translate(-50%,-8px);
+    background:rgba(18,22,31,0.88);
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius-sm);
+    padding:8px 16px;
+    font-size:13px;
+    color:var(--ink);
+    opacity:0;
+    transition:opacity .3s ease, transform .3s ease;
+    pointer-events:none;
+    text-align:center;
+    max-width:80%;
+  }
+  .bergstrasse .banner.show{ opacity:1; transform:translate(-50%,0); }
+  .bergstrasse .banner strong{ color:var(--amber); }
+
+  .bergstrasse .graph-note{
+    padding:10px 16px 4px;
+    font-size:13px;
+    color:var(--ink-dim);
+    line-height:1.5;
+    border-top:1px solid var(--line);
+  }
+  .bergstrasse .graph-note b{ color:var(--ink); font-weight:600; }
+
+  /* Controls */
+  .bergstrasse .controls{
+    display:flex;
+    justify-content:center;
+    padding:2px 2px;
+  }
+  .bergstrasse #resetBtn{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-weight:700;
+    font-size:12.5px;
+    letter-spacing:0.02em;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--border-line);
+    padding:11px 22px;
+    cursor:pointer;
+    background:var(--bg-panel);
+    color:var(--ink-dim);
+    transition:color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .bergstrasse #resetBtn:hover{ color:var(--ink); border-color:var(--amber); background:var(--bg-panel-2); }
+  .bergstrasse .controls-hint{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--ink-faint);
+    margin-top:-4px;
+  }
+
+  .bergstrasse footer{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    font-size:11.5px;
+    color:var(--ink-faint);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    padding-top:2px;
+  }
+  .bergstrasse footer .legend{ display:flex; gap:14px; flex-wrap:wrap;}
+  .bergstrasse footer .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .bergstrasse footer .legend i{ width:9px;height:9px;border-radius:2px; display:inline-block; }
+
+  @media (max-width:520px){
+    .bergstrasse .hud .chip{ padding:5px 8px; }
+    .bergstrasse .controls button{ padding:14px 8px; font-size:12px; }
+  }
+</style>
+
+
+
+
+<div class="app">
+
+  <header>
+    <h1>Die Bergstra&szlig;e</h1>
+    <p class="sub">Eine Familie f&auml;hrt im Urlaub mit dem Auto in die Berge. Auf dem Weg brauchen sie aber unterschiedlich lange um die Aussicht aus dem Fenster zu genie&szlig;en (manchmal fahren sie sogar ein paar Meter in die Gegenrichtung, um Fotos zu machen). Dies &auml;u&szlig;ert sich in einer Geschwindigkeitsschwankung.
+    Beobachte, wie sich Ort, Geschwindigkeit und Beschleunigung &uuml;ber die Zeit ver&auml;ndern, und wechsle jederzeit die Ansicht, um die Fahrt als Diagramm zu lesen.</p>
+  </header>
+  <div class="tabs" id="tabs">
+    <button data-tab="fahrt" class="active"><span class="dot"></span>Fahrt</button>
+    <button data-tab="s"><span class="dot"></span>Ort-Zeit</button>
+    <button data-tab="v"><span class="dot"></span>Geschw.-Zeit</button>
+    <button data-tab="a"><span class="dot"></span>Beschl.-Zeit</button>
+    <button data-tab="all"><span class="dot"></span>Alle zusammen</button>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <canvas id="scene"></canvas>
+      <div class="hud" id="hud">
+        <div class="chip"><span class="k">Zeit t</span><span class="v" id="hud-t">0.0 s</span></div>
+        <div class="chip s"><span class="k">Ort s</span><span class="v" id="hud-s">0 m</span></div>
+        <div class="chip v"><span class="k">Geschw. v</span><span class="v" id="hud-v">0.0 m/s</span></div>
+        <div class="chip a"><span class="k">Beschl. a</span><span class="v" id="hud-a">0.00 m/s&sup2;</span></div>
+      </div>
+      <div class="banner" id="banner"></div>
+    </div>
+    <p class="graph-note" id="graphNote" style="display:none;"></p>
+  </div>
+
+  <div class="controls" id="driveControls">
+    <button id="resetBtn"> Neue Fahrt starten</button>
+  </div>
+  <p class="controls-hint" id="controlsHint">Automatische Fahrt: keine Steuerung n&ouml;tig, lehn dich zur&uuml;ck und lies die Diagramme.</p>
+
+  <footer>
+    <span>Modell: konstantes Grundtempo mit leichter, nat&uuml;rlicher Schwankung</span>
+    <span class="legend">
+      <span><i style="background:var(--amber)"></i>s(t)</span>
+      <span><i style="background:var(--teal)"></i>v(t)</span>
+      <span><i style="background:var(--rose)"></i>a(t)</span>
+    </span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- DOM ----------
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const stage = document.getElementById('stage');
+  const tabsNav = document.getElementById('tabs');
+  const bannerEl = document.getElementById('banner');
+  const graphNote = document.getElementById('graphNote');
+  const hudEl = document.getElementById('hud');
+  const resetBtn = document.getElementById('resetBtn');
+  const hudT = document.getElementById('hud-t');
+  const hudS = document.getElementById('hud-s');
+  const hudV = document.getElementById('hud-v');
+  const hudA = document.getElementById('hud-a');
+
+  // ---------- Konstanten ----------
+  const BASE_SPEED = 15;       // m/s — vorgegebenes Grundtempo (~54 km/h)
+  const VAR_A1 = 6.5, VAR_W1 = 0.24;   // starke, langsame Schwankung
+  const VAR_A2 = 3.4, VAR_W2 = 0.55;   // mittlere Schwankung
+  const VAR_A3 = 1.8, VAR_W3 = 1.05;   // schnelle, kleine Schwankung
+  const REVERSE_CHANCE = 0.4;  // Wahrscheinlichkeit (40%), dass eine Fahrt rückwärts geht
+  const REVERSE_DEPTH = 24;    // wie stark v bei der Rückwärtsphase einbricht
+  const REVERSE_WIDTH = 1.1;   // Breite der Rückwärtsphase (s)
+  const TRACK_LENGTH = 1900;   // Meter (Sicherheitsgrenze)
+  const STOP_TIME = 15;        // Sekunden — Fahrt stoppt automatisch hier
+
+  const COLORS = { s:'#eaa64a', v:'#49bfae', a:'#e5708a' };
+
+  // ---------- Terrain ----------
+  function terrain(x){
+    return 150
+      + 55*Math.sin(x/260)
+      + 30*Math.sin(x/108 + 1.3)
+      + 13*Math.sin(x/44 + 0.6);
+  }
+  function slope(x){
+    const d = 0.6;
+    return (terrain(x+d) - terrain(x-d)) / (2*d);
+  }
+
+  // ---------- Zustand ----------
+  let driveCount = 0;
+  let phase1, phase2, phase3, hasReverse, reverseCenter;
+
+  let axisRange = { s:{min:0,max:1}, v:{min:0,max:1}, a:{min:0,max:1} };
+
+  function planRun(){
+    driveCount++;
+    phase1 = Math.random()*Math.PI*2;
+    phase2 = Math.random()*Math.PI*2;
+    phase3 = Math.random()*Math.PI*2;
+    hasReverse = Math.random() < REVERSE_CHANCE;
+    reverseCenter = 5 + Math.random()*5;   // Rückwärtsphase irgendwo zwischen t=5s und t=10s
+    computeAxisRanges();   // feste Achsen: einmal pro Fahrt im Voraus berechnen
+  }
+
+  // Berechnet die y-Achsen-Grenzen für s, v und a im Voraus, indem der
+  // gesamte (deterministische) Geschwindigkeits-/Beschleunigungsverlauf der
+  // kommenden Fahrt simuliert wird. So bleibt die Skala während der ganzen
+  // Fahrt fest und ist von Anfang an groß genug ausgelegt.
+  function computeAxisRanges(){
+    const steps = 400;
+    const dt = STOP_TIME / steps;
+    let s = 0, vPrev = targetSpeed(0);
+    let sMin = 0, sMax = 0;
+    let vMin = vPrev, vMax = vPrev;
+    let aMin = targetAccel(0), aMax = aMin;
+
+    for(let i=1; i<=steps; i++){
+      const t = i*dt;
+      const vNew = targetSpeed(t);
+      const aVal = targetAccel(t);
+      s += (vPrev+vNew)/2*dt;
+      if(s < sMin) sMin = s;
+      if(s > sMax) sMax = s;
+      if(vNew < vMin) vMin = vNew;
+      if(vNew > vMax) vMax = vNew;
+      if(aVal < aMin) aMin = aVal;
+      if(aVal > aMax) aMax = aVal;
+      vPrev = vNew;
+      if(s >= TRACK_LENGTH){ s = TRACK_LENGTH; sMax = Math.max(sMax, s); break; }
+    }
+
+    function withPadding(mn, mx){
+      mn = Math.min(0, mn);
+      mx = Math.max(0.001, mx);
+      const pad = (mx-mn)*0.15 || 1;
+      return { min: mn-pad, max: mx+pad };
+    }
+
+    axisRange = {
+      s: withPadding(sMin, sMax),
+      v: withPadding(vMin, vMax),
+      a: withPadding(aMin, aMax)
+    };
+  }
+
+  planRun();
+
+  // Vorgegebenes Tempoprofil: Grundtempo + mehrere Schwankungen (+ ggf. Rückwärtsphase)
+  function targetSpeed(t){
+    let v = BASE_SPEED
+      + VAR_A1*Math.sin(VAR_W1*t + phase1)
+      + VAR_A2*Math.sin(VAR_W2*t + phase2)
+      + VAR_A3*Math.sin(VAR_W3*t + phase3);
+    if(hasReverse){
+      const dt = t - reverseCenter;
+      v -= REVERSE_DEPTH * Math.exp(-(dt*dt)/(2*REVERSE_WIDTH*REVERSE_WIDTH));
+    }
+    return v;
+  }
+  function targetAccel(t){
+    let a = VAR_A1*VAR_W1*Math.cos(VAR_W1*t + phase1)
+          + VAR_A2*VAR_W2*Math.cos(VAR_W2*t + phase2)
+          + VAR_A3*VAR_W3*Math.cos(VAR_W3*t + phase3);
+    if(hasReverse){
+      const dt = t - reverseCenter;
+      const gauss = Math.exp(-(dt*dt)/(2*REVERSE_WIDTH*REVERSE_WIDTH));
+      a -= REVERSE_DEPTH * gauss * ( -dt/(REVERSE_WIDTH*REVERSE_WIDTH) );
+    }
+    return a;
+  }
+
+  const v0Init = targetSpeed(0);
+  const a0Init = targetAccel(0);
+  let state = { t:0, s:0, v:v0Init, a:a0Init, finished:false };
+  let data = { t:[0], s:[0], v:[v0Init], a:[a0Init] };
+  let activeTab = 'fahrt';
+  let lastFrame = null;
+  let carBob = 0;
+
+  function reset(){
+    planRun();
+    const v0 = targetSpeed(0);
+    state = { t:0, s:0, v:v0, a:targetAccel(0), finished:false };
+    data = { t:[0], s:[0], v:[v0], a:[targetAccel(0)] };
+    // Bewusst kein Hinweis-Popup mehr
+
+  }
+
+  function showBanner(html, persistent){
+    bannerEl.innerHTML = html;
+    bannerEl.classList.add('show');
+    if(!persistent){
+      clearTimeout(showBanner._t);
+      showBanner._t = setTimeout(hideBanner, 3200);
+    }
+  }
+  function hideBanner(){ bannerEl.classList.remove('show'); }
+
+  // ---------- Bewegungs-Schritt (automatisches Tempoprofil) ----------
+  function step(dt){
+    if(state.finished || dt <= 0) return;
+    const vOld = state.v;
+    const vNew = targetSpeed(state.t + dt);   // darf negativ sein (Rückwärtsfahrt)
+    const aActual = (vNew - vOld) / dt;
+
+    state.s += (vOld + vNew)/2 * dt;   // Trapez-Integration für die Strecke
+    state.t += dt;
+    state.v = vNew;
+    state.a = aActual;
+
+    if(state.t >= STOP_TIME){
+      state.t = STOP_TIME;
+      state.finished = true;
+<!--      showBanner(`⏱ <strong>Fahrt beendet</strong> nach ${STOP_TIME} s — sieh dir jetzt die Diagramme an!`, true); -->
+    } else if(state.s >= TRACK_LENGTH){
+      state.s = TRACK_LENGTH;
+      state.v = 0;
+      state.a = 0;
+      state.finished = true;
+      showBanner(`🏁 <strong>Ziel erreicht</strong> nach ${state.t.toFixed(1)} s — wechsle jetzt zu den Diagrammen!`, true);
+    }
+
+    data.t.push(state.t);
+    data.s.push(state.s);
+    data.v.push(state.v);
+    data.a.push(state.a);
+  }
+
+  resetBtn.addEventListener('click', reset);
+
+  // ---------- Tabs ----------
+  const NOTES = {
+    s: 'Die <b>Steigung</b> der Ort-Zeit-Kurve ist die Geschwindigkeit. Da das Tempo nur leicht schwankt, verläuft s(t) fast wie eine Gerade — leicht gewellt statt ganz gerade.',
+    v: 'Die <b>Fläche</b> unter der Kurve ist die zurückgelegte Strecke. Die <b>Steigung</b> ist die Beschleunigung — hier pendelt v(t) um das Grundtempo.',
+    a: 'Positive Werte: das Tempo nimmt gerade zu. Negative Werte: das Tempo nimmt gerade ab. Da die Schwankung sanft ist, bleibt a(t) klein.',
+    all: 'Alle drei Diagramme über derselben Zeitachse: vergleiche, wie ein Ausschlag in a(t) sich in der Steigung von v(t) zeigt — und ein Ausschlag in v(t) in der Steigung von s(t).'
+  };
+
+  tabsNav.addEventListener('click', e=>{
+    const btn = e.target.closest('button[data-tab]');
+    if(!btn) return;
+    activeTab = btn.dataset.tab;
+    [...tabsNav.children].forEach(b=>b.classList.toggle('active', b===btn));
+    const isFahrt = activeTab === 'fahrt';
+    hudEl.style.display = isFahrt ? 'flex' : 'none';
+    if(!isFahrt){
+      graphNote.style.display = 'block';
+      graphNote.innerHTML = NOTES[activeTab];
+    } else {
+      graphNote.style.display = 'none';
+    }
+  });
+
+  // ---------- Canvas Resize ----------
+  let W=0, H=0, DPR=1;
+  function resize(){
+    const rect = stage.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = rect.width; H = rect.height;
+    canvas.width = Math.round(W*DPR);
+    canvas.height = Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---------- Szene zeichnen ----------
+  function farRidge(xw, amp, freq, base, phase){
+    return base + amp*Math.sin(xw*freq + phase);
+  }
+
+  function drawScene(){
+    const scaleX = 3.1, scaleY = 2.35;
+    const camX = state.s;
+    const camY = terrain(camX);
+    const groundY = H*0.66;
+
+    function toScreen(xw, yw){
+      return [ W/2 + (xw-camX)*scaleX, groundY - (yw-camY)*scaleY ];
+    }
+
+    // Himmel
+    const sky = ctx.createLinearGradient(0,0,0,H*0.8);
+    sky.addColorStop(0,'#1b2144');
+    sky.addColorStop(0.55,'#4a3d68');
+    sky.addColorStop(1,'#c97a4c');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,W,H);
+
+    // Sonne
+    const sunX = W*0.74, sunY = H*0.26;
+    const sunGlow = ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,90);
+    sunGlow.addColorStop(0,'rgba(255,214,150,0.55)');
+    sunGlow.addColorStop(1,'rgba(255,214,150,0)');
+    ctx.fillStyle = sunGlow;
+    ctx.fillRect(sunX-90,sunY-90,180,180);
+    ctx.fillStyle = '#ffe3b0';
+    ctx.beginPath(); ctx.arc(sunX,sunY,20,0,Math.PI*2); ctx.fill();
+
+    // Ferne Bergketten (parallax, dekorativ)
+    drawRidgeLayer(0.05, 46, 0.0032, H*0.60, 0.0, '#33305a');
+    drawRidgeLayer(0.11, 34, 0.0055, H*0.66, 2.1, '#413a68');
+
+    // Nahes Gelände (echtes Terrain der Fahrt)
+    ctx.beginPath();
+    const step = 5;
+    let first = true;
+    for(let sx=0; sx<=W; sx+=step){
+      const xw = camX + (sx - W/2)/scaleX;
+      const yw = terrain(xw);
+      const [px,py] = toScreen(xw,yw);
+      if(first){ ctx.moveTo(px,py); first=false; } else { ctx.lineTo(px,py); }
+    }
+    ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+    const ground = ctx.createLinearGradient(0,groundY-160,0,H);
+    ground.addColorStop(0,'#3d5a4a');
+    ground.addColorStop(1,'#233426');
+    ctx.fillStyle = ground;
+    ctx.fill();
+
+    // Straßenlinie (Kontur des Terrains, wie eine Bergstraße)
+    ctx.beginPath();
+    first = true;
+    for(let sx=0; sx<=W; sx+=step){
+      const xw = camX + (sx - W/2)/scaleX;
+      const yw = terrain(xw);
+      const [px,py] = toScreen(xw,yw);
+      if(first){ ctx.moveTo(px,py); first=false; } else { ctx.lineTo(px,py); }
+    }
+    ctx.strokeStyle = '#6b7280';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(234,166,74,0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([10,10]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Zielflagge am Streckenende
+    if(camX > TRACK_LENGTH - 700){
+      const [fx,fy] = toScreen(TRACK_LENGTH, terrain(TRACK_LENGTH));
+      drawFlag(fx,fy);
+    }
+
+    // Auto
+    drawCar(camX, camY, scaleX, scaleY, groundY);
+
+    ctx.restore && ctx.restore();
+
+    function drawRidgeLayer(parallax, amp, freq, base, phase, color){
+      ctx.beginPath();
+      ctx.moveTo(0,H);
+      for(let sx=0; sx<=W; sx+=8){
+        const xw = camX*parallax + sx;
+        const yw = base + amp*Math.sin(xw*freq + phase) + 24*Math.sin(xw*freq*2.3+phase*1.7);
+        ctx.lineTo(sx, yw);
+      }
+      ctx.lineTo(W,H);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function drawFlag(fx,fy){
+      ctx.save();
+      ctx.strokeStyle = '#cfd6e0';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx,fy-46); ctx.stroke();
+      ctx.fillStyle = '#eef1f6';
+      ctx.beginPath();
+      ctx.moveTo(fx,fy-46); ctx.lineTo(fx+22,fy-40); ctx.lineTo(fx,fy-34);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCar(xw, yw, sX, sY, gY){
+      const [cx,cy] = toScreen(xw,yw);
+      const visSlope = -sY * slope(xw) / sX;
+      const angle = Math.atan(visSlope);
+      carBob += 0.18;
+      const bob = Math.sin(carBob)*1.1;
+
+      ctx.save();
+      ctx.translate(cx, cy - 15 + bob);
+      ctx.rotate(angle);
+
+      // Schatten
+      ctx.save();
+      ctx.rotate(-angle);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 16, 26, 6, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+
+      // Karosserie
+      ctx.fillStyle = COLORS.s;
+      roundRect(-24,-8,48,16,6); ctx.fill();
+      ctx.fillStyle = '#2a2f3a';
+      roundRect(-12,-18,26,12,4); ctx.fill();
+      // Fenster
+      ctx.fillStyle = 'rgba(200,225,240,0.85)';
+      roundRect(-9,-16,18,8,3); ctx.fill();
+      // Räder
+      ctx.fillStyle = '#171a20';
+      ctx.beginPath(); ctx.arc(-15,10,7,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(15,10,7,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#4a5262';
+      ctx.beginPath(); ctx.arc(-15,10,2.6,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(15,10,2.6,0,Math.PI*2); ctx.fill();
+      // Scheinwerfer
+      ctx.fillStyle = '#ffe9b8';
+      ctx.beginPath(); ctx.arc(24,-2,2.4,0,Math.PI*2); ctx.fill();
+
+      ctx.restore();
+
+      function roundRect(x,y,w,h,r){
+        ctx.beginPath();
+        ctx.moveTo(x+r,y);
+        ctx.arcTo(x+w,y,x+w,y+h,r);
+        ctx.arcTo(x+w,y+h,x,y+h,r);
+        ctx.arcTo(x,y+h,x,y,r);
+        ctx.arcTo(x,y,x+w,y,r);
+        ctx.closePath();
+      }
+    }
+  }
+
+  // ---------- Diagramm zeichnen ----------
+  // rx,ry,rw,rh: optionales Teil-Rechteck des Canvas (für die Kombi-Ansicht)
+  function drawGraph(kind, rx, ry, rw, rh, compact){
+    rx = rx||0; ry = ry||0; rw = rw||W; rh = rh||H;
+    compact = !!compact;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(rx,ry,rw,rh);
+    ctx.clip();
+
+    ctx.fillStyle = '#1a2130';
+    ctx.fillRect(rx,ry,rw,rh);
+
+    const padL = compact ? 40 : 54, padR = compact ? 12 : 20,
+          padT = compact ? 24 : 26, padB = compact ? 22 : 34;
+    const plotW = rw - padL - padR;
+    const plotH = rh - padT - padB;
+    const ox = rx, oy = ry;
+
+    const arrT = data.t, arr = data[kind];
+    const tMax = STOP_TIME;
+    // feste, vorab berechnete Achsen-Grenzen (siehe computeAxisRanges) -
+    // die Skala \xe4ndert sich w\xe4hrend der Fahrt nicht mehr.
+    const yMin = axisRange[kind].min;
+    const yMax = axisRange[kind].max;
+
+    function X(t){ return ox + padL + (t/tMax)*plotW; }
+    function Y(v){ return oy + padT + plotH - ( (v-yMin)/(yMax-yMin) )*plotH; }
+
+    // Grid
+    ctx.strokeStyle = 'rgba(238,241,246,0.08)';
+    ctx.lineWidth = 1;
+    ctx.font = (compact?'10px':'11px') + ' ui-monospace, Menlo, Consolas, monospace';
+    ctx.fillStyle = '#5c6a80';
+
+    const yTicks = compact ? 3 : 5;
+    for(let i=0;i<=yTicks;i++){
+      const val = yMin + (yMax-yMin)*i/yTicks;
+      const py = Y(val);
+      ctx.beginPath(); ctx.moveTo(ox+padL,py); ctx.lineTo(ox+rw-padR,py); ctx.stroke();
+      ctx.textAlign='right'; ctx.textBaseline='middle';
+      ctx.fillText(val.toFixed(kind==='a'?1:0), ox+padL-6, py);
+    }
+    const xTicks = compact ? 4 : 6;
+    for(let i=0;i<=xTicks;i++){
+      const val = tMax*i/xTicks;
+      const px = X(val);
+      ctx.beginPath(); ctx.moveTo(px,oy+padT); ctx.lineTo(px,oy+rh-padB); ctx.stroke();
+      ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText(val.toFixed(1), px, oy+rh-padB+6);
+    }
+
+    // Null-Linie betont
+    if(yMin < 0 && yMax > 0){
+      ctx.strokeStyle = 'rgba(238,241,246,0.28)';
+      ctx.beginPath(); ctx.moveTo(ox+padL,Y(0)); ctx.lineTo(ox+rw-padR,Y(0)); ctx.stroke();
+    }
+
+    // Achsentitel
+    ctx.fillStyle = '#93a1b6';
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.font = (compact?'10px':'12px') + ' ui-monospace, Menlo, Consolas, monospace';
+    if(!compact) ctx.fillText('t in s', ox+rw-padR-34, oy+rh-8);
+    const labels = { s:'s in m', v:'v in m/s', a:'a in m/s²' };
+    ctx.save();
+    ctx.translate(ox+10, oy+padT-2);
+    ctx.fillText(labels[kind], 0, 0);
+    ctx.restore();
+
+    // Kurve
+    if(arrT.length > 1){
+      // Flächenfüllung für s und v
+      if(kind !== 'a'){
+        ctx.save();
+        ctx.beginPath();
+        for(let i=0;i<arrT.length;i++){
+          const px = X(arrT[i]), py = Y(arr[i]);
+          if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+        }
+        ctx.lineTo(X(arrT[arrT.length-1]), Y(yMin<0?0:yMin));
+        ctx.lineTo(X(arrT[0]), Y(yMin<0?0:yMin));
+        ctx.closePath();
+        ctx.fillStyle = COLORS[kind] + (compact ? '18' : '22');
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      for(let i=0;i<arrT.length;i++){
+        const px = X(arrT[i]), py = Y(arr[i]);
+        if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.strokeStyle = COLORS[kind];
+      ctx.lineWidth = compact ? 1.8 : 2.4;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Aktueller Punkt
+      const lastT = arrT[arrT.length-1], lastV = arr[arr.length-1];
+      const lp = [X(lastT), Y(lastV)];
+      if(!state.finished){
+        ctx.beginPath();
+        ctx.arc(lp[0], lp[1], compact?6:8, 0, Math.PI*2);
+        ctx.fillStyle = COLORS[kind]+'33';
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(lp[0], lp[1], compact?3:4, 0, Math.PI*2);
+      ctx.fillStyle = COLORS[kind];
+      ctx.fill();
+    } else if(!compact){
+      ctx.fillStyle = '#5c6a80';
+      ctx.font = '13px ui-monospace, Menlo, Consolas, monospace';
+      ctx.textAlign='center';
+      ctx.fillText('Noch keine Daten — starte die Fahrt im Tab „Fahrt“.', ox+rw/2, oy+rh/2);
+    }
+    ctx.restore();
+  }
+
+  function drawAllGraphs(){
+    ctx.fillStyle = '#1a2130';
+    ctx.fillRect(0,0,W,H);
+    const gap = 2;
+    const rowH = (H - gap*2) / 3;
+    drawGraph('s', 0, 0*(rowH+gap), W, rowH, true);
+    drawGraph('v', 0, 1*(rowH+gap), W, rowH, true);
+    drawGraph('a', 0, 2*(rowH+gap), W, rowH, true);
+    // gemeinsame Zeitachsen-Beschriftung ganz unten
+    ctx.fillStyle = '#93a1b6';
+    ctx.font = '11px ui-monospace, Menlo, Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('t in s', W-12, H-4);
+  }
+
+  // ---------- Loop ----------
+  function frame(now){
+    if(lastFrame===null) lastFrame = now;
+    let dt = (now - lastFrame)/1000;
+    lastFrame = now;
+    dt = Math.min(dt, 0.05);
+
+    step(dt);
+
+    hudT.textContent = state.t.toFixed(1) + ' s';
+    hudS.textContent = Math.round(state.s) + ' m';
+    hudV.textContent = state.v.toFixed(1) + ' m/s  (' + (state.v*3.6).toFixed(0) + ' km/h)';
+    hudA.textContent = (state.a>=0?'+':'') + state.a.toFixed(2) + ' m/s²';
+
+    if(activeTab === 'fahrt') drawScene();
+    else if(activeTab === 'all') drawAllGraphs();
+    else drawGraph(activeTab);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+<!--  showBanner('Die Fahrt startet automatisch — lehn dich zurück.', false); -->
+
+})();
+</script>
+
+     </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>

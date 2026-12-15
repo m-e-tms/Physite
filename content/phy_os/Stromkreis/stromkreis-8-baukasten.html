@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baukasten – Elektrische Schaltkreise</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="stromkreis-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="8">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section>
+<div class="card">
+  <p class="eyebrow">Schritt 8 von 9</p>
+  <h1>Schaltkreis-Baukasten</h1>
+  <p>Jetzt baust du selbst. Ein <strong>Reihenglied</strong> besteht aus einem Bauteil oder aus mehreren parallelen Bauteilen. Mit „＋ Glied in Reihe“ und „＋ parallel dazu“ entstehen Reihen-, Parallel- und gemischte Schaltungen. Bauteile können Widerstände oder Glühlampen mit wählbaren Nenndaten sein.</p>
+
+  <div class="widget"><div id="sim"></div></div>
+
+  <div class="widget">
+    <h3>🛠 Bauaufgaben</h3>
+    <p style="font-size:18px">Die Haken erscheinen automatisch, sobald deine Schaltung die Aufgabe erfüllt.</p>
+    <div id="ch"></div>
+    <div style="text-align:center"><button class="btn mini" onclick="neueAufgaben()">🎲 Neue Zahlen</button></div>
+  </div>
+
+  <div class="widget">
+    <h3>Experimentier-Ideen</h3>
+    <div class="callout-grid">
+      <div class="callout"><span class="callout-icon">🔬</span><div class="callout-text">Setze eine 6-V-Lampe allein an 12 V. Was passiert? Rette sie mit einem Vorwiderstand.</div></div>
+      <div class="callout"><span class="callout-icon">🔬</span><div class="callout-text">Vergleiche: Zwei gleiche Lampen in Reihe an 12 V und parallel an 6 V – wo ist der Gesamtstrom größer?</div></div>
+      <div class="callout"><span class="callout-icon">🔬</span><div class="callout-text">Baue einen Spannungsteiler aus zwei Widerständen (100 Ω, 200 Ω). Welche Spannung liegt an jedem?</div></div>
+      <div class="callout"><span class="callout-icon">🔬</span><div class="callout-text">Dimme eine Lampe auf etwa 50 % Helligkeit. Lies in der Tabelle den Widerstand ab: Ist er größer oder kleiner als bei 100 %?</div></div>
+    </div>
+  </div>
+</div>
+</section>
+<div class="card" style="margin-top:0;"><div class="nav-buttons"><a class="btn" href="stromkreis-7-gemischt.html">← Zurück</a><a class="btn" href="stromkreis-9-quiz.html">Weiter →</a></div></div>
+<script src="stromkreis-common.js"></script>
+<script>
+let T1 = 40, I2 = 100;
+const lampen = s => s.bl.flat().filter(x => x.t === "L");
+const AUFGABEN = [
+  { t: () => `Baue nur aus <strong>Widerständen</strong> (mindestens 3) einen Gesamtwiderstand von <strong>${T1} Ω</strong> bei geschlossenem Schalter.`,
+    ok: (s, c) => s.zu && s.count() >= 3 && s.bl.flat().every(x => x.t === "R") && Math.abs(c.rg - T1) < 0.5 },
+  { t: () => `Stelle <strong>U = 12 V</strong> ein und erreiche einen Gesamtstrom von <strong>${I2} mA</strong> (±3 %).`,
+    ok: (s, c) => s.zu && s.U === 12 && Math.abs(c.I * 1000 - I2) <= I2 * 0.03 },
+  { t: () => `Betreibe <strong>zwei 6-V/3-W-Lampen an 12 V</strong>, sodass beide zwischen 80 % und 125 % hell leuchten und keine durchbrennt.`,
+    ok: (s) => s.zu && s.U === 12 && lampen(s).length >= 2 && lampen(s).every(x => !x.broken && x.un === 6 && x.pn === 3 && x.p / x.pn >= 0.8 && x.p / x.pn <= 1.25) },
+  { t: () => `Betreibe <strong>eine 6-V/3-W-Lampe an 9 V</strong> mit 80–110 % Helligkeit, ohne dass sie durchbrennt (Tipp: Vorwiderstand).`,
+    ok: (s) => s.zu && s.U === 9 && s.count() >= 2 && lampen(s).length >= 1 && lampen(s).every(x => !x.broken && x.p / x.pn >= 0.8 && x.p / x.pn <= 1.1) }
+  ,{ t: () => `Stelle <strong>U = 100 V</strong> ein und betreibe eine <strong>12-V-Lampe</strong> mit 80–110 % Helligkeit, ohne dass sie durchbrennt (Tipp: großer Vorwiderstand, Nennleistung der Lampe frei wählbar).`,
+    ok: (s) => s.zu && s.U === 100 && s.count() >= 2 && lampen(s).length >= 1 && lampen(s).every(x => !x.broken && x.un === 12 && x.p / x.pn >= 0.8 && x.p / x.pn <= 1.1) }
+];
+function pruefe(s, c) {
+  $("ch").innerHTML = AUFGABEN.map(a => { const ok = a.ok(s, c); return `<div class="status${ok ? " ok" : ""}">${ok ? "✅" : "⬜"} ${a.t()}</div>`; }).join("");
+}
+function neueAufgaben() { T1 = pick([25, 40, 75, 150]); I2 = pick([50, 100, 150, 200]); pruefe(SIMS.sim, SIMS.sim.c); }
+Sim("sim", { bl: [[R(100)]], U: 12, edit: true, onUpdate: pruefe });
+neueAufgaben();
+</script>
+</body>
+</html>

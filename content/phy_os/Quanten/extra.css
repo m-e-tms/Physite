@@ -1,0 +1,22 @@
+/* Ergänzungen zur Basis-Datei style.css (muss danach geladen werden) */
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body { padding-top: 70px; font-family: Arial, sans-serif; }
+nav { z-index: 100; }
+nav a.element { text-decoration: none; }
+.card { font-size: 19px; line-height: 1.7; text-align: left; font-family: Arial, sans-serif; }
+.card h1 { text-align: center; font-size: 1.8em; line-height: 1.3; }
+.card h3 { color: #8cf; }
+.card .widget { text-align: center; min-width: 0; padding: 20px; }
+.card canvas { display: inline-block; background-color: #0b0b14; width: 100%; max-width: 700px; height: auto; border-radius: 10px; margin: 10px 0; }
+.card .formel { background: #1a1a2e; border-left: 4px solid #8cf; padding: 10px 20px; margin: 15px 0; text-align: center; font-size: 1.05em; line-height: 1.8; }
+.card span.box { line-height: 1.5; font-size: 0.85em; box-shadow: 0 0 12px #8cf; margin-top: 10px; }
+.card .skizze { display: block; width: 100%; max-width: 600px; margin: 15px auto; background: #0b0b14; border-radius: 10px; fill: #fff; font-size: 14px; }
+.card table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+.card th, .card td { border: 1px solid #666; padding: 6px 10px; }
+.card th { background: #223; }
+.card details { background: #1a1a2e; padding: 10px 20px; margin: 15px 0; border-radius: 10px; }
+.card summary { cursor: pointer; color: #fc6; font-weight: bold; }
+.card input[type=range] { width: 220px; vertical-align: middle; }
+.card select { font-size: 16px; padding: 4px; }
+.dropdown-content button { font-size: 16px; cursor: pointer; }
+@media (max-width: 700px) { .card { font-size: 16px; margin: 5% 3%; padding: 4%; } nav { font-size: 13px; } }

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unelastischer Stoß – Impuls und Stoß</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="impuls-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body data-step="2">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="step-2">
+<div class="card">
+    <p class="eyebrow">Schritt 2 von 4</p>
+    <h1>Der vollkommen unelastische Stoß</h1>
+    <p>Die Körper bleiben nach dem Stoß aneinander haften und bewegen sich als eine Einheit weiter.
+    Ein Teil der kinetischen Energie wird dabei in Verformung, Wärme und Schall umgewandelt.</p>
+
+    <div class="widget">
+      <h3>Die Formel</h3>
+      <div class="formula-card">
+        <span class="box">m₁·v₁ + m₂·v₂ = (m₁ + m₂) · v′</span>
+        <span class="caption">Impulserhaltung: Nachher bewegen sich beide Massen mit derselben Geschwindigkeit v′.</span>
+      </div>
+      <div class="formula-card">
+        <span class="box">v′ = (m₁·v₁ + m₂·v₂) / (m₁ + m₂)</span>
+        <span class="caption">Gemeinsame Geschwindigkeit nach dem Stoß.</span>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Simulation</h3>
+      <div id="sim"></div>
+    </div>
+
+    <div class="widget">
+      <h3>Aufgabe</h3>
+      <p style="font-size:21px;">Auto 1 (1000 kg) fährt mit 20 m/s auf das stehende Auto 2 (1500 kg).
+      Die Autos verkeilen sich ineinander. Wie schnell fahren sie danach?</p>
+      <div style="text-align:center;">
+        <input type="number" id="p2-ant" class="number-input" step="0.1"> m/s
+        <br>
+        <button class="btn" onclick="pruefe2()">Prüfen</button>
+      </div>
+      <div class="info-box" id="p2-info">Tipp: v′ = (m₁·v₁ + m₂·v₂) / (m₁ + m₂)</div>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="index.html">← Zurück</a>
+    <a class="btn" href="impuls-3-elastisch.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="impuls-common.js"></script>
+<script>
+baueSimulation("unelastisch");
+
+function pruefe2() {
+  const a = parseFloat(document.getElementById("p2-ant").value);
+  const info = document.getElementById("p2-info");
+  if (isNaN(a)) { info.className = "info-box warning"; info.textContent = "Gib einen Wert in m/s ein."; return; }
+  const soll = (1000 * 20 + 1500 * 0) / (1000 + 1500);
+  if (Math.abs(a - soll) <= soll * 0.03) {
+    info.className = "info-box success";
+    info.textContent = "✅ Richtig: v′ = (1000 kg · 20 m/s + 1500 kg · 0) / 2500 kg = 8 m/s.";
+  } else {
+    info.className = "info-box danger";
+    info.textContent = "❌ Noch nicht. Gesamtimpuls vorher: 1000 · 20 = 20 000 kg·m/s. Den teilst du durch die Gesamtmasse 2500 kg: v′ = 8 m/s.";
+  }
+}
+</script>
+</body>
+</html>

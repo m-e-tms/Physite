@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gegenfeldmethode – Der Photoeffekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body data-step="7">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="step-7">
+  <div class="card">
+    <p class="eyebrow">Schritt 7 von 9</p>
+    <h1>Die Gegenfeldmethode</h1>
+    <p><strong>Problem:</strong> Man kann leicht messen, <em>dass</em> ein Photostrom fließt –
+    aber wie misst man die Energie der einzelnen Elektronen?</p>
+    <p><strong>Idee:</strong> Man legt eine negative Gegenspannung an die Anode an, die die
+    Elektronen abbremst. Erhöht man diese Spannung, bis der Photostrom gerade auf null sinkt,
+    kennt man die kinetische Energie der schnellsten Elektronen – die sogenannte
+    Grenzspannung U<sub>G</sub>:</p>
+
+    <div class="widget">
+      <span class="box" style="font-size:26px;">e · U<sub>G</sub> = h · f − W<sub>A</sub></span>
+    </div>
+
+    <div class="widget">
+      <h3>Teil A: Messung durchführen</h3>
+      <div class="slider-row">
+        <label for="gegenfeld-lambda">Wellenlänge λ: <span class="value-readout" id="gegenfeld-lambda-val">500 nm</span></label>
+        <input type="range" id="gegenfeld-lambda" min="350" max="700" step="1" value="500" oninput="updateGegenfeld()">
+      </div>
+      <div class="slider-row">
+        <label for="gegenfeld-spannung">Gegenspannung U: <span class="value-readout" id="gegenfeld-spannung-val">0,00 V</span></label>
+        <input type="range" id="gegenfeld-spannung" min="-3" max="0" step="0.01" value="0" oninput="updateGegenfeld()">
+      </div>
+
+      <div class="results">
+        <div class="group">
+          <h4>Photon</h4>
+          <span>f: <span id="gf-freq">–</span></span>
+          <span>E<sub>photon</sub>: <span id="gf-energy">–</span></span>
+        </div>
+        <div class="group">
+          <h4>Messung</h4>
+          <span class="total" id="gf-current">Photostrom: – nA</span>
+          <span id="gf-status">–</span>
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <button class="btn" onclick="messungDurchfuehren()">Messung durchführen</button>
+        <button class="btn" onclick="tabelleLeeren()">Tabelle leeren</button>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Teil B: Messdaten</h3>
+      <table class="data-table" id="gf-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">λ (nm)</th>
+            <th onclick="sortTable(1)">f (10¹⁴ Hz)</th>
+            <th onclick="sortTable(2)">E<sub>photon</sub> (eV)</th>
+            <th onclick="sortTable(3)">U<sub>G</sub> (V)</th>
+            <th onclick="sortTable(4)">Status</th>
+          </tr>
+        </thead>
+        <tbody id="gf-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="widget">
+      <h3>Teil C: Die Einstein-Gerade</h3>
+      <div class="sim-svg-container">
+        <svg id="einstein-gerade-svg" viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="tip-box">
+        💡 Tipp: Miss mit mehreren verschiedenen Wellenlängen (nicht nur einer Farbe). Je mehr
+        gültige Messpunkte (Status ✓) du sammelst, desto genauer wird die Ausgleichsgerade. Ihre
+        Steigung sollte sich h/e ≈ 4,14 · 10⁻¹⁵ eV·s annähern.
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="schritt-6-fotozelle.html">← Zurück</a>
+    <a class="btn" href="schritt-8-grenzwellenlaenge.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="photoeffekt-common.js"></script>
+<script>
+let measurements = []; // {lambda, freq, energy, ug, valid}
+
+function updateGegenfeld() {
+  const lambda = parseFloat(document.getElementById("gegenfeld-lambda").value);
+  const spannung = parseFloat(document.getElementById("gegenfeld-spannung").value);
+  document.getElementById("gegenfeld-lambda-val").textContent = lambda + " nm";
+  document.getElementById("gegenfeld-spannung-val").textContent = spannung.toFixed(2) + " V";
+
+  const freq = freqFromLambda(lambda);
+  const energy = photonEnergyEV(lambda);
+  document.getElementById("gf-freq").textContent = (freq / 1e14).toFixed(2) + " × 10¹⁴ Hz";
+  document.getElementById("gf-energy").textContent = fmtEnergy(energy);
+
+  const currentEl = document.getElementById("gf-current");
+  const statusEl = document.getElementById("gf-status");
+
+  if (energy <= WA_FOTOZELLE) {
+    currentEl.textContent = "Photostrom: 0 nA";
+    currentEl.className = "total negative";
+    statusEl.textContent = "Unterhalb der Grenzfrequenz – hier hilft keine Gegenspannung.";
+    return;
+  }
+
+  const ugTheory = energy - WA_FOTOZELLE; // eV = Volt (numerisch)
+  const baseCurrent = fotozelleCurrent(lambda);
+  const uMag = Math.abs(spannung);
+
+  if (uMag >= ugTheory) {
+    currentEl.textContent = "Photostrom: 0 nA";
+    currentEl.className = "total positive";
+    statusEl.textContent = "Grenzspannung erreicht – Photostrom auf null gebremst ✓";
+  } else {
+    const restCurrent = baseCurrent * (1 - uMag / ugTheory);
+    currentEl.textContent = "Photostrom: " + restCurrent.toFixed(1) + " nA";
+    currentEl.className = "total negative";
+    statusEl.textContent = "Noch nicht genug Gegenspannung – Elektronen kommen noch an.";
+  }
+}
+
+function messungDurchfuehren() {
+  const lambda = parseFloat(document.getElementById("gegenfeld-lambda").value);
+  const spannung = Math.abs(parseFloat(document.getElementById("gegenfeld-spannung").value));
+  const freq = freqFromLambda(lambda);
+  const energy = photonEnergyEV(lambda);
+
+  if (energy <= WA_FOTOZELLE) return;
+
+  const ugTheory = energy - WA_FOTOZELLE;
+  const valid = spannung >= ugTheory;
+
+  measurements.push({
+    lambda: lambda,
+    freq: freq / 1e14,
+    energy: energy,
+    ug: spannung,
+    valid: valid
+  });
+  renderTable();
+  renderEinsteinGerade();
+}
+
+function tabelleLeeren() {
+  measurements = [];
+  renderTable();
+  renderEinsteinGerade();
+}
+
+function renderTable() {
+  const tbody = document.getElementById("gf-tbody");
+  tbody.innerHTML = "";
+  measurements.forEach(m => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + m.lambda.toFixed(0) + "</td>" +
+      "<td>" + m.freq.toFixed(2) + "</td>" +
+      "<td>" + m.energy.toFixed(2) + "</td>" +
+      "<td>" + m.ug.toFixed(2) + "</td>" +
+      "<td>" + (m.valid ? "✓" : "✗") + "</td>";
+    tbody.appendChild(tr);
+  });
+}
+
+let sortDir = {};
+function sortTable(colIndex) {
+  const keys = ["lambda", "freq", "energy", "ug", "valid"];
+  const key = keys[colIndex];
+  sortDir[key] = !sortDir[key];
+  measurements.sort((a, b) => sortDir[key] ? a[key] - b[key] : b[key] - a[key]);
+  renderTable();
+}
+
+function linearRegression(points) {
+  const n = points.length;
+  if (n < 2) return null;
+  let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+  points.forEach(p => { sumX += p.x; sumY += p.y; sumXY += p.x * p.y; sumXX += p.x * p.x; });
+  const denom = (n * sumXX - sumX * sumX);
+  if (denom === 0) return null;
+  const slope = (n * sumXY - sumX * sumY) / denom;
+  const intercept = (sumY - slope * sumX) / n;
+  return { slope, intercept };
+}
+
+function renderEinsteinGerade() {
+  const svg = document.getElementById("einstein-gerade-svg");
+  const W = 640, H = 420, marginL = 70, marginR = 30, marginT = 20, marginB = 60;
+  const plotW = W - marginL - marginR, plotH = H - marginT - marginB;
+  const xMin = 0, xMax = 9;      // x10^14 Hz
+  const yMin = -3, yMax = 1.5;   // Volt
+
+  function toSvgX(x) { return marginL + (x - xMin) / (xMax - xMin) * plotW; }
+  function toSvgY(y) { return marginT + (yMax - y) / (yMax - yMin) * plotH; }
+
+  let svgContent = "";
+  // Achsen
+  svgContent += `<line x1="${toSvgX(xMin)}" y1="${toSvgY(0)}" x2="${toSvgX(xMax)}" y2="${toSvgY(0)}" stroke="#666" stroke-width="1"/>`;
+  svgContent += `<line x1="${toSvgX(0)}" y1="${toSvgY(yMin)}" x2="${toSvgX(0)}" y2="${toSvgY(yMax)}" stroke="#666" stroke-width="1"/>`;
+  for (let x = 0; x <= xMax; x += 1) {
+    svgContent += `<line x1="${toSvgX(x)}" y1="${toSvgY(yMin)}" x2="${toSvgX(x)}" y2="${toSvgY(yMax)}" stroke="#333" stroke-width="0.5"/>`;
+    svgContent += `<text x="${toSvgX(x)}" y="${H - marginB + 20}" fill="#aaa" font-size="11" text-anchor="middle" font-family="Arial">${x}</text>`;
+  }
+  for (let y = Math.ceil(yMin); y <= yMax; y += 0.5) {
+    svgContent += `<text x="${marginL - 10}" y="${toSvgY(y) + 4}" fill="#aaa" font-size="11" text-anchor="end" font-family="Arial">${y.toFixed(1)}</text>`;
+  }
+  svgContent += `<text x="${W/2}" y="${H - 10}" fill="#ccc" font-size="13" text-anchor="middle" font-family="Arial">Frequenz f (× 10¹⁴ Hz)</text>`;
+  svgContent += `<text x="18" y="${H/2}" fill="#ccc" font-size="13" text-anchor="middle" font-family="Arial" transform="rotate(-90 18 ${H/2})">Grenzspannung U_G (V)</text>`;
+
+  // Messpunkte (nur gültige)
+  const validPoints = measurements.filter(m => m.valid).map(m => ({ x: m.freq, y: m.ug }));
+  validPoints.forEach(p => {
+    svgContent += `<circle cx="${toSvgX(p.x)}" cy="${toSvgY(p.y)}" r="5" fill="#00c8ff" stroke="white" stroke-width="1"/>`;
+  });
+  // Ungültige Punkte grau anzeigen
+  measurements.filter(m => !m.valid).forEach(m => {
+    svgContent += `<circle cx="${toSvgX(m.freq)}" cy="${toSvgY(m.ug)}" r="4" fill="#666" opacity="0.6"/>`;
+  });
+
+  // Regressionsgerade
+  const reg = linearRegression(validPoints);
+  let regLabel = "Noch nicht genug gültige Messpunkte (mindestens 2 nötig)";
+  if (reg) {
+    const y1 = reg.slope * xMin + reg.intercept;
+    const y2 = reg.slope * xMax + reg.intercept;
+    svgContent += `<line x1="${toSvgX(xMin)}" y1="${toSvgY(y1)}" x2="${toSvgX(xMax)}" y2="${toSvgY(y2)}" stroke="#ff66ff" stroke-width="2"/>`;
+    const slopeSI = reg.slope * 1e-14; // V pro Hz = eV*s/e -> entspricht h/e
+    regLabel = "Steigung ≈ " + slopeSI.toExponential(2) + " V·s (Vergleich: h/e ≈ 4,14 × 10⁻¹⁵ V·s) · Achsenabschnitt ≈ " + reg.intercept.toFixed(2) + " V";
+  }
+
+  svg.innerHTML = svgContent;
+  let labelEl = document.getElementById("gf-reg-label");
+  if (!labelEl) {
+    labelEl = document.createElement("p");
+    labelEl.id = "gf-reg-label";
+    labelEl.style.textAlign = "center";
+    labelEl.style.fontFamily = "Arial";
+    document.getElementById("einstein-gerade-svg").insertAdjacentElement("afterend", labelEl);
+  }
+  labelEl.textContent = regLabel;
+}
+
+
+updateGegenfeld();
+renderEinsteinGerade();
+</script>
+</body>
+</html>

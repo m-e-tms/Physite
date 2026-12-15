@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widerstand – Elektrische Schaltkreise</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="stromkreis-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="4">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section>
+<div class="card">
+  <p class="eyebrow">Schritt 4 von 9</p>
+  <h1>Widerstand und Ohmsches Gesetz</h1>
+  <p>Jedes Bauteil hemmt den Strom unterschiedlich stark. Dieses Maß ist der <strong>elektrische Widerstand R</strong> (Einheit Ohm, Ω).</p>
+
+  <div class="widget">
+    <h3>Ohmsches Gesetz</h3>
+    <div class="formula-card"><span class="box">R = U / I</span><span class="caption">Bei einem ohmschen Widerstand (z. B. Metalldraht bei konstanter Temperatur) ist R konstant: Verdoppelt man U, verdoppelt sich I.</span></div>
+    <div class="slider-row"><label>Spannung U: <span class="value-readout" id="ou"></span></label><input type="range" id="su" min="0" max="100" step="1" value="6" oninput="ohm()"></div>
+    <div class="slider-row"><label>Widerstand R: <span class="value-readout" id="or"></span></label><input type="range" id="sr" min="10" max="500" step="10" value="100" oninput="ohm()"></div>
+    <div class="results"><div class="group"><h4>Ergebnis</h4><span id="oi"></span><span id="op"></span></div></div>
+  </div>
+
+  <div class="widget">
+    <h3>💡 Die Glühlampe ist nicht ohmsch</h3>
+    <p style="font-size:19px">Der Glühfaden aus Wolfram wird bis über 2000 °C heiß. Je mehr Leistung er umsetzt, desto heißer wird er – und desto größer wird sein Widerstand. Die Atomrümpfe schwingen stärker, die Elektronen stoßen häufiger an. Teste eine Lampe mit den Nenndaten <strong>6 V / 3 W</strong>:</p>
+    <div class="slider-row"><label>Spannung an der Lampe: <span class="value-readout" id="lu"></span></label><input type="range" id="sl" min="0" max="9" step="0.1" value="3" oninput="lampe()"></div>
+    <div class="sim-svg-container"><svg id="lsv" class="sk-svg" viewBox="0 0 640 360"></svg></div>
+    <div class="results">
+      <div class="group"><h4>Lampe</h4><span id="lr"></span><span id="li"></span><span id="lp"></span></div>
+      <div class="group"><h4>Glühfaden</h4><span id="lt"></span><span id="lh"></span></div>
+    </div>
+    <div class="callout key"><span class="callout-icon">📈</span><div class="callout-text">Die <strong>Kennlinie</strong> (I über U) der Lampe ist gekrümmt, die eines ohmschen Widerstands eine Gerade. Beim Einschalten ist der kalte Faden nur etwa ein Zehntel so hochohmig wie im Betrieb – deshalb brennen Glühlampen am häufigsten im Moment des Einschaltens durch.</div></div>
+  </div>
+
+  <div class="widget">
+    <h3>Wovon hängt R bei einem Draht ab?</h3>
+    <div class="formula-card"><span class="box">R = ρ · l / A</span><span class="caption">Länge l, Querschnitt A und spezifischer Widerstand ρ des Materials.</span></div>
+    <table class="data-table"><thead><tr><th>Material</th><th>ρ in Ω·mm²/m</th></tr></thead><tbody>
+      <tr><td>Silber</td><td>0,016</td></tr><tr><td>Kupfer</td><td>0,017</td></tr><tr><td>Aluminium</td><td>0,027</td></tr><tr><td>Wolfram</td><td>0,055</td></tr><tr><td>Konstantan</td><td>0,50</td></tr></tbody></table>
+    <p class="tip-box">Lange und dünne Drähte haben mehr Widerstand. Bei vielen Metallen steigt R mit der Temperatur (Kaltleiter), bei Halbleiter-Thermistoren (NTC) sinkt es.</p>
+  </div>
+
+  <div class="widget"><h3>Übungen</h3><div id="ue"></div></div>
+</div>
+</section>
+<div class="card" style="margin-top:0;"><div class="nav-buttons"><a class="btn" href="stromkreis-3-spannung-strom.html">← Zurück</a><a class="btn" href="stromkreis-5-reihe.html">Weiter →</a></div></div>
+<script src="stromkreis-common.js"></script>
+<script>
+function ohm() {
+  const U = +$("su").value, Rw = +$("sr").value;
+  $("ou").textContent = komma(U, 1) + " V"; $("or").textContent = Rw + " Ω";
+  $("oi").textContent = "I = U / R = " + fi(U / Rw); $("op").textContent = "P = U · I = " + fp(U * U / Rw);
+}
+const LAMPE = L(3, 6);
+function lampe() {
+  const u = +$("sl").value, i = iOf(LAMPE, u), r = u > 0 ? lampR(LAMPE, u) : lampR0(LAMPE), p = u * i;
+  $("lu").textContent = komma(u, 1) + " V";
+  $("lr").textContent = "R = " + fr(r) + (u === 0 ? " (kalt)" : "");
+  $("li").textContent = "I = " + fi(i); $("lp").textContent = "P = " + fp(p);
+  $("lt").textContent = "Temperatur ≈ " + Math.round(lampT(LAMPE, u) / 10) * 10 + " K";
+  $("lh").textContent = "Helligkeit ≈ " + komma(100 * p / LAMPE.pn, 0) + " % der Nennleistung";
+  /* Diagramm I(U): Lampe (gelb) und ohmscher Widerstand 12 Ω (gestrichelt) */
+  const mL = 70, mT = 20, pw = 540, ph = 280, X = x => mL + x / 9 * pw, Y = y => mT + ph - y / 0.8 * ph;
+  let s = "";
+  for (let k = 0; k <= 9; k++) s += `<line x1="${X(k)}" y1="${mT}" x2="${X(k)}" y2="${mT + ph}" stroke="#2c2c3a"/><text x="${X(k)}" y="${mT + ph + 20}" fill="#aaa" font-size="12" text-anchor="middle" font-family="Arial">${k}</text>`;
+  for (let k = 0; k <= 4; k++) s += `<line x1="${mL}" y1="${Y(k * .2)}" x2="${mL + pw}" y2="${Y(k * .2)}" stroke="#2c2c3a"/><text x="${mL - 8}" y="${Y(k * .2) + 4}" fill="#aaa" font-size="12" text-anchor="end" font-family="Arial">${komma(k * .2, 1)}</text>`;
+  s += `<text x="${mL + pw / 2}" y="352" fill="#ccc" font-size="14" text-anchor="middle" font-family="Arial">Spannung U (V)</text><text x="16" y="${mT + ph / 2}" fill="#ccc" font-size="14" text-anchor="middle" font-family="Arial" transform="rotate(-90 16 ${mT + ph / 2})">Stromstärke I (A)</text>`;
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(9)}" y2="${Y(9 / 12)}" stroke="#60a5fa" stroke-width="2" stroke-dasharray="7 5"/><text x="${X(9) - 6}" y="${Y(9 / 12) - 8}" fill="#60a5fa" font-size="13" text-anchor="end" font-family="Arial">ohmsch 12 Ω</text>`;
+  let d = ""; for (let k = 0; k <= 90; k++) d += (k ? "L" : "M") + X(k / 10).toFixed(1) + " " + Y(iOf(LAMPE, k / 10)).toFixed(1);
+  s += `<path d="${d}" fill="none" stroke="#ffcc00" stroke-width="3"/><text x="${X(2)}" y="${Y(0.52)}" fill="#ffcc00" font-size="13" font-family="Arial">Glühlampe 6 V / 3 W</text>`;
+  s += `<circle cx="${X(u)}" cy="${Y(i)}" r="7" fill="#ff66ff" stroke="#fff" stroke-width="2"/>`;
+  $("lsv").innerHTML = s;
+}
+ohm(); lampe();
+Uebungen("ue", () => {
+  const U = pick([6, 9, 12, 24, 48, 100]), I = pick([0.1, 0.2, 0.3, 0.5]), Rw = pick([20, 40, 60, 120]), Rc = pick([1, 1.2, 1.5]), Ih = pick([0.4, 0.5, 0.6]);
+  return [
+    { q: `An einem Widerstand liegen ${U} V, es fließen ${komma(I, 1)} A. Wie groß ist R? (in Ω)`, ans: U / I, u: "Ω", ex: `R = U / I = ${U} V / ${komma(I, 1)} A` },
+    { q: `Ein Widerstand von ${Rw} Ω liegt an ${U} V. Welcher Strom fließt? (in mA)`, ans: U / Rw * 1000, u: "mA", ex: `I = U / R = ${U} V / ${Rw} Ω` },
+    { q: `Eine Glühlampe hat kalt ${komma(Rc, 1)} Ω. Im Betrieb liegen 6 V an und es fließen ${komma(Ih, 1)} A. Um welchen Faktor ist ihr Widerstand gewachsen?`, ans: (6 / Ih) / Rc, u: "", ex: `R_heiß = 6 V / ${komma(Ih, 1)} A = ${komma(6 / Ih, 1)} Ω, geteilt durch R_kalt` }
+  ];
+});
+</script>
+</body>
+</html>

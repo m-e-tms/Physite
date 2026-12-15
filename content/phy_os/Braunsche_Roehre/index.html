@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blitz-Elektronen – So funktioniert die Braun'sche Röhre</title>
+  <link rel="stylesheet" href="test.css">
+
+  <!-- Zusätzliche Styles NUR für neue Elemente (alle Klassen beginnen mit "sim-").
+       Die Datei test.css bleibt unverändert. -->
+  <style>
+    .sim-anker { scroll-margin-top: 90px; }
+
+    /* Bedienfelder unter den Simulationen */
+    .sim-steuerung {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end;
+      gap: 6px 22px; font-family: Arial, sans-serif; font-size: 22px; line-height: 1.3;
+    }
+    .sim-regler { display: flex; flex-direction: column; flex: 1 1 230px; max-width: 380px; text-align: left; }
+    .sim-regler label { font-weight: bold; }
+    .sim-regler output { color: #9fe3ff; font-weight: bold; }
+    .sim-regler input[type=range] { width: 100%; height: 44px; accent-color: #7fd4ff; cursor: pointer; touch-action: pan-y; }
+    .sim-regler input[type=range]:disabled { opacity: .35; cursor: not-allowed; }
+    .sim-gruppe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+    .sim-gruppe-titel { font-weight: bold; width: 100%; text-align: center; }
+
+    .sim-knopf {
+      font-family: Arial, sans-serif; font-size: 22px; min-height: 48px; min-width: 48px;
+      padding: 8px 18px; border-radius: 14px; border: 2px solid #ffffff;
+      background: #2a2a5a; color: #ffffff; cursor: pointer; touch-action: manipulation;
+    }
+    .sim-knopf:hover { background: #3c3c80; }
+    .sim-knopf:focus-visible, .sim-zuordnen-nummer:focus-visible { outline: 4px solid #ffd84a; outline-offset: 2px; }
+    .sim-knopf.sim-aktiv { background: #7fd4ff; color: #00111f; border-color: #7fd4ff; }
+    .sim-knopf.sim-gross { font-size: 26px; padding: 10px 28px; background: #1f6b46; }
+    .sim-knopf.sim-gross:hover { background: #288a5a; }
+    .sim-knopf:disabled { opacity: .4; cursor: not-allowed; }
+    .sim-knopf.sim-richtig { background: #1f6b46 !important; border-color: #7dff9e; }
+    .sim-knopf.sim-falsch { background: #7a2323 !important; border-color: #ff8a8a; }
+
+    .sim-check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+    .sim-check input { width: 28px; height: 28px; accent-color: #7fd4ff; cursor: pointer; }
+
+    /* Textzeilen in den Simulationen */
+    .sim-info {
+      font-family: Arial, sans-serif; font-size: 23px; line-height: 1.45; min-height: 2.9em;
+      background: rgba(0,0,0,.35); border-radius: 14px; padding: 10px 16px; margin: 12px 0;
+    }
+    .sim-auftrag { font-size: 24px; line-height: 1.5; }
+    .sim-missionen { list-style: none; padding: 0; margin: 10px auto; font-family: Arial, sans-serif;
+      font-size: 22px; line-height: 1.5; text-align: left; display: inline-block; }
+    .sim-missionen li { padding: 4px 0; }
+
+    /* Aufklapp-Kästen: Tipp und "Für Profis" */
+    .sim-klapp { font-family: Arial, sans-serif; font-size: 23px; line-height: 1.55; text-align: left;
+      border: 2px dashed #8888aa; border-radius: 16px; padding: 10px 20px; margin: 22px 0; }
+    .sim-klapp summary { cursor: pointer; font-weight: bold; min-height: 44px; display: list-item; }
+    .sim-formel { font-family: "Cambria Math", "Times New Roman", serif; font-size: 30px; text-align: center; margin: 10px 0; }
+
+    .sim-text-links { text-align: left; }
+    .sim-liste { text-align: left; display: inline-block; margin: 0 auto; line-height: 1.6; }
+    .sim-liste li { margin: 10px 0; }
+
+    .sim-merk-reihe { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; margin: 24px 0; }
+    .sim-merk-reihe span.box { max-width: 420px; line-height: 1.35; font-family: Arial, sans-serif; font-size: 24px; }
+
+    .sim-funfact { border-left: 8px solid #ffd84a; background: rgba(255,216,74,.08); border-radius: 12px;
+      padding: 14px 20px; text-align: left; font-family: Arial, sans-serif; font-size: 24px; line-height: 1.55; margin: 24px 0; }
+    .sim-warnung { border-left: 8px solid #ff6b6b; background: rgba(255,107,107,.12); }
+
+    .sim-reihe { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: flex-start; }
+    .sim-reihe > * { flex: 1 1 300px; }
+
+    /* Bauteile zuordnen */
+    .sim-zuordnen-nummer { cursor: pointer; }
+    .sim-zuordnen-nummer:focus:not(:focus-visible) { outline: none; }
+    .sim-zuordnen-nummer circle { transition: fill .2s; }
+
+    /* Lückentext-Auswahl */
+    .sim-satz { font-family: Arial, sans-serif; font-size: 24px; line-height: 2; margin: 10px 0; }
+    .sim-satz select { font-size: 22px; min-height: 44px; border-radius: 10px; padding: 4px 8px;
+      background: #1c1c44; color: #fff; border: 2px solid #fff; }
+
+    /* Quiz */
+    .sim-quiz-frage { font-family: Arial, sans-serif; font-size: 27px; line-height: 1.45; margin: 10px 0 18px; }
+    .sim-quiz-optionen { display: flex; flex-direction: column; gap: 12px; max-width: 760px; margin: 0 auto; }
+    .sim-quiz-optionen .sim-knopf { text-align: left; }
+    .sim-fortschritt { font-family: Arial, sans-serif; font-size: 22px; }
+
+    /* Sterne-Übersicht */
+    .sim-sterne-liste { list-style: none; padding: 0; text-align: left; display: inline-block; font-family: Arial, sans-serif; font-size: 22px; line-height: 1.6; }
+
+    /* Kurze Meldung unten (z. B. neuer Stern) */
+    .sim-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); z-index: 50;
+      background: #ffd84a; color: #111; font: bold 24px Arial, sans-serif; padding: 14px 26px; border-radius: 16px;
+      box-shadow: 0 0 30px rgba(255,216,74,.8); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; max-width: 90vw; text-align: center; }
+    .sim-toast.sim-zeigen { opacity: 1; transform: translate(-50%, 0); }
+
+    .sim-quellen { font-family: Arial, sans-serif; font-size: 20px; line-height: 1.6; text-align: left; }
+
+    /* Nur für sehr schmale Bildschirme (Handy): etwas kleinere Schrift und
+       weniger Innenabstand, damit die Simulationen nicht winzig werden.
+       Auf Tablet, Smartboard und PC bleibt das Design genau wie in test.css. */
+    @media (max-width: 700px) {
+      .sim-karte { font-size: 19px; }
+      .sim-karte .sim-widget { padding: 12px; }
+      .sim-steuerung, .sim-info, .sim-klapp, .sim-funfact, .sim-satz, .sim-quiz-frage { font-size: 18px; }
+      .sim-merk-reihe span.box { font-size: 18px; }
+    }
+  </style>
+
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body>
+<nav style="flex-wrap: wrap;" aria-label="Seitennavigation">
+    <div class="element" data-ziel="start" role="button" tabindex="0">Start</div>
+    <div class="element" data-ziel="elektronen" role="button" tabindex="0">Elektronen</div>
+    <div class="element" data-ziel="schneller" role="button" tabindex="0">Beschleunigen</div>
+    <div class="element" data-ziel="ablenken" role="button" tabindex="0">Ablenken</div>
+    <div class="element" data-ziel="roehre" role="button" tabindex="0">Die Röhre</div>
+    <div class="element" data-ziel="quiz" role="button" tabindex="0">Quiz</div>
+    <div class="element" data-ziel="sterne" role="button" tabindex="0" id="nav-sterne">⭐ 0</div>
+    <div class="element no-border dropdown" id="nav-dropdown" role="button" tabindex="0" aria-haspopup="true">
+      Simulationen ▾
+      <div class="dropdown-content" id="nav-dropdown-inhalt">
+        <button data-ziel="sim-rutsche">🎢 Elektronen-Rutsche</button>
+        <button data-ziel="sim-rennen">🏁 Teilchen-Rennen</button>
+        <button data-ziel="sim-ablenk">🎯 Ablenk-Studio</button>
+        <button data-ziel="sim-wurf">⚾ Ball gegen Elektron</button>
+        <button data-ziel="sim-bauteile">🧩 Bauteile zuordnen</button>
+        <button data-ziel="sim-roehre">📺 Deine Braun'sche Röhre</button>
+        <button data-ziel="sim-vorhersage">🔮 Erst raten, dann testen</button>
+        <button data-ziel="quiz">❓ Quiz</button>
+      </div>
+    </div>
+  </nav>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+  <div class="card sim-karte">
+
+    <h1>⚡ Blitz-Elektronen: So funktioniert die Braun'sche Röhre</h1>
+
+    <!-- ============================ START ============================ -->
+    <div class="widget sim-widget sim-anker" id="start">
+
+      <h2>Wie kam früher das Bild in den Fernseher?</h2>
+
+      <p>
+        <svg class="right" width="300" height="270" viewBox="0 0 300 270" style="max-width: 42%; height: auto;" role="img" aria-label="Zeichnung eines alten Röhrenfernsehers">
+          <!-- selbst gezeichneter Röhrenfernseher -->
+          <line x1="120" y1="40" x2="80" y2="2" stroke="#bbb" stroke-width="5" stroke-linecap="round"/>
+          <line x1="180" y1="40" x2="225" y2="4" stroke="#bbb" stroke-width="5" stroke-linecap="round"/>
+          <rect x="20" y="40" width="260" height="200" rx="26" fill="#6b4a2e" stroke="#2b1a0c" stroke-width="5"/>
+          <rect x="42" y="60" width="180" height="150" rx="30" fill="#0e2a1e" stroke="#111" stroke-width="6"/>
+          <circle cx="110" cy="120" r="34" fill="none" stroke="#7dffb0" stroke-width="4" opacity=".75"/>
+          <path d="M60 165 Q90 120 120 150 T180 140" fill="none" stroke="#7dffb0" stroke-width="4"/>
+          <circle cx="180" cy="140" r="7" fill="#eaffef"/>
+          <circle cx="250" cy="90" r="12" fill="#d9b48a" stroke="#2b1a0c" stroke-width="3"/>
+          <circle cx="250" cy="130" r="12" fill="#d9b48a" stroke="#2b1a0c" stroke-width="3"/>
+          <rect x="236" y="165" width="28" height="36" rx="5" fill="#3a2716"/>
+          <rect x="55" y="240" width="20" height="22" fill="#2b1a0c"/>
+          <rect x="225" y="240" width="20" height="22" fill="#2b1a0c"/>
+        </svg>
+        Bevor es flache Bildschirme gab, stand in fast jedem Wohnzimmer ein dicker, schwerer Fernseher.
+        Er war hinten so tief wie ein Umzugskarton. Darin steckte eine große Glasröhre.
+        Sie feuert winzige Teilchen auf die Innenseite des Bildschirms. Wo die Teilchen auftreffen, leuchtet das Glas.
+      </p>
+
+      <p>
+        Diese Röhre heißt <b>Braun'sche Röhre</b>. Auf dieser Seite findest du heraus, wie sie Teilchen schneller macht
+        und wie sie sie lenkt. Du musst nicht nur lesen: Schieb die Regler, löse Missionen und sammle Sterne ⭐.
+        Deinen Punktestand siehst du oben in der Leiste.
+      </p>
+
+    </div>
+
+    <!-- ========================= ELEKTRONEN ========================== -->
+    <h2 class="sim-anker" id="elektronen">Was sind Elektronen?</h2>
+
+    <p>
+      Alles um dich herum besteht aus Atomen. In jedem Atom gibt es noch kleinere Teilchen: die <b>Elektronen</b>.
+      Ein Elektron ist so winzig, dass man es mit keinem normalen Mikroskop sehen kann.
+      Jedes Elektron ist elektrisch <b>negativ geladen</b>. Es trägt also ein „Minus“.
+    </p>
+
+    <p>
+      Du kennst die Regel schon: Plus und Minus ziehen sich an. Minus und Minus stoßen sich ab.
+      Genau diese Regel nutzt die Braun'sche Röhre aus. Übrigens: Wenn Strom durch ein Kabel fließt,
+      sind es auch Elektronen, die sich durch den Draht schieben.
+    </p>
+
+    <h3>Das elektrische Feld – ein unsichtbarer Hang</h3>
+
+    <p>
+      Stell dir zwei Metallplatten vor. Eine ist positiv geladen, die andere negativ.
+      Zwischen ihnen entsteht ein <b>elektrisches Feld</b>. Man sieht es nicht, aber jedes geladene Teilchen darin spürt eine Kraft.
+      Für ein Elektron ist das wie ein Hang, auf dem ein Skateboard von allein losrollt – immer in Richtung Plus.
+    </p>
+
+    <p>
+      Wie steil dieser „Hang“ ist, sagt die <b>Spannung</b>. Man misst sie in <b>Volt (V)</b>.
+      Eine Batterie hat 1,5 Volt, eine Steckdose 230 Volt. In einer Braun'schen Röhre sind es oft mehrere tausend Volt.
+    </p>
+
+    <div class="sim-merk-reihe">
+      <span class="box">🧭 <b>Feldlinien</b> sind gezeichnete Pfeile. Sie zeigen von Plus nach Minus.</span>
+      <span class="box">➖ Elektronen sind negativ. Sie werden <b>gegen</b> die Pfeile gezogen – also zum Plus hin.</span>
+    </div>
+
+    <!-- ========================== STRAHL ============================= -->
+    <h2 class="sim-anker" id="strahl">Wie entsteht ein Elektronenstrahl?</h2>
+
+    <p>
+      Normalerweise stecken die Elektronen fest im Metall. Um sie herauszulocken, heizt man.
+      Ein dünner Draht wird so heiß, dass er glüht – wie früher in einer Glühbirne.
+      Dann zappeln die Elektronen so wild, dass einige aus dem Metall herausspringen.
+      Dieses geheizte Bauteil heißt <b>Glühkathode</b>. „Kathode“ ist der Fachname für den Minus-Anschluss.
+    </p>
+
+    <p>
+      Ein Stück weiter sitzt eine Platte mit Pluspol: die <b>Anode</b>. Sie zieht die Elektronen kräftig an.
+      In ihrer Mitte hat sie ein kleines Loch. Viele Elektronen sausen genau hindurch.
+      Hinter dem Loch werden sie nicht mehr gezogen, aber sie sind so in Fahrt, dass sie einfach weiterfliegen.
+      Fertig ist der <b>Elektronenstrahl</b>!
+    </p>
+
+    <h3>Warum ist in der Röhre keine Luft?</h3>
+
+    <p>
+      Luft besteht aus unzählig vielen kleinen Teilchen. Ein Elektron würde ständig gegen sie prallen.
+      Das wäre so, als würdest du einen Fußball quer über einen vollen Schulhof schießen.
+      Deshalb pumpt man fast die ganze Luft aus der Glasröhre. Einen Raum fast ohne Luft nennt man <b>Vakuum</b>.
+    </p>
+
+    <!-- ========================= BESCHLEUNIGEN ======================= -->
+    <h2 class="sim-anker" id="schneller">Beschleunigen: Volle Fahrt voraus!</h2>
+
+    <p>
+      Das Schnellerwerden passiert zwischen Kathode und Anode. Das Elektron startet fast aus dem Stand.
+      Auf dem ganzen Weg zur Plus-Platte zieht das Feld an ihm. Darum wird es immer schneller – wie ein Schlitten auf einer langen Rodelbahn.
+      Die Spannung zwischen den beiden Platten heißt <b>Beschleunigungsspannung</b>.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-rutsche">
+
+      <h2>🎢 Simulation 1: Die Elektronen-Rutsche</h2>
+
+      <p class="sim-auftrag">
+        Links und rechts siehst du zwei geladene Platten. Dazwischen wartet ein Teilchen.
+        Drück auf <b>Start</b> und beobachte die Punkte unter der Bahn: Sie zeigen, wo das Teilchen alle 0,1 Sekunden war.
+      </p>
+
+      <canvas id="rutsche-canvas" width="900" height="380" aria-label="Simulation: Teilchen zwischen zwei geladenen Platten"></canvas>
+
+      <p class="sim-info" id="rutsche-info" aria-live="polite">Drück auf Start!</p>
+
+      <div class="sim-steuerung" id="rutsche-steuerung"></div>
+
+      <p class="sim-auftrag"><b>Missionen:</b></p>
+      <ul class="sim-missionen" id="rutsche-missionen"></ul>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp, wenn du nicht weiterkommst</summary>
+        <p class="sim-text-links">
+          Für Mission 2 stellst du die Ladung auf „positiv“. Für Mission 3 gibst du dem Teilchen Anfangstempo
+          und wählst eine kleine Spannung. Positive Teilchen werden dann von der Plus-Platte weggedrückt – sie bremsen und kehren um.
+        </p>
+      </details>
+
+    </div>
+
+    <div class="sim-merk-reihe">
+      <span class="box">Je <b>größer die Spannung</b>, desto <b>schneller</b> wird das Teilchen.</span>
+      <span class="box">Je <b>schwerer</b> das Teilchen, desto <b>langsamer</b> kommt es in Fahrt.</span>
+      <span class="box">Fliegt ein Teilchen gegen die Kraft, wird es <b>abgebremst</b>. Das nennt man <b>Gegenfeld</b>.</span>
+    </div>
+
+    <div class="widget sim-widget sim-anker" id="sim-rennen">
+
+      <h2>🏁 Das große Teilchen-Rennen</h2>
+
+      <p class="sim-auftrag">
+        Zwei Teilchen starten gleichzeitig zur Plus-Platte. Tippe zuerst, wer gewinnt. Dann geht's los!
+      </p>
+
+      <canvas id="rennen-canvas" width="900" height="320" aria-label="Rennen zweier geladener Teilchen"></canvas>
+
+      <p class="sim-info" id="rennen-info" aria-live="polite"></p>
+
+      <div class="sim-steuerung" id="rennen-steuerung"></div>
+
+    </div>
+
+    <div class="sim-funfact">
+      🚀 <b>Wie schnell ist schnell?</b> Bei 4000 Volt rast ein Elektron mit rund <b>37 000 Kilometern pro Sekunde</b>.
+      Damit käme es in einer Sekunde fast einmal um die ganze Erde! Das ist ungefähr ein Achtel der Lichtgeschwindigkeit.
+      Für die kurze Strecke zwischen Kathode und Anode braucht es nur ein paar <b>Milliardstel Sekunden</b>.
+      Darum zeigen dir alle Simulationen hier eine extreme <b>Zeitlupe</b>.
+    </div>
+
+    <details class="sim-klapp">
+      <summary>🎓 Für Profis: Wie schnell genau?</summary>
+      <p class="sim-text-links">
+        Die Spannung gibt dem Elektron Bewegungsenergie. Daraus folgt für die Geschwindigkeit v nach der Beschleunigungsspannung U<sub>B</sub>:
+      </p>
+      <p class="sim-formel">v = √( 2 · e · U<sub>B</sub> / m<sub>e</sub> )</p>
+      <p class="sim-text-links">
+        Dabei ist e = 1,602 · 10<sup>−19</sup> C die Ladung des Elektrons und m<sub>e</sub> = 9,109 · 10<sup>−31</sup> kg seine Masse.<br>
+        <b>Beispiel:</b> U<sub>B</sub> = 1000 V ergibt v ≈ 1,9 · 10<sup>7</sup> m/s, also etwa 18 750 km pro Sekunde.<br>
+        <b>Spannende Folge:</b> Viermal so viel Spannung macht das Elektron nur doppelt so schnell.
+      </p>
+    </details>
+
+    <!-- =========================== ABLENKEN ========================== -->
+    <h2 class="sim-anker" id="ablenken">Ablenken: Der Strahl macht eine Kurve</h2>
+
+    <p>
+      Bis jetzt fliegt der Strahl schnurgerade. Auf dem Bildschirm soll er aber mal oben, mal unten auftreffen.
+      Dafür baut man zwei weitere Platten ein: eine über und eine unter dem Strahl. Das sind die <b>Ablenkplatten</b>.
+    </p>
+
+    <p>
+      Legt man an sie eine Spannung an, wird eine Platte plus und eine minus. Das Elektron fliegt quer durch dieses Feld.
+      Es wird zur Plus-Platte gezogen und verlässt die Platten schräg. Wie stark es abknickt, regelt die <b>Ablenkspannung</b>.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-ablenk">
+
+      <h2>🎯 Simulation 2: Das Ablenk-Studio</h2>
+
+      <p class="sim-auftrag" id="ablenk-auftrag">Wähle ein Level und schieß Elektronen auf das Ziel am Schirm!</p>
+
+      <div class="sim-steuerung" id="ablenk-level"></div>
+
+      <canvas id="ablenk-canvas" width="900" height="480" aria-label="Simulation: Elektron wird zwischen zwei Platten abgelenkt"></canvas>
+
+      <p class="sim-info" id="ablenk-info" aria-live="polite"></p>
+
+      <div class="sim-steuerung" id="ablenk-steuerung"></div>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        <p class="sim-text-links">
+          Mehr Ablenkspannung = stärkere Kurve. Mehr Beschleunigungsspannung = schnelleres Elektron = schwächere Kurve.
+          Willst du nach unten treffen, musst du die Platten umpolen. Die blassen Linien sind deine alten Schüsse – vergleiche sie!
+        </p>
+      </details>
+
+    </div>
+
+    <h3>Warum werden schnelle Elektronen weniger abgelenkt?</h3>
+
+    <p>
+      Stell dir vor, du rennst an einem Freund vorbei, der dich zur Seite schubsen will.
+      Gehst du langsam, kann er lange schubsen – du landest weit neben dem Weg. Sprintest du vorbei, schafft er nur einen kurzen Stups.
+      Genauso ist es beim Elektron: Ein schnelles Elektron ist nur ganz kurz zwischen den Platten. Deshalb knickt es weniger ab.
+    </p>
+
+    <div class="sim-merk-reihe">
+      <span class="box">⬆️ <b>Mehr Ablenkspannung</b> → stärkere Ablenkung</span>
+      <span class="box">🏎️ <b>Mehr Beschleunigungsspannung</b> → schnelleres Elektron → <b>schwächere</b> Ablenkung</span>
+      <span class="box">🔄 <b>Platten umpolen</b> → Ablenkung zur anderen Seite</span>
+    </div>
+
+    <h3>Die Flugbahn: eine Parabel</h3>
+
+    <p>
+      Zwischen den Platten fliegt das Elektron eine ganz bestimmte Kurve. Sie heißt <b>Parabel</b>.
+      Du kennst sie vom Werfen: Schieß einen Ball waagerecht von einer Mauer – er fliegt genau so einen Bogen.
+      Beim Ball zieht die Erde nach unten. Beim Elektron zieht die Plus-Platte. Probier es aus!
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-wurf">
+
+      <h2>⚾ Simulation 3: Ball gegen Elektron</h2>
+
+      <p class="sim-auftrag">
+        <b>Mission:</b> Stell die Regler so ein, dass die Bahn des Balls und die Bahn des Elektrons <b>genau übereinander</b> liegen.
+        Dann drück auf <b>Los</b>.
+      </p>
+
+      <canvas id="wurf-canvas" width="900" height="460" aria-label="Vergleich: waagerecht geworfener Ball und abgelenktes Elektron"></canvas>
+
+      <p class="sim-info" id="wurf-info" aria-live="polite"></p>
+
+      <div class="sim-steuerung" id="wurf-steuerung"></div>
+
+    </div>
+
+    <div class="sim-funfact">
+      🪶 <b>Und die Schwerkraft?</b> Auch ein Elektron hat ein Gewicht – aber ein unvorstellbar kleines.
+      Bei 1000 Volt an Platten mit 4 cm Abstand ist die elektrische Kraft rund <b>450 Billionen Mal</b> so stark wie die Gewichtskraft.
+      Das ist eine Zahl mit 15 Stellen! Deshalb kann man die Schwerkraft hier einfach vergessen.
+      Das Elektron „fällt“ also nicht wie der Ball. Es wird von der Plus-Platte gezogen.
+    </div>
+
+    <details class="sim-klapp">
+      <summary>🎓 Für Profis: Die Gleichung der Bahn</summary>
+      <p class="sim-text-links">
+        Legt man den Nullpunkt dorthin, wo das Elektron zwischen die Platten fliegt, gilt für seine Bahn:
+      </p>
+      <p class="sim-formel">y = ¼ · U<sub>K</sub> / (U<sub>B</sub> · d) · x²</p>
+      <p class="sim-text-links">
+        x ist die Strecke nach vorn, y die Ablenkung zur Seite, U<sub>K</sub> die Ablenkspannung, U<sub>B</sub> die Beschleunigungsspannung
+        und d der Abstand der Platten. Das x² zeigt: Es ist eine Parabel.<br>
+        <b>Beispiel:</b> U<sub>B</sub> = 2000 V, U<sub>K</sub> = 400 V, d = 4 cm. Nach x = 5 cm ist das Elektron um y ≈ 3,1 mm abgelenkt.<br>
+        Hinter den Platten wirkt keine Kraft mehr. Das Elektron fliegt dort schräg, aber geradeaus weiter.
+      </p>
+    </details>
+
+    <!-- =========================== RÖHRE ============================= -->
+    <h2 class="sim-anker" id="roehre">Alles zusammen: Die Braun'sche Röhre</h2>
+
+    <p>
+      Der deutsche Physiker <b>Ferdinand Braun</b> baute diese Röhre im Jahr <b>1897</b>. Darum trägt sie seinen Namen.
+      Später bekam er sogar den Nobelpreis für Physik – allerdings für seine Arbeit an der Funktechnik.
+      In seiner Röhre arbeiten alle Teile zusammen, die du schon kennst.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-bauteile">
+
+      <h2>🧩 Bauteile zuordnen</h2>
+
+      <p class="sim-auftrag">Tippe zuerst auf einen Namen und dann auf die passende Nummer in der Zeichnung.</p>
+
+      <svg id="bauteile-svg" viewBox="0 0 1000 390" style="width:100%; max-width:1000px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Zeichnung einer Braun'schen Röhre mit nummerierten Bauteilen">
+        <!-- Glaskolben -->
+        <path d="M70 135 L560 135 L895 35 Q945 195 895 355 L560 255 L70 255 Q40 195 70 135 Z" fill="rgba(160,200,255,0.07)" stroke="#a9c8ff" stroke-width="4"/>
+        <!-- Heizdraht (Zickzack) und Kathode -->
+        <polyline points="88,170 96,180 88,190 96,200 88,210 96,220" fill="none" stroke="#ff9a3c" stroke-width="5"/>
+        <rect x="104" y="172" width="14" height="46" fill="#9aa3b5"/>
+        <!-- Anode mit Loch -->
+        <rect x="200" y="148" width="14" height="38" fill="#ff6b6b"/>
+        <rect x="200" y="204" width="14" height="38" fill="#ff6b6b"/>
+        <!-- y-Ablenkplatten -->
+        <rect x="290" y="152" width="160" height="10" fill="#ff6b6b"/>
+        <rect x="290" y="228" width="160" height="10" fill="#6bb8ff"/>
+        <!-- x-Ablenkplatten (vorne und hinten, darum gestrichelt) -->
+        <rect x="475" y="168" width="80" height="54" fill="rgba(255,255,255,0.08)" stroke="#e0e0e0" stroke-width="3" stroke-dasharray="8 6"/>
+        <!-- Leuchtschirm -->
+        <path d="M888 52 Q932 195 888 338" fill="none" stroke="#7dffb0" stroke-width="9"/>
+        <!-- Strahl -->
+        <path d="M118 195 L290 195 Q370 195 450 182 L888 112" fill="none" stroke="#9fe3ff" stroke-width="3" stroke-dasharray="2 0"/>
+        <circle cx="888" cy="112" r="9" fill="#eaffef"/>
+
+        <!-- Hinweislinien -->
+        <g stroke="#ffffff" stroke-width="2" opacity=".7">
+          <line x1="105" y1="225" x2="105" y2="300"/>
+          <line x1="207" y1="148" x2="207" y2="85"/>
+          <line x1="370" y1="152" x2="370" y2="85"/>
+          <line x1="515" y1="222" x2="515" y2="300"/>
+          <line x1="925" y1="195" x2="940" y2="195"/>
+          <line x1="720" y1="305" x2="735" y2="335"/>
+        </g>
+
+        <!-- Nummern zum Antippen (data-teil = richtige Lösung) -->
+        <g class="sim-zuordnen-nummer" data-teil="kathode" tabindex="0" role="button" aria-label="Nummer 1"><circle cx="105" cy="325" r="28" fill="#2a2a5a" stroke="#fff" stroke-width="3"/><text x="105" y="336" font-size="30" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">1</text></g>
+        <g class="sim-zuordnen-nummer" data-teil="anode" tabindex="0" role="button" aria-label="Nummer 2"><circle cx="207" cy="58" r="28" fill="#2a2a5a" stroke="#fff" stroke-width="3"/><text x="207" y="69" font-size="30" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">2</text></g>
+        <g class="sim-zuordnen-nummer" data-teil="yplatten" tabindex="0" role="button" aria-label="Nummer 3"><circle cx="370" cy="58" r="28" fill="#2a2a5a" stroke="#fff" stroke-width="3"/><text x="370" y="69" font-size="30" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">3</text></g>
+        <g class="sim-zuordnen-nummer" data-teil="xplatten" tabindex="0" role="button" aria-label="Nummer 4"><circle cx="515" cy="325" r="28" fill="#2a2a5a" stroke="#fff" stroke-width="3"/><text x="515" y="336" font-size="30" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">4</text></g>
+        <g class="sim-zuordnen-nummer" data-teil="schirm" tabindex="0" role="button" aria-label="Nummer 5"><circle cx="966" cy="195" r="28" fill="#2a2a5a" stroke="#fff" stroke-width="3"/><text x="966" y="206" font-size="30" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">5</text></g>
+        <g class="sim-zuordnen-nummer" data-teil="kolben" tabindex="0" role="button" aria-label="Nummer 6"><circle cx="745" cy="357" r="28" fill="#2a2a5a" stroke="#fff" stroke-width="3"/><text x="745" y="368" font-size="30" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">6</text></g>
+      </svg>
+
+      <div class="sim-steuerung" id="bauteile-namen"></div>
+
+      <p class="sim-info" id="bauteile-info" aria-live="polite">Wähle einen Namen aus.</p>
+
+    </div>
+
+    <h3>So läuft es in der Röhre ab</h3>
+
+    <ol class="sim-liste">
+      <li><b>Heizen:</b> Der Heizdraht bringt die Kathode zum Glühen. Elektronen springen heraus.</li>
+      <li><b>Beschleunigen:</b> Die Anode (Plus) zieht die Elektronen an. Sie flitzen durch ihr Loch.</li>
+      <li><b>Ablenken nach oben/unten:</b> Die y-Platten biegen den Strahl in die Höhe oder Tiefe.</li>
+      <li><b>Ablenken nach links/rechts:</b> Die x-Platten sitzen vorn und hinten. Sie schieben den Strahl zur Seite.</li>
+      <li><b>Leuchten:</b> Innen auf dem Glas ist eine Leuchtschicht. Wo ein Elektron einschlägt, glimmt ein heller Punkt auf.</li>
+    </ol>
+
+    <div class="widget sim-widget sim-anker" id="sim-roehre">
+
+      <h2>📺 Simulation 4: Deine Braun'sche Röhre</h2>
+
+      <p class="sim-auftrag">
+        Bring die Röhre zum Laufen! Dreh zuerst die <b>Heizung</b> hoch, dann die <b>Beschleunigung</b>.
+        Danach kannst du den Leuchtpunkt mit den Ablenkplatten über den Schirm jagen.
+      </p>
+
+      <canvas id="roehre-canvas" width="1000" height="470" aria-label="Seitenansicht einer Braun'schen Röhre mit Elektronenstrahl"></canvas>
+
+      <div class="sim-reihe">
+        <div style="flex: 0 1 340px;">
+          <canvas id="schirm-canvas" width="340" height="340" aria-label="Blick von vorn auf den Leuchtschirm"></canvas>
+          <p class="sim-fortschritt">So sieht der Schirm von vorn aus</p>
+        </div>
+        <div class="sim-steuerung" id="roehre-steuerung" style="flex: 1 1 420px;"></div>
+      </div>
+
+      <p class="sim-info" id="roehre-info" aria-live="polite"></p>
+
+      <p class="sim-auftrag"><b>Missionen:</b></p>
+      <ul class="sim-missionen" id="roehre-missionen"></ul>
+
+    </div>
+
+    <div class="widget sim-widget sim-anker" id="sim-vorhersage">
+
+      <h2>🔮 Erst raten, dann testen</h2>
+
+      <p class="sim-auftrag">
+        Echte Forscher stellen zuerst eine Vermutung auf und prüfen sie dann im Versuch. Mach's genauso!
+        Wähle deine Antwort – die Röhre oben zeigt dir danach, was wirklich passiert.
+      </p>
+
+      <p class="sim-fortschritt" id="vorhersage-nummer"></p>
+      <p class="sim-quiz-frage" id="vorhersage-frage"></p>
+      <div class="sim-quiz-optionen" id="vorhersage-optionen"></div>
+      <p class="sim-info" id="vorhersage-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="vorhersage-steuerung"></div>
+
+    </div>
+
+    <!-- ========================= ANWENDUNGEN ========================= -->
+    <h2 class="sim-anker" id="anwendungen">Wo steckte die Röhre überall drin?</h2>
+
+    <ul class="sim-liste">
+      <li>📺 <b>Röhrenfernseher und alte Computerbildschirme:</b> Der Strahl fährt Zeile für Zeile über den ganzen Schirm –
+        so schnell, dass dein Auge nur ein fertiges Bild sieht. Farbfernseher hatten drei Strahlen: für Rot, Grün und Blau.
+        Kleiner Haken: Im Fernseher lenkte man den Strahl meistens mit Magnetspulen statt mit Platten ab. Die Idee ist aber dieselbe.</li>
+      <li>📈 <b>Oszilloskop:</b> Ein Messgerät, das Spannungen als Linie auf den Schirm zeichnet. Hier arbeiten wirklich Ablenkplatten.
+        Probier den Oszilloskop-Modus in der Röhren-Simulation aus!</li>
+      <li>🏭 <b>Elektrofilter:</b> In Fabrikschornsteinen bekommen Staub- und Rußteilchen eine Ladung.
+        Geladene Platten ziehen sie dann aus dem Abgas heraus. So wird die Luft sauberer.</li>
+      <li>🔬 <b>Heute:</b> Flachbildschirme haben die Röhre abgelöst. Aber geladene Teilchen beschleunigt man immer noch –
+        zum Beispiel in Röntgengeräten, Elektronenmikroskopen und riesigen Teilchenbeschleunigern.</li>
+    </ul>
+
+    <!-- =========================== MERKEN ============================ -->
+    <h2 class="sim-anker" id="merken">Das merke ich mir</h2>
+
+    <div class="sim-merk-reihe">
+      <span class="box">🔥 Ein glühender Draht (Glühkathode) liefert die Elektronen.</span>
+      <span class="box">🫙 In der Röhre ist ein Vakuum, damit die Elektronen nicht gegen Luftteilchen stoßen.</span>
+      <span class="box">🏎️ Die Beschleunigungsspannung macht die Elektronen schnell.</span>
+      <span class="box">↗️ Die Ablenkplatten biegen den Strahl auf eine Parabel-Bahn.</span>
+      <span class="box">⚖️ Mehr Ablenkspannung → mehr Ablenkung. Schnellere Elektronen → weniger Ablenkung.</span>
+      <span class="box">✨ Der Leuchtschirm zeigt, wo die Elektronen auftreffen.</span>
+    </div>
+
+    <div class="widget sim-widget sim-anker" id="sim-jedesto">
+
+      <h2>🧠 Je–desto-Baukasten</h2>
+
+      <p class="sim-auftrag">Wähle die richtigen Wörter, damit die Sätze stimmen.</p>
+
+      <div id="jedesto-saetze"></div>
+
+      <div class="sim-steuerung"><button class="sim-knopf sim-gross" id="jedesto-pruefen">Prüfen ✔</button></div>
+
+      <p class="sim-info" id="jedesto-info" aria-live="polite"></p>
+
+    </div>
+
+    <!-- ============================= QUIZ ============================ -->
+    <div class="widget sim-widget sim-anker" id="quiz">
+
+      <h2>❓ Das große Röhren-Quiz</h2>
+
+      <p class="sim-fortschritt" id="quiz-fortschritt"></p>
+      <p class="sim-quiz-frage" id="quiz-frage"></p>
+      <div class="sim-quiz-optionen" id="quiz-optionen"></div>
+      <p class="sim-info" id="quiz-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="quiz-steuerung"></div>
+
+    </div>
+
+    <!-- ============================ STERNE =========================== -->
+    <div class="widget sim-widget sim-anker" id="sterne">
+
+      <h2>⭐ Deine Sterne</h2>
+
+      <p class="sim-auftrag" id="sterne-zusammenfassung"></p>
+      <ul class="sim-sterne-liste" id="sterne-liste"></ul>
+      <div class="sim-steuerung"><button class="sim-knopf" id="sterne-reset">Alle Sterne zurücksetzen</button></div>
+
+    </div>
+
+    <!-- =========================== QUELLEN =========================== -->
+    <h2 class="sim-anker" id="quellen">Quellen &amp; Hinweise</h2>
+
+    <div class="sim-funfact sim-warnung">
+      ⚠️ <b>Sicherheitshinweis:</b> Alte Röhrenfernseher und -monitore arbeiten mit sehr hohen Spannungen.
+      Auch ausgesteckt können sie noch lange gefährlich viel Ladung speichern. <b>Niemals öffnen und nichts nachbauen!</b>
+      Die Simulationen auf dieser Seite sind dagegen völlig ungefährlich.
+    </div>
+
+    <div class="sim-quellen">
+      <p class="sim-quellen">
+        <b>Fachliche Grundlage:</b> Die Physik dieser Seite orientiert sich an den Grundwissen- und Versuchsseiten von LEIFIphysik
+        (leifiphysik.de, Teilgebiet „Bewegte Ladungen in Feldern“: Längsfeld, Querfeld, Elektronenstrahlablenkröhre).
+      </p>
+      <p class="sim-quellen">
+        <b>Eigene Arbeit:</b> Alle Texte, Zeichnungen, Simulationen, Spiele und der gesamte Programmcode wurden für dieses
+        Informatik-Projekt selbst erstellt. Es wurden keine fremden Bilder, Texte oder Programme übernommen und keine Dateien aus dem Internet nachgeladen.
+      </p>
+      <p class="sim-quellen">
+        <b>Vereinfachungen:</b> Die Simulationen laufen in Zeitlupe und sind nicht überall maßstabsgetreu gezeichnet.
+        Die Zusammenhänge (z. B. doppelte Ablenkspannung → doppelte Ablenkung) sind aber physikalisch richtig berechnet.
+        Die „Spielteilchen“ in der Elektronen-Rutsche sind ausgedachte Teilchen zum Vergleichen.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Kurze Meldung, z. B. für neue Sterne -->
+  <div class="sim-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+"use strict";
+/* =====================================================================
+   TEIL 1: PHYSIK
+   Alle Formeln an einer Stelle. Die Simulationen rufen nur diese
+   Funktionen auf. So kann man die Physik getrennt testen.
+   Einheiten: SI (Meter, Sekunde, Volt, Kilogramm, Coulomb).
+   ===================================================================== */
+
+/** Naturkonstanten */
+const NATUR = {
+  e: 1.602e-19,      // Elementarladung in C (Ladung eines Elektrons, ohne Vorzeichen)
+  me: 9.109e-31,     // Masse eines Elektrons in kg
+  g: 9.81,           // Fallbeschleunigung auf der Erde in m/s²
+  c: 2.998e8         // Lichtgeschwindigkeit in m/s
+};
+
+const Physik = {
+
+  /**
+   * Geschwindigkeit eines Elektrons nach der Beschleunigungsspannung UB.
+   * Energie: e·UB = ½·me·v²  =>  v = √(2·e·UB / me)
+   * (Gilt gut, solange v deutlich kleiner als c ist – bei einigen kV der Fall.)
+   */
+  geschwindigkeit(UB) {
+    if (UB <= 0) return 0;
+    return Math.sqrt(2 * NATUR.e * UB / NATUR.me);
+  },
+
+  /**
+   * Geschwindigkeit eines Elektrons, das erst einen Teil s/D der Strecke
+   * zwischen Kathode und Anode geschafft hat (homogenes Feld).
+   */
+  geschwindigkeitUnterwegs(UB, anteil) {
+    const a = Math.max(0, Math.min(1, anteil));
+    return this.geschwindigkeit(UB * a);
+  },
+
+  /** Elektrische Feldstärke im Plattenkondensator: E = U / d */
+  feldstaerke(U, d) {
+    return U / d;
+  },
+
+  /** Beschleunigung eines Teilchens mit Ladung q und Masse m: a = q·E / m */
+  beschleunigung(q, E, m) {
+    return q * E / m;
+  },
+
+  /**
+   * Gleichmäßig beschleunigte Bewegung (Längsfeld), ein Zeitschritt.
+   * Gibt neuen Ort und neue Geschwindigkeit zurück.
+   */
+  schritt(x, v, a, dt) {
+    const vNeu = v + a * dt;
+    const xNeu = x + v * dt + 0.5 * a * dt * dt;
+    return { x: xNeu, v: vNeu };
+  },
+
+  /**
+   * Bahnkurve im Ablenkkondensator (Querfeld).
+   * x = v0·t  und  y = ½·a·t²  mit  a = e·UK / (me·d)
+   * =>  y = ¼ · UK / (UB·d) · x²
+   * Das Vorzeichen von UK legt die Richtung fest (UK > 0: zur oberen Platte).
+   */
+  ablenkung(x, UK, UB, d) {
+    if (UB <= 0) return 0;
+    return UK / (4 * UB * d) * x * x;
+  },
+
+  /** Steigung (tan α) der Bahn an der Stelle x im Kondensator: y' = ½ · UK/(UB·d) · x */
+  steigung(x, UK, UB, d) {
+    if (UB <= 0) return 0;
+    return UK / (2 * UB * d) * x;
+  },
+
+  /**
+   * Kompletter Flug durch einen Ablenkkondensator (Länge l, Abstand d)
+   * und weiter geradeaus bis zum Schirm im Abstand L hinter dem Plattenende.
+   * Ergebnis:
+   *   trifftPlatte – true, wenn das Elektron vorher auf einer Platte landet
+   *   xAufprall    – Stelle im Kondensator, an der es auf die Platte trifft
+   *   yEnde        – Ablenkung am Plattenende  y(l)
+   *   tanAlpha     – Steigung beim Austritt
+   *   ySchirm      – Auftreffpunkt auf dem Schirm  Y = y(l) + L·tan α
+   */
+  flug(UK, UB, d, l, L) {
+    const yEnde = this.ablenkung(l, UK, UB, d);
+    const tanAlpha = this.steigung(l, UK, UB, d);
+    let trifftPlatte = Math.abs(yEnde) > d / 2;
+    let xAufprall = null;
+    if (trifftPlatte) {
+      // |y| = d/2  =>  x = d · √(2·UB / |UK|)
+      xAufprall = d * Math.sqrt(2 * UB / Math.abs(UK));
+    }
+    return {
+      trifftPlatte,
+      xAufprall,
+      yEnde,
+      tanAlpha,
+      ySchirm: trifftPlatte ? null : yEnde + L * tanAlpha
+    };
+  },
+
+  /** Verhältnis elektrische Kraft : Gewichtskraft für ein Elektron */
+  kraftVerhaeltnis(UK, d) {
+    const Fel = NATUR.e * this.feldstaerke(UK, d);
+    const FG = NATUR.me * NATUR.g;
+    return Fel / FG;
+  },
+
+  /**
+   * Austritt von Elektronen aus dem Glühdraht (vereinfacht).
+   * Unter ca. 2 V Heizspannung glüht der Draht nicht genug: kein Strahl.
+   * Darüber steigt die Zahl der Elektronen an (0 … 1).
+   */
+  emission(UH) {
+    return Math.max(0, Math.min(1, (UH - 2) / 3));
+  },
+
+  /** Gibt es einen Strahl? Nur mit Heizung UND Beschleunigungsspannung. */
+  strahlVorhanden(UH, UB) {
+    return this.emission(UH) > 0 && UB >= 50;
+  }
+};
+
+// Für Tests mit Node.js (im Browser wird das ignoriert)
+if (typeof module !== "undefined") {
+  module.exports = { NATUR, Physik };
+}
+
+
+/* =====================================================================
+   TEIL 2: HILFSFUNKTIONEN
+   Kleine Bausteine, die alle Simulationen gemeinsam benutzen.
+   ===================================================================== */
+
+/** Kurzschreibweise für document.getElementById */
+const $ = (id) => document.getElementById(id);
+
+/** Zahl auf einen Bereich begrenzen */
+const begrenze = (w, min, max) => Math.max(min, Math.min(max, w));
+
+/** Zahl deutsch formatieren (Komma statt Punkt) */
+function zahl(w, stellen = 0) {
+  return w.toLocaleString("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
+}
+
+/**
+ * Bereitet ein Canvas vor: scharf auf hochauflösenden Bildschirmen,
+ * passt sich der Breite an (die CSS-Datei setzt Canvas fest auf 500×500 px,
+ * darum überschreiben wir das hier per Inline-Style).
+ * Die Größe aus den HTML-Attributen ist die "logische" Zeichenfläche.
+ */
+function bereiteCanvasVor(canvas) {
+  const breite = canvas.width;
+  const hoehe = canvas.height;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(breite * dpr);
+  canvas.height = Math.round(hoehe * dpr);
+  canvas.style.width = "100%";
+  canvas.style.height = "auto";
+  canvas.style.maxWidth = (breite * 1.6) + "px";
+  canvas.style.display = "block";
+  canvas.style.margin = "0 auto";
+  canvas.style.backgroundColor = "#070b1c";
+  canvas.style.borderRadius = "16px";
+  canvas.style.touchAction = "manipulation";
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, breite, hoehe };
+}
+
+/** Text auf ein Canvas schreiben */
+function schreibe(ctx, text, x, y, optionen = {}) {
+  const { groesse = 26, farbe = "#ffffff", ausrichtung = "center", fett = true, grundlinie = "middle" } = optionen;
+  ctx.font = (fett ? "bold " : "") + groesse + "px Arial, sans-serif";
+  ctx.fillStyle = farbe;
+  ctx.textAlign = ausrichtung;
+  ctx.textBaseline = grundlinie;
+  ctx.fillText(text, x, y);
+}
+
+/** Pfeil von (x1|y1) nach (x2|y2) zeichnen */
+function pfeil(ctx, x1, y1, x2, y2, farbe, breite = 3, spitze = 14) {
+  const winkel = Math.atan2(y2 - y1, x2 - x1);
+  ctx.strokeStyle = farbe;
+  ctx.fillStyle = farbe;
+  ctx.lineWidth = breite;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2 - Math.cos(winkel) * spitze * 0.6, y2 - Math.sin(winkel) * spitze * 0.6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - spitze * Math.cos(winkel - 0.45), y2 - spitze * Math.sin(winkel - 0.45));
+  ctx.lineTo(x2 - spitze * Math.cos(winkel + 0.45), y2 - spitze * Math.sin(winkel + 0.45));
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** Farben für geladene Dinge (zusätzlich immer + oder − als Zeichen) */
+const FARBE = {
+  plus: "#ff6b6b",
+  minus: "#6bb8ff",
+  neutral: "#8a8fa3",
+  elektron: "#7fd4ff",
+  positiv: "#ffb347",
+  leucht: "#7dffb0",
+  gelb: "#ffd84a"
+};
+
+/** Geladene Platte zeichnen. vorzeichen: +1, −1 oder 0 */
+function zeichnePlatte(ctx, x, y, b, h, vorzeichen, zeichenX, zeichenY) {
+  ctx.fillStyle = vorzeichen > 0 ? FARBE.plus : vorzeichen < 0 ? FARBE.minus : FARBE.neutral;
+  ctx.fillRect(x, y, b, h);
+  if (vorzeichen !== 0 && zeichenX !== undefined) {
+    schreibe(ctx, vorzeichen > 0 ? "+" : "−", zeichenX, zeichenY, { groesse: 40, farbe: ctx.fillStyle });
+  }
+}
+
+/** Leuchtender Punkt (z. B. Elektron) */
+function leuchtpunkt(ctx, x, y, r, farbe, staerke = 1) {
+  const verlauf = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+  verlauf.addColorStop(0, farbe);
+  verlauf.addColorStop(0.35, farbe);
+  verlauf.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = staerke;
+  ctx.fillStyle = verlauf;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+/** Geladenes Teilchen mit Zeichen in der Mitte */
+function zeichneTeilchen(ctx, x, y, r, ladung, ladungsText) {
+  const farbe = ladung < 0 ? FARBE.elektron : FARBE.positiv;
+  leuchtpunkt(ctx, x, y, r * 0.9, farbe, 0.5);
+  ctx.fillStyle = farbe;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  schreibe(ctx, ladungsText || (ladung < 0 ? "−" : "+"), x, y + 1, { groesse: Math.max(16, r * 1.3), farbe: "#0a0f24" });
+}
+
+/* ---------- Bausteine für Bedienelemente ---------- */
+
+let reglerZaehler = 0;
+
+/** Schieberegler mit Beschriftung und Wertanzeige */
+function erstelleRegler(eltern, { text, min, max, schritt, wert, format, beiAenderung }) {
+  const id = "regler-" + (++reglerZaehler);
+  const box = document.createElement("div");
+  box.className = "sim-regler";
+  const label = document.createElement("label");
+  label.htmlFor = id;
+  const ausgabe = document.createElement("output");
+  label.append(text + ": ", ausgabe);
+  const input = document.createElement("input");
+  Object.assign(input, { type: "range", id, min, max, step: schritt, value: wert });
+  input.setAttribute("aria-label", text);
+  const zeigeWert = () => { ausgabe.textContent = format(Number(input.value)); };
+  input.addEventListener("input", () => {
+    zeigeWert();
+    if (beiAenderung) beiAenderung(Number(input.value));
+  });
+  zeigeWert();
+  box.append(label, input);
+  eltern.append(box);
+  return {
+    box,
+    input,
+    get wert() { return Number(input.value); },
+    setze(w) { input.value = w; zeigeWert(); },
+    sperre(gesperrt) { input.disabled = gesperrt; }
+  };
+}
+
+/** Normaler Knopf */
+function erstelleKnopf(eltern, text, beiKlick, extraKlasse = "") {
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.className = ("sim-knopf " + extraKlasse).trim();
+  knopf.textContent = text;
+  knopf.addEventListener("click", beiKlick);
+  eltern.append(knopf);
+  return knopf;
+}
+
+/** Gruppe von Knöpfen, von denen genau einer aktiv ist (wie Radiobuttons) */
+function erstelleAuswahl(eltern, titel, optionen, startWert, beiWahl) {
+  const box = document.createElement("div");
+  box.className = "sim-gruppe";
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", titel);
+  const t = document.createElement("span");
+  t.className = "sim-gruppe-titel";
+  t.textContent = titel;
+  box.append(t);
+  const knoepfe = [];
+  let aktuell = startWert;
+  const markiere = () => knoepfe.forEach(k => {
+    const an = k.dataset.wert === String(aktuell);
+    k.classList.toggle("sim-aktiv", an);
+    k.setAttribute("aria-pressed", an ? "true" : "false");
+  });
+  optionen.forEach(o => {
+    const k = erstelleKnopf(box, o.text, () => {
+      if (k.disabled) return;
+      aktuell = o.wert;
+      markiere();
+      beiWahl(o.wert);
+    });
+    k.dataset.wert = String(o.wert);
+    knoepfe.push(k);
+  });
+  markiere();
+  eltern.append(box);
+  return {
+    box,
+    get wert() { return aktuell; },
+    setze(w) { aktuell = w; markiere(); },
+    sperre(gesperrt) { knoepfe.forEach(k => { k.disabled = gesperrt; }); }
+  };
+}
+
+/** Häkchen-Feld */
+function erstelleHaken(eltern, text, start, beiAenderung) {
+  const label = document.createElement("label");
+  label.className = "sim-check";
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = start;
+  input.addEventListener("change", () => beiAenderung(input.checked));
+  label.append(input, text);
+  eltern.append(label);
+  return input;
+}
+
+/** Text in einem Element nur ändern, wenn er sich wirklich ändert (spart Arbeit) */
+function setzeText(element, html) {
+  if (element.dataset.letzterText !== html) {
+    element.innerHTML = html;
+    element.dataset.letzterText = html;
+  }
+}
+
+/* ---------- Kurze Meldungen unten am Bildschirm ---------- */
+let toastTimer = null;
+function zeigeToast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("sim-zeigen");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("sim-zeigen"), 2800);
+}
+
+
+/* =====================================================================
+   TEIL 3: STERNE (Punktesystem)
+   Jede gelöste Mission gibt einen Stern. Die Liste wird im Browser
+   gespeichert, damit Sterne nach dem Neuladen nicht verloren gehen.
+   ===================================================================== */
+const Sterne = {
+  liste: [
+    { id: "r1", text: "Rutsche: Elektron zur Plus-Platte geschickt" },
+    { id: "r2", text: "Rutsche: Ein positives Teilchen getestet" },
+    { id: "r3", text: "Rutsche: Ein Teilchen im Gegenfeld umkehren lassen" },
+    { id: "rennen", text: "Teilchen-Rennen richtig vorhergesagt" },
+    { id: "a1", text: "Ablenk-Studio Level 1" },
+    { id: "a2", text: "Ablenk-Studio Level 2" },
+    { id: "a3", text: "Ablenk-Studio Level 3" },
+    { id: "a4", text: "Ablenk-Studio Level 4" },
+    { id: "a5", text: "Ablenk-Studio Level 5" },
+    { id: "wurf", text: "Ball und Elektron zur Deckung gebracht" },
+    { id: "bauteile", text: "Alle Bauteile richtig zugeordnet" },
+    { id: "roehre1", text: "Röhre: Leuchtpunkt auf den Schirm gebracht" },
+    { id: "roehre2", text: "Röhre: Leuchtpunkt in eine Ecke gelenkt" },
+    { id: "oszi", text: "Röhre: Welle im Oszilloskop-Modus gezeichnet" },
+    { id: "v1", text: "Vorhersage 1 richtig" },
+    { id: "v2", text: "Vorhersage 2 richtig" },
+    { id: "v3", text: "Vorhersage 3 richtig" },
+    { id: "v4", text: "Vorhersage 4 richtig" },
+    { id: "jedesto", text: "Alle Je–desto-Sätze richtig" },
+    { id: "quiz", text: "Quiz mit mindestens 8 Punkten" }
+  ],
+  erreicht: new Set(),
+  missionsListen: [],          // { element, ids } – werden bei Änderungen neu gezeichnet
+  SPEICHER: "braun-roehre-sterne",
+
+  laden() {
+    try {
+      const daten = JSON.parse(localStorage.getItem(this.SPEICHER) || "[]");
+      daten.forEach(id => this.erreicht.add(id));
+    } catch (e) { /* Speicher nicht verfügbar – dann eben ohne */ }
+  },
+
+  speichern() {
+    try { localStorage.setItem(this.SPEICHER, JSON.stringify([...this.erreicht])); } catch (e) { /* egal */ }
+  },
+
+  hat(id) { return this.erreicht.has(id); },
+
+  /** Stern vergeben. Gibt true zurück, wenn er neu ist. */
+  vergeben(id) {
+    if (this.erreicht.has(id)) return false;
+    this.erreicht.add(id);
+    this.speichern();
+    const eintrag = this.liste.find(s => s.id === id);
+    zeigeToast("⭐ Neuer Stern! " + (eintrag ? eintrag.text : ""));
+    this.anzeigen();
+    return true;
+  },
+
+  zuruecksetzen() {
+    this.erreicht.clear();
+    this.speichern();
+    this.anzeigen();
+  },
+
+  /** Missionsliste einer Simulation anmelden */
+  meldeListeAn(element, eintraege) {
+    this.missionsListen.push({ element, eintraege });
+  },
+
+  anzeigen() {
+    const anzahl = this.erreicht.size;
+    const gesamt = this.liste.length;
+    $("nav-sterne").textContent = "⭐ " + anzahl + "/" + gesamt;
+
+    $("sterne-liste").innerHTML = this.liste
+      .map(s => "<li>" + (this.hat(s.id) ? "⭐ " : "▫️ ") + s.text + "</li>")
+      .join("");
+
+    let lob = "Los geht's – jede gelöste Mission bringt einen Stern.";
+    if (anzahl >= gesamt) lob = "Wahnsinn! Alle Sterne gesammelt. Du bist jetzt Röhren-Profi! 🏆";
+    else if (anzahl >= gesamt * 0.6) lob = "Stark! Du hast schon mehr als die Hälfte geschafft.";
+    else if (anzahl > 0) lob = "Guter Anfang! Weiter so.";
+    $("sterne-zusammenfassung").innerHTML = "Du hast <b>" + anzahl + " von " + gesamt + "</b> Sternen. " + lob;
+
+    this.missionsListen.forEach(({ element, eintraege }) => {
+      element.innerHTML = eintraege
+        .map(([id, text]) => "<li>" + (this.hat(id) ? "✅ " : "⬜ ") + text + "</li>")
+        .join("");
+    });
+  }
+};
+
+
+/* =====================================================================
+   TEIL 4: ANIMATIONS-SCHLEIFE
+   Eine gemeinsame Schleife für alle Simulationen. Simulationen, die
+   gerade nicht zu sehen sind, werden nicht berechnet (spart Akku).
+   ===================================================================== */
+const Simulationen = [];
+
+const sichtbarkeit = ("IntersectionObserver" in window)
+  ? new IntersectionObserver(eintraege => {
+      eintraege.forEach(e => {
+        const sim = Simulationen.find(s => s.elemente.includes(e.target));
+        if (!sim) return;
+        sim.sichtbareElemente = sim.sichtbareElemente || new Set();
+        if (e.isIntersecting) sim.sichtbareElemente.add(e.target);
+        else sim.sichtbareElemente.delete(e.target);
+        sim.sichtbar = sim.sichtbareElemente.size > 0;
+      });
+    })
+  : null;
+
+/** Simulation anmelden. sim braucht: elemente[], aktualisiere(dt), zeichne() */
+function meldeSimulationAn(sim) {
+  sim.sichtbar = !sichtbarkeit;   // ohne Observer: immer an
+  Simulationen.push(sim);
+  if (sichtbarkeit) sim.elemente.forEach(el => sichtbarkeit.observe(el));
+  sim.zeichne();
+}
+
+let letzteZeit = null;
+function schleife(zeit) {
+  const dt = letzteZeit === null ? 0 : begrenze((zeit - letzteZeit) / 1000, 0, 0.05);
+  letzteZeit = zeit;
+  for (const sim of Simulationen) {
+    if (sim.sichtbar) {
+      sim.aktualisiere(dt);
+      sim.zeichne();
+    }
+  }
+  requestAnimationFrame(schleife);
+}
+
+
+/* =====================================================================
+   TEIL 5: SIMULATION 1 – DIE ELEKTRONEN-RUTSCHE (Längsfeld)
+   Ein Teilchen zwischen zwei Platten. Bewegung parallel zu den
+   Feldlinien: gleichmäßig beschleunigt (oder gebremst).
+   ===================================================================== */
+function starteRutsche() {
+  const canvas = $("rutsche-canvas");
+  const { ctx, breite: B, hoehe: H } = bereiteCanvasVor(canvas);
+  const info = $("rutsche-info");
+
+  // Aufbau in Pixeln
+  const LINKS = 110, RECHTS = 790, BAHN_Y = 165;
+  const ABSTAND = RECHTS - LINKS;
+  const K = 1.52;                       // Zeitlupen-Beschleunigung in px/s² pro Volt (für Masse 1, Ladung 1)
+  const V_MAX = Math.sqrt(2 * 1000 * K * ABSTAND) + 600;  // für den Tacho
+  const RADIUS = { 1: 11, 4: 15, 9: 19 };
+  const ECHTE_STRECKE = 0.02;           // so weit (2 cm) sind die Platten "in echt" auseinander
+
+  const z = {
+    U: 500, masse: 1, ladung: -1, schwung: 0, plusRechts: true, feld: true,
+    x: 0, v: 0, t: 0, laeuft: false, fertig: false,
+    spur: [], naechsteMarke: 0, umgekehrt: false
+  };
+
+  /** Beschleunigung in px/s²: a = q·E/m (Vorzeichen = Richtung) */
+  function beschleunigung() {
+    const feldRichtung = z.plusRechts ? -1 : 1;  // Feld zeigt von Plus nach Minus
+    return z.ladung * feldRichtung * z.U * K / z.masse;
+  }
+
+  function istEchtesElektron() {
+    return z.masse === 1 && z.ladung === -1 && z.schwung === 0 && z.plusRechts;
+  }
+
+  function zuruecksetzen() {
+    z.x = LINKS + 8 + RADIUS[z.masse];
+    z.v = z.schwung;
+    z.t = 0;
+    z.laeuft = false;
+    z.fertig = false;
+    z.spur = [];
+    z.naechsteMarke = 0;
+    z.umgekehrt = false;
+    setzeText(info, "Bereit! Drück auf <b>Start</b>.");
+  }
+
+  function start() {
+    zuruecksetzen();
+    z.laeuft = true;
+    z.spur.push(z.x);
+    z.naechsteMarke = 0.1;
+  }
+
+  /** Was ist passiert? Text + Sterne */
+  function auswerten(seite) {
+    const platteIstPlus = (seite === "rechts") === z.plusRechts;
+    let text = "";
+    if (z.ladung < 0 && platteIstPlus) {
+      text = "Treffer! Das negative Teilchen ist zur <b>Plus-Platte</b> gesaust – und wurde dabei immer schneller. Schau dir die Abstände der Punkte an!";
+      if (istEchtesElektron()) {
+        const v = Physik.geschwindigkeit(z.U);
+        const zeit = 2 * ECHTE_STRECKE / v;
+        text += "<br>Ein echtes Elektron wäre jetzt etwa <b>" + zahl(v / 1000) + " km/s</b> schnell. " +
+                "Für 2 cm bräuchte es nur " + zahl(zeit * 1e9, 1) + " Milliardstel Sekunden!";
+      }
+      Sterne.vergeben("r1");
+    } else if (z.ladung > 0 && !platteIstPlus && !z.umgekehrt) {
+      text = "Das <b>positive</b> Teilchen wird von der <b>Minus-Platte</b> angezogen und bleibt dort kleben. Plus und Minus ziehen sich eben an!";
+    } else if (z.ladung > 0 && platteIstPlus) {
+      text = "Das positive Teilchen hatte so viel Schwung, dass es trotz Gegenkraft bis zur Plus-Platte kam. Aber es wurde dabei <b>langsamer</b>!";
+    } else if (z.ladung < 0 && !platteIstPlus && !z.umgekehrt) {
+      text = "Das negative Teilchen hatte genug Schwung, um bis zur Minus-Platte zu kommen – aber es wurde unterwegs abgebremst.";
+    }
+    if (z.umgekehrt) {
+      text = "<b>Gegenfeld!</b> Das Teilchen flog gegen die Kraft, wurde immer langsamer, blieb kurz stehen und kehrte dann um.";
+      Sterne.vergeben("r3");
+    }
+    if (z.ladung > 0) Sterne.vergeben("r2");
+    setzeText(info, text);
+  }
+
+  function aktualisiere(dt) {
+    if (!z.laeuft) return;
+    const a = beschleunigung();
+    const r = RADIUS[z.masse];
+    // kleine Teilschritte für eine saubere Bewegung
+    const teile = 4;
+    for (let i = 0; i < teile && z.laeuft; i++) {
+      const h = dt / teile;
+      const vorher = z.v;
+      const neu = Physik.schritt(z.x, z.v, a, h);
+      z.x = neu.x;
+      z.v = neu.v;
+      z.t += h;
+      if (z.schwung > 0 && vorher > 0 && z.v <= 0) z.umgekehrt = true;
+      if (z.t >= z.naechsteMarke) { z.spur.push(z.x); z.naechsteMarke += 0.1; }
+      if (z.x + r >= RECHTS) { z.x = RECHTS - r; z.laeuft = false; z.fertig = true; auswerten("rechts"); }
+      else if (z.x - r <= LINKS) { z.x = LINKS + r; z.laeuft = false; z.fertig = true; auswerten("links"); }
+    }
+    if (z.laeuft) {
+      if (istEchtesElektron()) {
+        const anteil = (z.x - (LINKS + 8 + r)) / (ABSTAND - 16 - 2 * r);
+        const v = Physik.geschwindigkeitUnterwegs(z.U, anteil);
+        setzeText(info, "Ein echtes Elektron wäre hier gerade etwa <b>" + zahl(Math.round(v / 100000) * 100) + " km/s</b> schnell.");
+      } else {
+        setzeText(info, "Das Teilchen ist unterwegs … Achte auf den Tacho oben!");
+      }
+    }
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, B, H);
+
+    // Tacho oben
+    schreibe(ctx, "Tempo", 98, 32, { groesse: 28, ausrichtung: "right" });
+    ctx.fillStyle = "#1c2244";
+    ctx.fillRect(LINKS, 18, ABSTAND, 28);
+    const anteil = begrenze(Math.abs(z.v) / V_MAX, 0, 1);
+    const verlauf = ctx.createLinearGradient(LINKS, 0, RECHTS, 0);
+    verlauf.addColorStop(0, "#3ddc84");
+    verlauf.addColorStop(0.6, FARBE.gelb);
+    verlauf.addColorStop(1, "#ff6b6b");
+    ctx.fillStyle = verlauf;
+    ctx.fillRect(LINKS, 18, ABSTAND * anteil, 28);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(LINKS, 18, ABSTAND, 28);
+    if (Math.abs(z.v) > 5) schreibe(ctx, z.v > 0 ? "→" : "←", RECHTS + 40, 32, { groesse: 30, farbe: FARBE.gelb });
+
+    // Platten
+    const vzLinks = z.plusRechts ? -1 : 1;
+    zeichnePlatte(ctx, LINKS - 22, 75, 22, 180, vzLinks, LINKS - 52, BAHN_Y);
+    zeichnePlatte(ctx, RECHTS, 75, 22, 180, -vzLinks, RECHTS + 52, BAHN_Y);
+
+    // Feldlinien: Pfeile von Plus nach Minus, dicker bei mehr Spannung
+    if (z.feld) {
+      const dicke = 1.5 + 3 * z.U / 1000;
+      ctx.globalAlpha = 0.55;
+      [90, 125, 205, 240].forEach(y => {
+        if (z.plusRechts) pfeil(ctx, RECHTS - 6, y, LINKS + 6, y, "#c9c9ff", dicke);
+        else pfeil(ctx, LINKS + 6, y, RECHTS - 6, y, "#c9c9ff", dicke);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // Bewegungsmuster: wo war das Teilchen alle 0,1 s?
+    schreibe(ctx, "Wo war das Teilchen alle 0,1 s?", B / 2, 345, { groesse: 27, farbe: "#b8c0e0", fett: false });
+    ctx.strokeStyle = "#39406a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(LINKS, 295);
+    ctx.lineTo(RECHTS, 295);
+    ctx.stroke();
+    z.spur.forEach((x, i) => {
+      ctx.fillStyle = z.ladung < 0 ? FARBE.elektron : FARBE.positiv;
+      ctx.beginPath();
+      ctx.arc(x, 295, 7, 0, Math.PI * 2);
+      ctx.fill();
+      if (i > 0 && i % 5 === 0) schreibe(ctx, zahl(i / 10, 1) + " s", x, 320, { groesse: 20, farbe: "#b8c0e0", fett: false });
+    });
+
+    // Teilchen + Geschwindigkeitspfeil
+    const r = RADIUS[z.masse];
+    zeichneTeilchen(ctx, z.x, BAHN_Y, r, z.ladung);
+    if (Math.abs(z.v) > 20) {
+      const laenge = begrenze(z.v / V_MAX * 260, -260, 260);
+      pfeil(ctx, z.x, BAHN_Y - r - 18, z.x + laenge, BAHN_Y - r - 18, FARBE.gelb, 4);
+    }
+
+    schreibe(ctx, "Zeitlupe", B - 12, H - 14, { groesse: 21, farbe: "#8890b0", ausrichtung: "right", fett: false });
+  }
+
+  // ----- Bedienelemente -----
+  const st = $("rutsche-steuerung");
+  const neuStarten = () => { if (!z.laeuft) zuruecksetzen(); };
+  erstelleRegler(st, { text: "Spannung", min: 100, max: 1000, schritt: 50, wert: z.U,
+    format: w => w + " V", beiAenderung: w => { z.U = w; neuStarten(); } });
+  erstelleRegler(st, { text: "Anfangsschwung", min: 0, max: 600, schritt: 50, wert: 0,
+    format: w => w === 0 ? "keiner" : Math.round(w / 6) + " %", beiAenderung: w => { z.schwung = w; neuStarten(); } });
+  erstelleAuswahl(st, "Masse", [
+    { wert: 1, text: "leicht" }, { wert: 4, text: "mittel" }, { wert: 9, text: "schwer" }
+  ], 1, w => { z.masse = w; zuruecksetzen(); });
+  erstelleAuswahl(st, "Ladung", [
+    { wert: -1, text: "negativ −" }, { wert: 1, text: "positiv +" }
+  ], -1, w => { z.ladung = w; zuruecksetzen(); });
+  const knopfZeile = document.createElement("div");
+  knopfZeile.className = "sim-gruppe";
+  st.append(knopfZeile);
+  erstelleKnopf(knopfZeile, "▶ Start", start, "sim-gross");
+  erstelleKnopf(knopfZeile, "↺ Zurück", zuruecksetzen);
+  erstelleKnopf(knopfZeile, "⇄ Platten umpolen", () => { z.plusRechts = !z.plusRechts; zuruecksetzen(); });
+  erstelleHaken(knopfZeile, "Feldlinien", true, an => { z.feld = an; });
+
+  Sterne.meldeListeAn($("rutsche-missionen"), [
+    ["r1", "Schick ein negatives Teilchen zur Plus-Platte."],
+    ["r2", "Finde heraus, was ein positives Teilchen macht."],
+    ["r3", "Lass ein Teilchen umkehren: Gib ihm Schwung gegen die Kraft (Gegenfeld)."]
+  ]);
+
+  zuruecksetzen();
+  meldeSimulationAn({ elemente: [canvas], aktualisiere, zeichne });
+}
+
+
+/* =====================================================================
+   TEIL 6: DAS TEILCHEN-RENNEN
+   Zwei Teilchen, gleiche Spannung. Wer ist zuerst drüben?
+   Schneller ist, wer mehr Beschleunigung a = q·E/m hat.
+   ===================================================================== */
+function starteRennen() {
+  const canvas = $("rennen-canvas");
+  const { ctx, breite: B, hoehe: H } = bereiteCanvasVor(canvas);
+  const info = $("rennen-info");
+  const st = $("rennen-steuerung");
+
+  const LINKS = 100, RECHTS = 800;
+  const BAHNEN = [110, 225];
+  const A_BASIS = 1300;   // px/s² für Masse 1, Ladung 1
+  const START_X = LINKS + 40, ZIEL_X = RECHTS - 30;   // gleiche Strecke für alle
+
+  // q = Ladung (Vielfaches der Elektronenladung), m = Masse (Vielfaches)
+  const RUNDEN = [
+    { A: { m: 1, q: 1 }, B: { m: 9, q: 1 },
+      erklaerung: "Beide haben die gleiche Ladung, also zieht das Feld gleich stark. Das leichte Teilchen lässt sich davon aber viel leichter in Schwung bringen." },
+    { A: { m: 4, q: 1 }, B: { m: 4, q: 2 },
+      erklaerung: "Beide sind gleich schwer. B hat aber doppelt so viel Ladung und wird darum doppelt so stark gezogen." },
+    { A: { m: 4, q: 4 }, B: { m: 1, q: 1 },
+      erklaerung: "Überraschung! A ist viermal so schwer, wird aber auch viermal so stark gezogen. Das gleicht sich genau aus." },
+    { A: { m: 9, q: 2 }, B: { m: 4, q: 1 },
+      erklaerung: "Knifflig! A wird doppelt so stark gezogen, ist aber mehr als doppelt so schwer (9 statt 4). Deshalb hat B die Nase vorn." }
+  ];
+
+  const z = { runde: 0, tipp: null, laeuft: false, fertig: false, teilchen: [] };
+
+  const radius = m => 9 + 3.4 * Math.sqrt(m);
+  const beschl = p => A_BASIS * p.q / p.m;
+  const beschreibung = p => p.m + "× so schwer, " + p.q + "× Ladung";
+
+  function sieger() {
+    const r = RUNDEN[z.runde];
+    const aA = beschl(r.A), aB = beschl(r.B);
+    if (Math.abs(aA - aB) < 1e-9) return "gleich";
+    return aA > aB ? "A" : "B";
+  }
+
+  function neueRunde() {
+    const r = RUNDEN[z.runde];
+    z.tipp = null;
+    z.laeuft = false;
+    z.fertig = false;
+    z.teilchen = [r.A, r.B].map((p, i) => ({ ...p, x: START_X, v: 0, y: BAHNEN[i], ziel: null }));
+    setzeText(info, "<b>Runde " + (z.runde + 1) + " von " + RUNDEN.length + ":</b> A ist " + beschreibung(r.A) +
+      ", B ist " + beschreibung(r.B) + " (im Vergleich zu einem Elektron). Wer kommt zuerst an?");
+    tippKnoepfe.forEach(k => { k.disabled = false; k.classList.remove("sim-richtig", "sim-falsch"); });
+    weiter.style.display = "none";
+  }
+
+  function tippe(wahl, knopf) {
+    if (z.laeuft || z.fertig) return;
+    z.tipp = wahl;
+    tippKnoepfe.forEach(k => { k.disabled = true; });
+    knopf.classList.add("sim-aktiv");
+    z.laeuft = true;
+    z.zeit = 0;
+    setzeText(info, "Dein Tipp: <b>" + knopf.textContent + "</b>. Los geht's! 🏁");
+  }
+
+  function aktualisiere(dt) {
+    if (!z.laeuft) return;
+    z.zeit += dt;
+    let alleDa = true;
+    z.teilchen.forEach(p => {
+      if (p.ziel !== null) return;
+      const neu = Physik.schritt(p.x, p.v, beschl(p), dt);
+      p.x = neu.x;
+      p.v = neu.v;
+      // Alle Teilchen müssen exakt dieselbe Strecke fahren (unabhängig von ihrer Größe in der Zeichnung)
+      if (p.x >= ZIEL_X) { p.x = ZIEL_X; p.ziel = z.zeit; }
+      else alleDa = false;
+    });
+    if (alleDa) {
+      z.laeuft = false;
+      z.fertig = true;
+      const s = sieger();
+      const richtig = s === z.tipp;
+      const ergebnis = s === "gleich" ? "Gleichstand!" : "Teilchen " + s + " gewinnt!";
+      tippKnoepfe.forEach(k => {
+        k.classList.remove("sim-aktiv");
+        if (k.dataset.wahl === s) k.classList.add("sim-richtig");
+        else if (k.dataset.wahl === z.tipp) k.classList.add("sim-falsch");
+      });
+      setzeText(info, (richtig ? "🎉 <b>Richtig getippt!</b> " : "🤔 <b>Nicht ganz.</b> ") + ergebnis + " " + RUNDEN[z.runde].erklaerung);
+      if (richtig) Sterne.vergeben("rennen");
+      weiter.style.display = "";
+    }
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, B, H);
+    zeichnePlatte(ctx, LINKS - 20, 40, 20, 250, -1, LINKS - 50, 40);
+    zeichnePlatte(ctx, RECHTS, 40, 20, 250, 1, RECHTS + 50, 40);
+    // Ziellinie (kariert)
+    for (let i = 0; i < 25; i++) {
+      ctx.fillStyle = i % 2 ? "#ffffff" : "#222";
+      ctx.fillRect(RECHTS - 8, 40 + i * 10, 8, 10);
+    }
+    z.teilchen.forEach((p, i) => {
+      ctx.strokeStyle = "#2a3160";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.moveTo(LINKS, p.y);
+      ctx.lineTo(RECHTS, p.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      schreibe(ctx, i === 0 ? "A" : "B", LINKS - 50, p.y, { groesse: 34, farbe: FARBE.gelb });
+      zeichneTeilchen(ctx, p.x, p.y, radius(p.m), -1, "−".repeat(p.q));
+      schreibe(ctx, p.m + "× Masse · " + p.q + "× Ladung", LINKS + 20, p.y + 50, { groesse: 25, farbe: "#b8c0e0", ausrichtung: "left", fett: false });
+      if (p.ziel !== null) schreibe(ctx, zahl(p.ziel, 2) + " s", RECHTS - 60, p.y - 38, { groesse: 22, farbe: FARBE.gelb });
+    });
+    schreibe(ctx, "Zeitlupe", B - 12, H - 14, { groesse: 21, farbe: "#8890b0", ausrichtung: "right", fett: false });
+  }
+
+  const tippKnoepfe = [
+    ["A", "A gewinnt"], ["B", "B gewinnt"], ["gleich", "Gleichstand"]
+  ].map(([wahl, text]) => {
+    const k = erstelleKnopf(st, text, () => tippe(wahl, k));
+    k.dataset.wahl = wahl;
+    return k;
+  });
+  const weiter = erstelleKnopf(st, "Nächste Runde ▶", () => {
+    z.runde = (z.runde + 1) % RUNDEN.length;
+    neueRunde();
+  }, "sim-gross");
+
+  neueRunde();
+  meldeSimulationAn({ elemente: [canvas], aktualisiere, zeichne });
+}
+
+
+/* =====================================================================
+   TEIL 7: SIMULATION 2 – DAS ABLENK-STUDIO (Querfeld)
+   Das Elektron fliegt quer zu den Feldlinien durch einen
+   Plattenkondensator und trifft dann auf einen Schirm.
+   ===================================================================== */
+function starteAblenkStudio() {
+  const canvas = $("ablenk-canvas");
+  const { ctx, breite: B, hoehe: H } = bereiteCanvasVor(canvas);
+  const info = $("ablenk-info");
+
+  // Echte Maße (in Metern) – frei gewählt
+  const d = 0.04, l = 0.06, L = 0.11;
+  const SCHIRM_HALB = 0.075;
+  // Umrechnung in Pixel
+  const X0 = 170, SX = 4000, SY = 2800, MITTE = 240;
+  const X_ENDE = X0 + l * SX;            // Plattenende
+  const X_SCHIRM = X_ENDE + L * SX;      // Schirm
+  const px = xm => X0 + xm * SX;
+  const py = ym => MITTE - ym * SY;      // nach oben = positiv
+
+  const LEVEL = [
+    { ziel: 0, tol: 0.006, text: "<b>Level 1:</b> Triff die Mitte des Schirms." },
+    { ziel: 0.035, tol: 0.007, text: "<b>Level 2:</b> Triff das Ziel oben." },
+    { ziel: -0.03, tol: 0.007, text: "<b>Level 3:</b> Jetzt liegt das Ziel unten. Was musst du ändern?" },
+    { ziel: 0.025, tol: 0.005, fest: { UB: 3000 }, text: "<b>Level 4 – Turbo:</b> Die Beschleunigung klebt bei 3000 V fest. Triff das Ziel nur mit der Ablenkspannung." },
+    { ziel: 0.045, tol: 0.006, fest: { UK: 200, plusOben: true }, text: "<b>Level 5 – Sparfuchs:</b> Die Ablenkspannung klebt bei 200 V fest. Triff trotzdem das hohe Ziel!" },
+    { ziel: null, text: "<b>Freies Spiel:</b> Kein Ziel – probier einfach alles aus!" }
+  ];
+
+  const z = {
+    UK: 150, plusOben: true, UB: 1000, level: 0,
+    flug: null,            // aktueller Schuss
+    geister: [],           // alte Bahnen
+    treffer: []            // Leuchtpunkte auf dem Schirm
+  };
+
+  /** Bahn als Liste von Pixelpunkten berechnen */
+  function berechneBahn() {
+    const UK = z.plusOben ? z.UK : -z.UK;
+    const f = Physik.flug(UK, z.UB, d, l, L);
+    const punkte = [{ x: 120, y: MITTE }, { x: X0, y: MITTE }];
+    const xBis = f.trifftPlatte ? f.xAufprall : l;
+    for (let i = 1; i <= 60; i++) {
+      const xm = xBis * i / 60;
+      punkte.push({ x: px(xm), y: py(Physik.ablenkung(xm, UK, z.UB, d)) });
+    }
+    let ergebnis;
+    if (f.trifftPlatte) {
+      ergebnis = { art: "platte" };
+    } else if (Math.abs(f.ySchirm) > SCHIRM_HALB) {
+      // fliegt am Schirm vorbei: Linie bis zum Rand des Schirms
+      const yRand = Math.sign(f.ySchirm) * SCHIRM_HALB;
+      const xRand = l + (yRand - f.yEnde) / f.tanAlpha;
+      punkte.push({ x: px(xRand), y: py(yRand) });
+      ergebnis = { art: "vorbei" };
+    } else {
+      punkte.push({ x: X_SCHIRM, y: py(f.ySchirm) });
+      ergebnis = { art: "schirm", Y: f.ySchirm };
+    }
+    // Länge der Bahn für die Animation
+    let laenge = 0;
+    for (let i = 1; i < punkte.length; i++) laenge += Math.hypot(punkte[i].x - punkte[i - 1].x, punkte[i].y - punkte[i - 1].y);
+    return { punkte, laenge, ergebnis, s: 0, tempo: 300 * Math.sqrt(z.UB / 1000) };
+  }
+
+  /** Punkt auf der Bahn nach der Strecke s */
+  function punktBei(bahn, s) {
+    let rest = s;
+    for (let i = 1; i < bahn.punkte.length; i++) {
+      const a = bahn.punkte[i - 1], b = bahn.punkte[i];
+      const seg = Math.hypot(b.x - a.x, b.y - a.y);
+      if (rest <= seg) return { x: a.x + (b.x - a.x) * rest / seg, y: a.y + (b.y - a.y) * rest / seg, i };
+      rest -= seg;
+    }
+    const letzter = bahn.punkte[bahn.punkte.length - 1];
+    return { x: letzter.x, y: letzter.y, i: bahn.punkte.length - 1 };
+  }
+
+  function feuer() {
+    z.flug = berechneBahn();
+    setzeText(info, "Zisch! ⚡");
+  }
+
+  function auswerten(bahn) {
+    const lv = LEVEL[z.level];
+    const e = bahn.ergebnis;
+    if (e.art === "platte") {
+      setzeText(info, "💥 <b>Plopp!</b> Das Elektron ist auf einer Platte gelandet – es wurde zu stark abgelenkt. Nimm weniger Ablenkspannung oder mehr Beschleunigung.");
+      return;
+    }
+    if (e.art === "vorbei") {
+      setzeText(info, "Das Elektron ist am Schirm vorbeigeflogen und ins Glas gekracht. Etwas weniger Ablenkung!");
+      return;
+    }
+    z.treffer.push({ y: e.Y, alter: 0 });
+    const hoehe = (e.Y >= 0 ? zahl(e.Y * 100, 1) + " cm über" : zahl(-e.Y * 100, 1) + " cm unter") + " der Mitte";
+    if (lv.ziel === null) {
+      setzeText(info, "Treffer auf dem Schirm: " + hoehe + ".");
+      return;
+    }
+    const abstand = e.Y - lv.ziel;
+    if (Math.abs(abstand) <= lv.tol) {
+      setzeText(info, "🎯 <b>Volltreffer!</b> Level " + (z.level + 1) + " geschafft." + (z.level < 4 ? " Weiter zum nächsten Level!" : " Du hast alle Level geschafft!"));
+      Sterne.vergeben("a" + (z.level + 1));
+      if (z.level < 4) naechstesLevel.style.display = "";
+      return;
+    }
+    let tipp = abstand > 0 ? "zu hoch" : "zu tief";
+    let hilfe;
+    if (lv.ziel < 0 && e.Y > 0) hilfe = "Der Punkt landet oben, das Ziel ist unten. Pol die Platten um!";
+    else if (lv.ziel > 0 && e.Y < 0) hilfe = "Der Punkt landet unten, das Ziel ist oben. Pol die Platten um!";
+    else if (Math.abs(e.Y) < Math.abs(lv.ziel)) hilfe = "Du brauchst <b>mehr</b> Ablenkung.";
+    else hilfe = "Du brauchst <b>weniger</b> Ablenkung.";
+    setzeText(info, "Knapp daneben – " + zahl(Math.abs(abstand) * 1000) + " mm " + tipp + ". " + hilfe);
+  }
+
+  function aktualisiere(dt) {
+    z.treffer.forEach(t => { t.alter += dt; });
+    if (!z.flug) return;
+    z.flug.s += z.flug.tempo * dt;
+    if (z.flug.s >= z.flug.laenge) {
+      z.flug.s = z.flug.laenge;
+      z.geister.push(z.flug);
+      if (z.geister.length > 6) z.geister.shift();
+      const fertig = z.flug;
+      z.flug = null;
+      auswerten(fertig);
+    }
+  }
+
+  function bahnZeichnen(bahn, bis, farbe, breite) {
+    ctx.strokeStyle = farbe;
+    ctx.lineWidth = breite;
+    ctx.beginPath();
+    ctx.moveTo(bahn.punkte[0].x, bahn.punkte[0].y);
+    const ende = punktBei(bahn, bis);
+    for (let i = 1; i < ende.i; i++) ctx.lineTo(bahn.punkte[i].x, bahn.punkte[i].y);
+    ctx.lineTo(ende.x, ende.y);
+    ctx.stroke();
+    return ende;
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, B, H);
+
+    // Elektronenkanone
+    ctx.fillStyle = "#3a4270";
+    ctx.fillRect(20, MITTE - 30, 85, 60);
+    ctx.fillRect(105, MITTE - 10, 15, 20);
+    schreibe(ctx, "Kanone", 62, MITTE + 62, { groesse: 26, farbe: "#b8c0e0" });
+
+    // Ablenkplatten
+    const vz = z.UK === 0 ? 0 : (z.plusOben ? 1 : -1);
+    zeichnePlatte(ctx, X0, py(d / 2) - 12, l * SX, 12, vz, X0 + l * SX / 2, py(d / 2) - 40);
+    zeichnePlatte(ctx, X0, py(-d / 2), l * SX, 12, -vz, X0 + l * SX / 2, py(-d / 2) + 42);
+    // Feldlinien zwischen den Platten (von Plus nach Minus)
+    if (z.UK > 0) {
+      ctx.globalAlpha = 0.25 + 0.5 * z.UK / 1000;
+      for (let i = 1; i <= 5; i++) {
+        const x = X0 + i * l * SX / 6;
+        if (z.plusOben) pfeil(ctx, x, py(d / 2) + 4, x, py(-d / 2) - 4, "#c9c9ff", 2, 10);
+        else pfeil(ctx, x, py(-d / 2) - 4, x, py(d / 2) + 4, "#c9c9ff", 2, 10);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Schirm
+    const oben = py(SCHIRM_HALB), unten = py(-SCHIRM_HALB);
+    ctx.fillStyle = "#0f3a26";
+    ctx.fillRect(X_SCHIRM, oben, 14, unten - oben);
+    ctx.fillStyle = FARBE.leucht;
+    ctx.globalAlpha = 0.5;
+    ctx.fillRect(X_SCHIRM, oben, 3, unten - oben);
+    ctx.globalAlpha = 1;
+    schreibe(ctx, "Schirm", X_SCHIRM - 10, oben - 2, { groesse: 26, farbe: "#b8c0e0" });
+    // Mittellinie
+    ctx.strokeStyle = "#2a3160";
+    ctx.setLineDash([6, 8]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(120, MITTE);
+    ctx.lineTo(X_SCHIRM, MITTE);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Ziel
+    const lv = LEVEL[z.level];
+    if (lv.ziel !== null) {
+      const zy = py(lv.ziel);
+      const h = lv.tol * SY;
+      ctx.fillStyle = "rgba(255,216,74,0.25)";
+      ctx.fillRect(X_SCHIRM - 18, zy - h, 50, 2 * h);
+      ctx.strokeStyle = FARBE.gelb;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(X_SCHIRM - 18, zy - h, 50, 2 * h);
+      schreibe(ctx, "Ziel", X_SCHIRM - 30, zy, { groesse: 28, farbe: FARBE.gelb, ausrichtung: "right" });
+    }
+
+    // Geisterspuren
+    z.geister.forEach((g, i) => {
+      ctx.globalAlpha = 0.15 + 0.08 * i;
+      bahnZeichnen(g, g.laenge, "#9fe3ff", 2);
+    });
+    ctx.globalAlpha = 1;
+
+    // Leuchtpunkte auf dem Schirm (verblassen langsam)
+    z.treffer = z.treffer.filter(t => t.alter < 6);
+    z.treffer.forEach(t => leuchtpunkt(ctx, X_SCHIRM + 4, py(t.y), 6, "#eaffef", 1 - t.alter / 6));
+
+    // aktueller Flug
+    if (z.flug) {
+      const kopf = bahnZeichnen(z.flug, z.flug.s, "rgba(127,212,255,0.8)", 3);
+      leuchtpunkt(ctx, kopf.x, kopf.y, 7, FARBE.elektron, 1);
+      zeichneTeilchen(ctx, kopf.x, kopf.y, 9, -1);
+    }
+
+    schreibe(ctx, "Zeitlupe · nicht maßstabsgetreu", B - 12, H - 14, { groesse: 21, farbe: "#8890b0", ausrichtung: "right", fett: false });
+  }
+
+  // ----- Level-Auswahl -----
+  const levelBox = $("ablenk-level");
+  const levelKnoepfe = LEVEL.map((lv, i) =>
+    erstelleKnopf(levelBox, i < 5 ? "Level " + (i + 1) : "Frei", () => waehleLevel(i)));
+  const naechstesLevel = erstelleKnopf(levelBox, "Nächstes Level ▶", () => waehleLevel(Math.min(z.level + 1, 4)), "sim-gross");
+  naechstesLevel.style.display = "none";
+
+  function waehleLevel(i) {
+    z.level = i;
+    z.treffer = [];
+    naechstesLevel.style.display = "none";
+    levelKnoepfe.forEach((k, j) => k.classList.toggle("sim-aktiv", j === i));
+    const fest = LEVEL[i].fest || {};
+    reglerUB.sperre(fest.UB !== undefined);
+    reglerUK.sperre(fest.UK !== undefined);
+    polung.sperre(fest.plusOben !== undefined);
+    if (fest.UB !== undefined) { z.UB = fest.UB; reglerUB.setze(fest.UB); }
+    if (fest.UK !== undefined) { z.UK = fest.UK; reglerUK.setze(fest.UK); }
+    if (fest.plusOben !== undefined) { z.plusOben = fest.plusOben; polung.setze(fest.plusOben); }
+    $("ablenk-auftrag").innerHTML = LEVEL[i].text;
+    setzeText(info, "Stell die Regler ein und drück auf <b>⚡ Feuer!</b>");
+  }
+
+  // ----- Bedienelemente -----
+  const st = $("ablenk-steuerung");
+  const reglerUK = erstelleRegler(st, { text: "Ablenkspannung", min: 0, max: 1000, schritt: 10, wert: z.UK,
+    format: w => w + " V", beiAenderung: w => { z.UK = w; } });
+  const reglerUB = erstelleRegler(st, { text: "Beschleunigung (Tempo)", min: 400, max: 4000, schritt: 25, wert: z.UB,
+    format: w => w + " V", beiAenderung: w => { z.UB = w; } });
+  const polung = erstelleAuswahl(st, "Polung der Platten", [
+    { wert: true, text: "Plus oben" }, { wert: false, text: "Plus unten" }
+  ], true, w => { z.plusOben = w; });
+  const knopfZeile = document.createElement("div");
+  knopfZeile.className = "sim-gruppe";
+  st.append(knopfZeile);
+  erstelleKnopf(knopfZeile, "⚡ Feuer!", feuer, "sim-gross");
+  erstelleKnopf(knopfZeile, "🧽 Spuren löschen", () => { z.geister = []; z.treffer = []; });
+
+  waehleLevel(0);
+  meldeSimulationAn({ elemente: [canvas], aktualisiere, zeichne });
+}
+
+
+/* =====================================================================
+   TEIL 8: SIMULATION 3 – BALL GEGEN ELEKTRON
+   Waagerechter Wurf und Elektron im Querfeld: beide Bahnen sind
+   Parabeln. Der Ball: y = g/(2v²)·x². Das Elektron: y = k·UK·x².
+   ===================================================================== */
+function starteWurf() {
+  const canvas = $("wurf-canvas");
+  const { ctx, breite: B, hoehe: H } = bereiteCanvasVor(canvas);
+  const info = $("wurf-info");
+
+  const O = { x: 130, y: 80 };        // Startpunkt oben auf der Mauer
+  const BODEN = 432;
+  const S = 100;                      // Pixel pro Meter (für den Ball)
+  const K_ELEKTRON = 1e-5;            // Bahn-Faktor pro Volt (Elektronenbahn vergrößert gezeichnet)
+  const DT_MARKE = 0.08;              // Abstand der Zeitmarken in Sekunden
+
+  const z = { vBall: 2.0, UK: 600, faelle: false, laeuft: false, t: 0, ball: [], elektron: [], fertig: false };
+
+  const kBall = () => NATUR.g / (2 * z.vBall * z.vBall * S);   // y = k·x² in Pixeln
+  const kElektron = () => K_ELEKTRON * z.UK;
+
+  function los() {
+    z.laeuft = true;
+    z.fertig = false;
+    z.t = 0;
+    z.ball = [];
+    z.elektron = [];
+    z.naechsteMarke = 0;
+    setzeText(info, "Und los! ⚾ + ⚡");
+  }
+
+  /** Ort zur Zeit t: Beide fliegen gleich schnell nach rechts (Zeitlupe für das Elektron) */
+  function ort(k, t) {
+    const dx = z.vBall * S * t;
+    return { x: O.x + dx, y: O.y + k * dx * dx };
+  }
+
+  function aktualisiere(dt) {
+    if (!z.laeuft) return;
+    z.t += dt;
+    while (z.naechsteMarke <= z.t) {
+      const b = ort(kBall(), z.naechsteMarke);
+      const e = ort(kElektron(), z.naechsteMarke);
+      if (b.y <= BODEN && b.x <= B - 20) z.ball.push(b);
+      if (e.y <= BODEN && e.x <= B - 20) z.elektron.push(e);
+      z.naechsteMarke += DT_MARKE;
+    }
+    const b = ort(kBall(), z.t), e = ort(kElektron(), z.t);
+    if ((b.y > BODEN || b.x > B - 20) && (e.y > BODEN || e.x > B - 20)) {
+      z.laeuft = false;
+      z.fertig = true;
+      const abw = Math.abs(kElektron() - kBall()) / kBall();
+      if (z.UK > 0 && abw < 0.06) {
+        setzeText(info, "🎉 <b>Deckungsgleich!</b> Ball und Elektron fliegen exakt die gleiche Kurve – eine <b>Parabel</b>. Nur die Ursache ist anders: Beim Ball zieht die Erde, beim Elektron die Plus-Platte.");
+        Sterne.vergeben("wurf");
+      } else if (kElektron() > kBall()) {
+        setzeText(info, "Das Elektron biegt stärker ab als der Ball. Wirf den Ball langsamer – oder nimm weniger Ablenkspannung.");
+      } else {
+        setzeText(info, "Der Ball biegt stärker ab als das Elektron. Wirf den Ball schneller – oder nimm mehr Ablenkspannung.");
+      }
+    }
+  }
+
+  function kurve(k, farbe) {
+    ctx.strokeStyle = farbe;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    for (let x = 0; x < B - O.x - 20; x += 4) {
+      const y = O.y + k * x * x;
+      if (y > BODEN) break;
+      if (x === 0) ctx.moveTo(O.x, O.y); else ctx.lineTo(O.x + x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, B, H);
+
+    // Minus-Platte oben, Boden + Plus-Platte unten
+    zeichnePlatte(ctx, O.x, 18, B - O.x - 20, 10, -1, B - 40, 50);
+    ctx.fillStyle = "#3b5d2a";
+    ctx.fillRect(0, BODEN, B, 14);
+    zeichnePlatte(ctx, O.x, BODEN + 16, B - O.x - 20, 10, 1, B - 40, BODEN - 26);
+
+    // Mauer mit Kanone
+    ctx.fillStyle = "#6b5a4a";
+    ctx.fillRect(0, O.y + 12, O.x - 10, BODEN - O.y - 12);
+    ctx.strokeStyle = "#3f342a";
+    ctx.lineWidth = 2;
+    for (let y = O.y + 32; y < BODEN; y += 28) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(O.x - 10, y); ctx.stroke();
+    }
+    ctx.fillStyle = "#3a4270";
+    ctx.fillRect(O.x - 70, O.y - 14, 60, 28);
+
+    // Legende
+    leuchtpunkt(ctx, 200, 60, 6, FARBE.positiv, 1);
+    schreibe(ctx, "Ball", 220, 60, { groesse: 26, ausrichtung: "left", farbe: FARBE.positiv });
+    leuchtpunkt(ctx, 300, 60, 6, FARBE.elektron, 1);
+    schreibe(ctx, "Elektron (Bahn vergrößert)", 320, 60, { groesse: 26, ausrichtung: "left", farbe: FARBE.elektron });
+
+    // Bahnen nach dem Flug
+    if (z.fertig || z.laeuft) {
+      kurve(kBall(), "rgba(255,179,71,0.6)");
+      kurve(kElektron(), "rgba(127,212,255,0.6)");
+    }
+
+    // Fallstrecken: Bei gleichen Zeitabständen wachsen sie wie 1, 4, 9, 16 …
+    if (z.faelle) {
+      z.ball.forEach((p, i) => {
+        if (i === 0) return;
+        ctx.strokeStyle = "rgba(255,179,71,0.5)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(p.x, O.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+        if (i <= 6) schreibe(ctx, String(i * i), p.x + 22, p.y + 4, { groesse: 22, farbe: FARBE.gelb });
+      });
+    }
+
+    // Zeitmarken
+    z.ball.forEach(p => {
+      ctx.strokeStyle = FARBE.positiv; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2); ctx.stroke();
+    });
+    z.elektron.forEach(p => {
+      ctx.fillStyle = FARBE.elektron;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // fliegende Objekte
+    if (z.laeuft) {
+      const b = ort(kBall(), z.t), e = ort(kElektron(), z.t);
+      if (b.y <= BODEN) {
+        ctx.fillStyle = FARBE.positiv;
+        ctx.beginPath(); ctx.arc(b.x, b.y, 13, 0, Math.PI * 2); ctx.fill();
+      }
+      if (e.y <= BODEN) zeichneTeilchen(ctx, e.x, e.y, 9, -1);
+    }
+
+    schreibe(ctx, "Zeitlupe", B - 70, 60, { groesse: 21, farbe: "#8890b0", ausrichtung: "right", fett: false });
+  }
+
+  const st = $("wurf-steuerung");
+  erstelleRegler(st, { text: "Wurf-Tempo des Balls", min: 1, max: 6, schritt: 0.1, wert: z.vBall,
+    format: w => zahl(w, 1) + " m/s", beiAenderung: w => { z.vBall = w; } });
+  erstelleRegler(st, { text: "Ablenkspannung", min: 0, max: 1000, schritt: 10, wert: z.UK,
+    format: w => w + " V", beiAenderung: w => { z.UK = w; } });
+  const zeile = document.createElement("div");
+  zeile.className = "sim-gruppe";
+  st.append(zeile);
+  erstelleKnopf(zeile, "▶ Los!", los, "sim-gross");
+  erstelleHaken(zeile, "Fallstrecken zeigen (1, 4, 9 …)", false, an => { z.faelle = an; });
+
+  setzeText(info, "Ball (Ring) und Elektron (Punkt) starten gleichzeitig. Die Markierungen zeigen, wo beide in gleichen Zeitabständen sind.");
+  meldeSimulationAn({ elemente: [canvas], aktualisiere, zeichne });
+}
+
+
+/* =====================================================================
+   TEIL 9: BAUTEILE ZUORDNEN
+   Erst Namen antippen, dann Nummer in der Zeichnung.
+   ===================================================================== */
+function starteBauteile() {
+  const svg = $("bauteile-svg");
+  const info = $("bauteile-info");
+  const box = $("bauteile-namen");
+  const NS = "http://www.w3.org/2000/svg";
+
+  const TEILE = {
+    kathode: { name: "Glühkathode mit Heizdraht", kurz: "Glühkathode", erkl: "Hier werden die Elektronen „herausgekocht“." },
+    anode: { name: "Anode mit Loch", kurz: "Anode", erkl: "Sie ist Plus, zieht die Elektronen an und lässt sie durch ihr Loch fliegen." },
+    yplatten: { name: "y-Ablenkplatten (oben/unten)", kurz: "y-Platten", erkl: "Sie lenken den Strahl nach oben oder unten." },
+    xplatten: { name: "x-Ablenkplatten (vorne/hinten)", kurz: "x-Platten", erkl: "Sie lenken den Strahl nach links oder rechts." },
+    schirm: { name: "Leuchtschirm", kurz: "Schirm", erkl: "Wo Elektronen auftreffen, leuchtet er auf." },
+    kolben: { name: "Glaskolben mit Vakuum", kurz: "Glaskolben", erkl: "Er hält die Luft draußen, damit nichts den Strahl stört." }
+  };
+  // Wo die Beschriftung nach der richtigen Zuordnung erscheint
+  const BESCHRIFTUNG = {
+    kathode: [145, 335, "start"], anode: [245, 68, "start"], yplatten: [408, 68, "start"],
+    xplatten: [553, 335, "start"], schirm: [995, 250, "end"], kolben: [783, 367, "start"]
+  };
+
+  let gewaehlt = null;
+  let geschafft = 0;
+  const knoepfe = {};
+
+  // Namen in zufälliger Reihenfolge
+  const reihenfolge = Object.keys(TEILE).sort(() => Math.random() - 0.5);
+  reihenfolge.forEach(id => {
+    knoepfe[id] = erstelleKnopf(box, TEILE[id].name, () => {
+      gewaehlt = id;
+      Object.values(knoepfe).forEach(k => k.classList.remove("sim-aktiv"));
+      knoepfe[id].classList.add("sim-aktiv");
+      setzeText(info, "„" + TEILE[id].name + "“ – und jetzt tippe auf die passende Nummer.");
+    });
+  });
+
+  svg.querySelectorAll(".sim-zuordnen-nummer").forEach(gruppe => {
+    const kreis = gruppe.querySelector("circle");
+    const pruefe = () => {
+      const richtigesTeil = gruppe.dataset.teil;
+      if (gruppe.dataset.fertig) return;
+      if (!gewaehlt) { setzeText(info, "Tippe zuerst auf einen <b>Namen</b> unter der Zeichnung."); return; }
+      if (gewaehlt === richtigesTeil) {
+        gruppe.dataset.fertig = "ja";
+        kreis.setAttribute("fill", "#1f6b46");
+        const [x, y, anker] = BESCHRIFTUNG[richtigesTeil];
+        const text = document.createElementNS(NS, "text");
+        Object.entries({ x, y, "font-size": 26, "font-family": "Arial", "font-weight": "bold", fill: "#7dff9e", "text-anchor": anker })
+          .forEach(([k, v]) => text.setAttribute(k, v));
+        text.textContent = TEILE[richtigesTeil].kurz;
+        svg.append(text);
+        knoepfe[richtigesTeil].disabled = true;
+        knoepfe[richtigesTeil].classList.remove("sim-aktiv");
+        knoepfe[richtigesTeil].classList.add("sim-richtig");
+        geschafft++;
+        gewaehlt = null;
+        if (geschafft === 6) {
+          setzeText(info, "🏆 <b>Alles richtig!</b> Du kennst jetzt jedes Bauteil der Braun'schen Röhre.");
+          Sterne.vergeben("bauteile");
+        } else {
+          setzeText(info, "✅ Richtig! " + TEILE[richtigesTeil].erkl + " Noch " + (6 - geschafft) + " übrig.");
+        }
+      } else {
+        kreis.setAttribute("fill", "#7a2323");
+        setTimeout(() => { if (!gruppe.dataset.fertig) kreis.setAttribute("fill", "#2a2a5a"); }, 600);
+        setzeText(info, "❌ Nicht ganz. Tipp: " + TEILE[gewaehlt].erkl + " Wo könnte das sitzen?");
+      }
+    };
+    gruppe.addEventListener("click", pruefe);
+    gruppe.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pruefe(); } });
+  });
+}
+
+
+/* =====================================================================
+   TEIL 10: SIMULATION 4 – DIE BRAUN'SCHE RÖHRE
+   Seitenansicht der ganzen Röhre + Blick auf den Schirm von vorn.
+   Längen in Zentimetern, umgerechnet in Meter für die Physik.
+   ===================================================================== */
+
+/**
+ * Blick von vorn auf den Leuchtschirm. Wird zweimal benutzt:
+ * neben der Röhre und im Vorhersage-Spiel.
+ * Ein unsichtbares Zusatz-Canvas merkt sich das Nachleuchten.
+ */
+class SchirmAnsicht {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const { ctx, breite, hoehe } = bereiteCanvasVor(canvas);
+    canvas.style.maxWidth = "420px";
+    canvas.style.backgroundColor = "#000";
+    this.ctx = ctx;
+    this.B = breite;
+    this.H = hoehe;
+    this.puffer = document.createElement("canvas");
+    this.puffer.width = breite;
+    this.puffer.height = hoehe;
+    this.pctx = this.puffer.getContext("2d", { willReadFrequently: true });   // wird oft mit getImageData gelesen
+    this.SKALA = 21;                 // Pixel pro Zentimeter
+    this.letzterPunkt = null;
+  }
+
+  /** Punkt (in cm) in das Nachleucht-Bild malen; dt für das Verblassen */
+  aktualisiere(dt, punkt, helligkeit, nachleuchten) {
+    const p = this.pctx;
+    // altes Leuchten langsam ausblenden
+    p.globalCompositeOperation = "destination-out";
+    p.fillStyle = "rgba(0,0,0," + (1 - Math.exp(-dt / nachleuchten)) + ")";
+    p.fillRect(0, 0, this.B, this.H);
+    p.globalCompositeOperation = "source-over";
+    // Beim Ausblenden in kleinen Schritten bleibt durch Rundung ein blasser Rest.
+    // Darum ab und zu sehr schwache Pixel ganz löschen.
+    this.zaehler = (this.zaehler || 0) + 1;
+    if (this.zaehler % 12 === 0) this.restLoeschen();
+    if (punkt && helligkeit > 0) {
+      const x = this.B / 2 + punkt.X * this.SKALA;
+      const y = this.H / 2 - punkt.Y * this.SKALA;
+      // Linie vom letzten Punkt, damit schnelle Bewegungen eine Spur ergeben
+      if (this.letzterPunkt && Math.hypot(x - this.letzterPunkt.x, y - this.letzterPunkt.y) < 60) {
+        p.strokeStyle = "rgba(125,255,176," + (0.9 * helligkeit) + ")";
+        p.lineWidth = 4;
+        p.lineCap = "round";
+        p.beginPath(); p.moveTo(this.letzterPunkt.x, this.letzterPunkt.y); p.lineTo(x, y); p.stroke();
+      }
+      leuchtpunkt(p, x, y, 5, "rgba(170,255,200,1)", helligkeit);
+      this.letzterPunkt = { x, y };
+    } else {
+      this.letzterPunkt = null;
+    }
+  }
+
+  /** Fast unsichtbare Reste des Nachleuchtens entfernen */
+  restLoeschen() {
+    const bild = this.pctx.getImageData(0, 0, this.B, this.H);
+    const d = bild.data;
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 40) d[i] = 0;
+    this.pctx.putImageData(bild, 0, 0);
+  }
+
+  /** Nachleuchten komplett löschen */
+  leeren() {
+    this.pctx.clearRect(0, 0, this.B, this.H);
+    this.letzterPunkt = null;
+  }
+
+  zeichne(beschriftung) {
+    const c = this.ctx, B = this.B, H = this.H;
+    c.fillStyle = "#000";
+    c.fillRect(0, 0, B, H);
+    // Schirmfläche
+    c.fillStyle = "#06180f";
+    c.beginPath();
+    c.arc(B / 2, H / 2, 7.6 * this.SKALA, 0, Math.PI * 2);
+    c.fill();
+    // Raster (1 cm)
+    c.strokeStyle = "rgba(125,255,176,0.13)";
+    c.lineWidth = 1;
+    for (let i = -7; i <= 7; i++) {
+      c.beginPath(); c.moveTo(B / 2 + i * this.SKALA, H / 2 - 7 * this.SKALA); c.lineTo(B / 2 + i * this.SKALA, H / 2 + 7 * this.SKALA); c.stroke();
+      c.beginPath(); c.moveTo(B / 2 - 7 * this.SKALA, H / 2 + i * this.SKALA); c.lineTo(B / 2 + 7 * this.SKALA, H / 2 + i * this.SKALA); c.stroke();
+    }
+    c.strokeStyle = "rgba(125,255,176,0.3)";
+    c.beginPath(); c.moveTo(B / 2, 10); c.lineTo(B / 2, H - 10); c.moveTo(10, H / 2); c.lineTo(B - 10, H / 2); c.stroke();
+    // Nachleuchten – nur innerhalb des runden Schirms
+    c.save();
+    c.beginPath();
+    c.arc(B / 2, H / 2, 7.6 * this.SKALA, 0, Math.PI * 2);
+    c.clip();
+    c.globalCompositeOperation = "lighter";
+    c.drawImage(this.puffer, 0, 0, B, H);
+    c.restore();
+    // Rand
+    c.strokeStyle = "#a9c8ff";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.arc(B / 2, H / 2, 7.6 * this.SKALA, 0, Math.PI * 2);
+    c.stroke();
+    if (beschriftung) {
+      schreibe(c, "oben", B / 2, 40, { groesse: 20, farbe: "#b8c0e0", fett: false });
+      schreibe(c, "rechts", B - 30, H / 2 - 16, { groesse: 20, farbe: "#b8c0e0", fett: false, ausrichtung: "right" });
+    }
+  }
+}
+
+function starteRoehre() {
+  const canvas = $("roehre-canvas");
+  const { ctx, breite: B, hoehe: H } = bereiteCanvasVor(canvas);
+  const info = $("roehre-info");
+  const schirme = [new SchirmAnsicht($("schirm-canvas"))];
+
+  // ---- Geometrie in cm ----
+  const G = {
+    kathode: 0, anode: 4,
+    yStart: 7, yLaenge: 6,          // y-Platten von 7 bis 13 cm
+    xStart: 14, xLaenge: 4,         // x-Platten von 14 bis 18 cm
+    abstand: 4,                     // Plattenabstand d
+    schirm: 25,
+    hals: 3,                        // Radius des Glashalses
+    trichterStart: 13.5, trichterRadius: 8,
+    schirmHalb: 7,
+    schirmRadius: 7.4
+  };
+  const PX0 = 60, SX = 36, MITTE = 235, SY = 22;
+  const px = xcm => PX0 + xcm * SX;
+  const py = ycm => MITTE - ycm * SY;
+
+  /** Radius des Glaskolbens an der Stelle x (cm) */
+  function glasRadius(x) {
+    if (x <= G.trichterStart) return G.hals;
+    return G.hals + (G.trichterRadius - G.hals) * (x - G.trichterStart) / (G.schirm - 0.5 - G.trichterStart);
+  }
+
+  const z = {
+    UH: 0, UB: 0, UY: 0, UX: 0,
+    beschriftung: true, feldlinien: false, zeitlupe: true,
+    oszi: false, osziA: 600, osziWellen: 2, osziZeit: 0, osziDurchlaeufe: 0,
+    elektronen: [], neueElektronen: 0, strahl: null, wolke: []
+  };
+
+  const OSZI_PERIODE = 2.4;   // Sekunden für einen Durchlauf von links nach rechts
+
+  /** Aktuelle Spannungen (im Oszi-Modus automatisch) */
+  function spannungen() {
+    if (!z.oszi) return { UY: z.UY, UX: z.UX };
+    const phase = (z.osziZeit % OSZI_PERIODE) / OSZI_PERIODE;
+    // x: Sägezahn – der Punkt wandert gleichmäßig von links nach rechts (±6 cm)
+    const xZiel = -6 + 12 * phase;
+    const UX = xZiel / 100 * z.UB / ((G.xLaenge / 100) / (2 * G.abstand / 100) * (G.xLaenge / 200 + (G.schirm - G.xStart - G.xLaenge) / 100));
+    const UY = z.osziA * Math.sin(2 * Math.PI * z.osziWellen * phase);
+    return { UY, UX };
+  }
+
+  /** Den ganzen Strahl berechnen */
+  function berechneStrahl() {
+    const em = Physik.emission(z.UH);
+    if (em <= 0) return { art: "kalt", em };
+    if (z.UB < 50) return { art: "wolke", em };
+    const { UY, UX } = spannungen();
+    const d = G.abstand / 100;
+    const fy = Physik.flug(UY, z.UB, d, G.yLaenge / 100, (G.schirm - G.yStart - G.yLaenge) / 100);
+    const fx = Physik.flug(UX, z.UB, d, G.xLaenge / 100, (G.schirm - G.xStart - G.xLaenge) / 100);
+
+    // y-Bahn in cm als Funktion von x (cm)
+    const yEndeCm = fy.yEnde * 100;
+    const yBei = x => {
+      if (x <= G.yStart) return 0;
+      if (x <= G.yStart + G.yLaenge) return Physik.ablenkung((x - G.yStart) / 100, UY, z.UB, d) * 100;
+      return yEndeCm + fy.tanAlpha * (x - G.yStart - G.yLaenge);
+    };
+
+    let ende = G.schirm, art = "schirm";
+    if (fy.trifftPlatte) { ende = G.yStart + fy.xAufprall * 100; art = "yplatte"; }
+    else {
+      // trifft der schräge Strahl vorher das Glas?
+      for (let x = G.yStart + G.yLaenge; x <= G.schirm; x += 0.05) {
+        if (Math.abs(yBei(x)) > glasRadius(x)) { ende = x; art = "glas"; break; }
+      }
+      if (art === "schirm" && fx.trifftPlatte && G.xStart + fx.xAufprall * 100 < ende) {
+        ende = G.xStart + fx.xAufprall * 100; art = "xplatte";
+      }
+    }
+    let punkt = null;
+    if (art === "schirm") {
+      const X = fx.ySchirm * 100, Y = fy.ySchirm * 100;
+      if (Math.hypot(X, Y) > G.schirmRadius) art = "daneben";   // runder Schirm
+      else punkt = { X, Y };
+    }
+    return { art, em, yBei, ende, punkt, UY, UX,
+             helligkeit: em * begrenze(z.UB / 1500, 0.25, 1),
+             tempo: 10 * Math.sqrt(z.UB / 2000) };   // Zeitlupen-Tempo in cm/s
+  }
+
+  function aktualisiere(dt) {
+    if (z.oszi) {
+      const vorher = Math.floor(z.osziZeit / OSZI_PERIODE);
+      z.osziZeit += dt;
+      if (Math.floor(z.osziZeit / OSZI_PERIODE) > vorher && z.strahl && z.strahl.art === "schirm" && z.osziA >= 200) {
+        Sterne.vergeben("oszi");
+      }
+    }
+    const s = z.strahl = berechneStrahl();
+
+    // Zeitlupen-Elektronen
+    if (z.zeitlupe && s.art !== "kalt" && s.art !== "wolke") {
+      z.neueElektronen += dt * 22 * s.em;
+      while (z.neueElektronen >= 1) { z.elektronen.push({ x: 0.3 }); z.neueElektronen -= 1; }
+      z.elektronen.forEach(e => {
+        // zwischen Kathode und Anode immer schneller (v wächst mit √Strecke), danach gleich schnell
+        const anteil = begrenze(e.x / G.anode, 0.02, 1);
+        e.x += s.tempo * Math.sqrt(anteil) * dt;
+      });
+      z.elektronen = z.elektronen.filter(e => e.x < s.ende);
+    } else {
+      z.elektronen = [];
+    }
+
+    // Elektronenwolke ohne Beschleunigung
+    if (s.art === "wolke") {
+      if (z.wolke.length === 0) z.wolke = Array.from({ length: 14 }, () => ({ x: Math.random() * 0.9 + 0.2, y: (Math.random() - 0.5) * 1.6 }));
+      z.wolke.forEach(p => { p.x = begrenze(p.x + (Math.random() - 0.5) * 0.08, 0.15, 1.2); p.y = begrenze(p.y + (Math.random() - 0.5) * 0.08, -1, 1); });
+    } else {
+      z.wolke = [];
+    }
+
+    // Schirm(e) von vorn
+    schirme.forEach(sch => sch.aktualisiere(dt, s.punkt, s.punkt ? s.helligkeit : 0, z.oszi ? 0.9 : 0.25));
+
+    // Sterne
+    if (s.punkt) {
+      Sterne.vergeben("roehre1");
+      if (Math.abs(s.punkt.X) > 3.5 && Math.abs(s.punkt.Y) > 3.5 && !z.oszi) Sterne.vergeben("roehre2");
+    }
+    zeigeInfo(s);
+  }
+
+  function zeigeInfo(s) {
+    let text;
+    if (s.art === "kalt") {
+      text = z.UH > 0
+        ? "Der Heizdraht wird warm, ist aber noch zu kalt. Es kommen noch keine Elektronen heraus. Mehr Heizung!"
+        : "Die Röhre ist aus. Dreh zuerst die <b>Heizspannung</b> hoch.";
+    } else if (s.art === "wolke") {
+      text = "Der Draht glüht und Elektronen springen heraus. Aber ohne <b>Beschleunigungsspannung</b> bleiben sie als Wolke am Draht hängen.";
+    } else if (s.art === "yplatte" || s.art === "xplatte") {
+      text = "💥 Zu stark abgelenkt! Der Strahl landet auf einer Ablenkplatte. Weniger Ablenkspannung – oder mehr Beschleunigung.";
+    } else if (s.art === "glas" || s.art === "daneben") {
+      text = "Der Strahl ist so stark abgelenkt, dass er neben dem Schirm ins Glas trifft. Dort leuchtet nichts.";
+    } else {
+      const v = Physik.geschwindigkeit(z.UB);
+      const oben = s.punkt.Y >= 0 ? zahl(s.punkt.Y, 1) + " cm oben" : zahl(-s.punkt.Y, 1) + " cm unten";
+      const rechts = s.punkt.X >= 0 ? zahl(s.punkt.X, 1) + " cm rechts" : zahl(-s.punkt.X, 1) + " cm links";
+      text = z.oszi
+        ? "📈 Oszilloskop: Die x-Platten ziehen den Punkt immer wieder von links nach rechts, die y-Platten bewegen ihn auf und ab. So entsteht eine Welle!"
+        : "✨ Der Strahl trifft den Schirm: " + oben + ", " + rechts + " von der Mitte. Die Elektronen sind etwa <b>" + zahl(Math.round(v / 1e6) * 1000) + " km/s</b> schnell.";
+    }
+    setzeText(info, text);
+  }
+
+  // ---------- Zeichnen ----------
+  function zeichneGlas() {
+    ctx.strokeStyle = "#a9c8ff";
+    ctx.lineWidth = 3;
+    ctx.fillStyle = "rgba(160,200,255,0.05)";
+    ctx.beginPath();
+    ctx.moveTo(px(-1.4), py(G.hals));
+    for (let x = G.trichterStart; x <= G.schirm - 0.5; x += 0.25) ctx.lineTo(px(x), py(glasRadius(x)));
+    ctx.quadraticCurveTo(px(G.schirm + 0.8), py(0), px(G.schirm - 0.5), py(-G.trichterRadius));
+    for (let x = G.schirm - 0.5; x >= G.trichterStart; x -= 0.25) ctx.lineTo(px(x), py(-glasRadius(x)));
+    ctx.lineTo(px(-1.4), py(-G.hals));
+    ctx.quadraticCurveTo(px(-2.4), py(0), px(-1.4), py(G.hals));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Leuchtschicht innen
+    ctx.strokeStyle = "rgba(125,255,176,0.55)";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(px(G.schirm - 0.7), py(G.schirmHalb + 0.6));
+    ctx.quadraticCurveTo(px(G.schirm + 0.4), py(0), px(G.schirm - 0.7), py(-G.schirmHalb - 0.6));
+    ctx.stroke();
+  }
+
+  function zeichneHeizdraht() {
+    // Farbe je nach Temperatur: dunkel → rot → orange → gelb
+    const t = begrenze(z.UH / 6, 0, 1);
+    const r = Math.round(90 + 165 * Math.min(1, t * 1.6));
+    const g = Math.round(70 + 150 * Math.max(0, t - 0.35) / 0.65);
+    const b = Math.round(60 + 120 * Math.max(0, t - 0.8) / 0.2);
+    const farbe = "rgb(" + r + "," + g + "," + b + ")";
+    if (t > 0.25) leuchtpunkt(ctx, px(-0.6), py(0), 10 + 14 * t, farbe, 0.35 * t);
+    ctx.strokeStyle = farbe;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (let i = 0; i <= 8; i++) {
+      const x = px(-0.6) + (i % 2 ? 7 : -7);
+      const y = py(1) + i * (2 * SY / 8);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    // Kathode
+    ctx.fillStyle = "#9aa3b5";
+    ctx.fillRect(px(0) - 4, py(1), 8, 2 * SY);
+  }
+
+  function zeichneAufbau(s) {
+    // Anode (Plus) mit Loch, nur wenn Spannung anliegt farbig
+    const anodeVz = z.UB > 0 ? 1 : 0;
+    zeichnePlatte(ctx, px(G.anode) - 5, py(2.6), 10, (2.6 - 0.3) * SY, anodeVz);
+    zeichnePlatte(ctx, px(G.anode) - 5, py(-0.3), 10, (2.6 - 0.3) * SY, anodeVz);
+    // y-Platten
+    const UY = s && s.UY !== undefined ? s.UY : z.UY;
+    const vz = Math.abs(UY) < 1 ? 0 : Math.sign(UY);
+    const x1 = px(G.yStart), breite = G.yLaenge * SX;
+    zeichnePlatte(ctx, x1, py(G.abstand / 2) - 8, breite, 8, vz, x1 + breite / 2, py(G.abstand / 2) - 26);
+    zeichnePlatte(ctx, x1, py(-G.abstand / 2), breite, 8, -vz, x1 + breite / 2, py(-G.abstand / 2) + 28);
+    // x-Platten (vorne/hinten, darum gestrichelt)
+    ctx.fillStyle = "rgba(255,255,255,0.07)";
+    ctx.strokeStyle = "#d0d0d0";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.fillRect(px(G.xStart), py(1.7), G.xLaenge * SX, 3.4 * SY);
+    ctx.strokeRect(px(G.xStart), py(1.7), G.xLaenge * SX, 3.4 * SY);
+    ctx.setLineDash([]);
+  }
+
+  function zeichneFeldlinien(s) {
+    if (z.UB > 0) {
+      ctx.globalAlpha = 0.45;
+      [-1.6, 1.6].forEach(y => pfeil(ctx, px(G.anode) - 12, py(y), px(G.kathode) + 12, py(y), "#c9c9ff", 2, 10));
+      ctx.globalAlpha = 1;
+    }
+    const UY = s && s.UY !== undefined ? s.UY : z.UY;
+    if (Math.abs(UY) >= 1) {
+      ctx.globalAlpha = 0.3 + 0.4 * Math.min(1, Math.abs(UY) / 1500);
+      for (let i = 1; i <= 4; i++) {
+        const x = px(G.yStart + i * G.yLaenge / 5);
+        const oben = py(G.abstand / 2) + 3, unten = py(-G.abstand / 2) - 3;
+        if (UY > 0) pfeil(ctx, x, oben, x, unten, "#c9c9ff", 2, 9);
+        else pfeil(ctx, x, unten, x, oben, "#c9c9ff", 2, 9);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function zeichneStrahl(s) {
+    if (!s || s.art === "kalt") return;
+    if (s.art === "wolke") {
+      z.wolke.forEach(p => leuchtpunkt(ctx, px(p.x), py(p.y), 3, FARBE.elektron, 0.8 * s.em));
+      return;
+    }
+    // durchgehender Strahl
+    ctx.strokeStyle = "rgba(127,212,255," + (z.zeitlupe ? 0.18 : 0.75) * s.helligkeit + ")";
+    ctx.lineWidth = z.zeitlupe ? 3 : 4;
+    ctx.beginPath();
+    ctx.moveTo(px(0.3), py(0));
+    for (let x = 0.3; x <= s.ende; x += 0.1) ctx.lineTo(px(x), py(s.yBei(x)));
+    ctx.lineTo(px(s.ende), py(s.yBei(s.ende)));
+    ctx.stroke();
+    // einzelne Elektronen in Zeitlupe
+    if (z.zeitlupe) z.elektronen.forEach(e => leuchtpunkt(ctx, px(e.x), py(s.yBei(e.x)), 3, FARBE.elektron, 1));
+    // Leuchtpunkt am Schirm bzw. Funken am Aufprallort
+    const xe = px(s.ende), ye = py(s.yBei(s.ende));
+    if (s.art === "schirm") leuchtpunkt(ctx, xe - 4, ye, 6, "#eaffef", s.helligkeit);
+    else leuchtpunkt(ctx, xe, ye, 5, "#ffb347", 0.8 * s.helligkeit);
+  }
+
+  function zeichneBeschriftung() {
+    const opt = { groesse: 29, farbe: "#ffffff" };
+    const linie = (x1, y1, x2, y2) => {
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    };
+    // oben
+    schreibe(ctx, "Kathode −", 8, 24, { ...opt, ausrichtung: "left" }); linie(px(0), 38, px(0), py(1) - 4);
+    schreibe(ctx, "y-Platten", px(G.yStart + G.yLaenge / 2), 24, opt); linie(px(G.yStart + G.yLaenge / 2), 38, px(G.yStart + G.yLaenge / 2), py(G.abstand / 2) - 40);
+    schreibe(ctx, "Leuchtschirm", px(G.schirm) - 85, 24, opt); linie(px(G.schirm) - 20, 38, px(G.schirm) - 2, py(G.trichterRadius) + 6);
+    // unten
+    schreibe(ctx, "Heizdraht", 8, H - 20, { ...opt, ausrichtung: "left" }); linie(px(-0.6), H - 36, px(-0.6), py(-1) + 4);
+    schreibe(ctx, "Anode +", px(G.anode) + 40, H - 20, opt); linie(px(G.anode), H - 36, px(G.anode), py(-2.6) + 4);
+    schreibe(ctx, "x-Platten", px(G.xStart + G.xLaenge / 2), H - 20, opt); linie(px(G.xStart + G.xLaenge / 2), H - 36, px(G.xStart + G.xLaenge / 2), py(-1.7) + 4);
+    schreibe(ctx, "Vakuum", px(21), H - 20, { ...opt, farbe: "#a9c8ff" });
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, B, H);
+    const s = z.strahl;
+    zeichneGlas();
+    zeichneHeizdraht();
+    zeichneAufbau(s);
+    if (z.feldlinien) zeichneFeldlinien(s);
+    zeichneStrahl(s);
+    if (z.beschriftung) zeichneBeschriftung();
+    if (z.zeitlupe) schreibe(ctx, "Zeitlupe", B - 10, H - 20, { groesse: 21, farbe: "#8890b0", ausrichtung: "right", fett: false });
+    schirme.forEach(sch => sch.zeichne(true));
+  }
+
+  // ---------- Bedienelemente ----------
+  const st = $("roehre-steuerung");
+  const regler = {};
+  regler.UH = erstelleRegler(st, { text: "🔥 Heizspannung", min: 0, max: 6, schritt: 0.1, wert: 0,
+    format: w => zahl(w, 1) + " V", beiAenderung: w => { z.UH = w; } });
+  regler.UB = erstelleRegler(st, { text: "🏎️ Beschleunigung", min: 0, max: 5000, schritt: 50, wert: 0,
+    format: w => zahl(w) + " V", beiAenderung: w => { z.UB = w; } });
+  regler.UY = erstelleRegler(st, { text: "↕️ y-Ablenkung", min: -2000, max: 2000, schritt: 20, wert: 0,
+    format: w => w === 0 ? "0 V" : zahl(Math.abs(w)) + " V (Plus " + (w > 0 ? "oben)" : "unten)"), beiAenderung: w => { z.UY = w; } });
+  regler.UX = erstelleRegler(st, { text: "↔️ x-Ablenkung", min: -2000, max: 2000, schritt: 20, wert: 0,
+    format: w => w === 0 ? "0 V" : zahl(Math.abs(w)) + " V (Plus " + (w > 0 ? "rechts)" : "links)"), beiAenderung: w => { z.UX = w; } });
+  const reglerA = erstelleRegler(st, { text: "📈 Wellenhöhe", min: 0, max: 1500, schritt: 50, wert: z.osziA,
+    format: w => zahl(w) + " V", beiAenderung: w => { z.osziA = w; } });
+  const reglerW = erstelleRegler(st, { text: "〰️ Wellen auf dem Schirm", min: 1, max: 5, schritt: 1, wert: z.osziWellen,
+    format: w => String(w), beiAenderung: w => { z.osziWellen = w; } });
+  reglerA.box.style.display = "none";
+  reglerW.box.style.display = "none";
+
+  const zeile = document.createElement("div");
+  zeile.className = "sim-gruppe";
+  st.append(zeile);
+  erstelleHaken(zeile, "Beschriftung", true, an => { z.beschriftung = an; });
+  erstelleHaken(zeile, "Feldlinien", false, an => { z.feldlinien = an; });
+  erstelleHaken(zeile, "Zeitlupe", true, an => { z.zeitlupe = an; });
+
+  const zeile2 = document.createElement("div");
+  zeile2.className = "sim-gruppe";
+  st.append(zeile2);
+  const osziKnopf = erstelleKnopf(zeile2, "📈 Oszilloskop-Modus", () => setzeOszi(!z.oszi));
+  erstelleKnopf(zeile2, "⏻ Alles aus", () => setze({ UH: 0, UB: 0, UY: 0, UX: 0 }));
+
+  function setzeOszi(an) {
+    z.oszi = an;
+    z.osziZeit = 0;
+    osziKnopf.classList.toggle("sim-aktiv", an);
+    osziKnopf.setAttribute("aria-pressed", an ? "true" : "false");
+    reglerA.box.style.display = an ? "" : "none";
+    reglerW.box.style.display = an ? "" : "none";
+    regler.UY.sperre(an);
+    regler.UX.sperre(an);
+    if (an && (z.UH < 4 || z.UB < 2500)) {
+      // damit sofort etwas zu sehen ist
+      setze({ UH: Math.max(z.UH, 5), UB: Math.max(z.UB, 2500) }, true);
+    }
+  }
+
+  /** Von außen einstellen (z. B. für das Vorhersage-Spiel) */
+  function setze(werte, osziBehalten) {
+    if (!osziBehalten && z.oszi) setzeOszi(false);
+    schirme.forEach(s => s.leeren());
+    ["UH", "UB", "UY", "UX"].forEach(k => {
+      if (werte[k] !== undefined) { z[k] = werte[k]; regler[k].setze(werte[k]); }
+    });
+  }
+
+  Sterne.meldeListeAn($("roehre-missionen"), [
+    ["roehre1", "Bring einen Leuchtpunkt auf den Schirm."],
+    ["roehre2", "Lenke den Punkt in eine Ecke des Schirms (mit beiden Ablenkungen)."],
+    ["oszi", "Zeichne im Oszilloskop-Modus eine Welle (Wellenhöhe mind. 200 V)."]
+  ]);
+
+  const sim = {
+    elemente: [canvas, $("schirm-canvas")],
+    aktualisiere, zeichne,
+    setze,
+    neuerSchirm(c) { const s = new SchirmAnsicht(c); schirme.push(s); sim.elemente.push(c); if (sichtbarkeit) sichtbarkeit.observe(c); return s; }
+  };
+  z.strahl = berechneStrahl();
+  zeigeInfo(z.strahl);   // Hinweistext sofort anzeigen (sonst springt die Seite beim ersten Zeichnen)
+  meldeSimulationAn(sim);
+  return sim;
+}
+
+
+/* =====================================================================
+   TEIL 11: ERST RATEN, DANN TESTEN
+   Benutzt die Röhre aus Teil 10. Zeigt den Schirm hier noch einmal.
+   ===================================================================== */
+function starteVorhersage(roehre) {
+  const frageEl = $("vorhersage-frage");
+  const optEl = $("vorhersage-optionen");
+  const info = $("vorhersage-info");
+  const st = $("vorhersage-steuerung");
+  const nummer = $("vorhersage-nummer");
+
+  // eigener Schirm im Vorhersage-Kasten
+  const c = document.createElement("canvas");
+  c.width = 340; c.height = 340;
+  c.setAttribute("aria-label", "Leuchtschirm der Röhre von vorn");
+  const hinweis = document.createElement("p");
+  hinweis.className = "sim-fortschritt";
+  hinweis.id = "vorhersage-status";
+  frageEl.before(c, hinweis);
+  roehre.neuerSchirm(c);
+
+  const AN = { UH: 5, UX: 0 };
+  const FRAGEN = [
+    { frage: "Der Leuchtpunkt sitzt in der Mitte. Was passiert, wenn du die <b>Heizung ausschaltest</b>?",
+      vorher: { ...AN, UB: 3000, UY: 0 }, nachher: { UH: 0 },
+      optionen: ["Der Punkt wandert nach oben.", "Der Punkt verschwindet.", "Der Punkt wird größer."], richtig: 1,
+      erkl: "Ohne Heizung springen keine Elektronen mehr aus dem Draht. Kein Strahl – kein Leuchtpunkt." },
+    { frage: "Die Ablenkspannung wird von <b>400 V auf 800 V verdoppelt</b>. Wo landet der Punkt?",
+      vorher: { ...AN, UB: 3000, UY: 400 }, nachher: { UY: 800 },
+      optionen: ["Doppelt so weit weg von der Mitte.", "Genau an derselben Stelle.", "Halb so weit weg von der Mitte."], richtig: 0,
+      erkl: "Doppelte Spannung bedeutet doppelte Kraft. Der Punkt rückt doppelt so weit von der Mitte weg." },
+    { frage: "Die Ablenkspannung bleibt bei 600 V. Aber die <b>Beschleunigung steigt von 1000 V auf 4000 V</b>. Was passiert?",
+      vorher: { ...AN, UB: 1000, UY: 600 }, nachher: { UB: 4000 },
+      optionen: ["Der Punkt rückt weiter weg von der Mitte.", "Der Punkt rückt näher zur Mitte.", "Nichts ändert sich."], richtig: 1,
+      erkl: "Die Elektronen sind jetzt doppelt so schnell und huschen schneller durch die Platten. Darum werden sie weniger abgelenkt – nur noch ein Viertel so stark." },
+    { frage: "Jetzt werden die y-Platten <b>umgepolt</b>: Plus ist danach unten statt oben. Was passiert?",
+      vorher: { ...AN, UB: 3000, UY: 700 }, nachher: { UY: -700 },
+      optionen: ["Der Punkt verschwindet.", "Der Punkt springt auf die andere Seite.", "Der Punkt bleibt, wo er ist."], richtig: 1,
+      erkl: "Elektronen werden immer zum Plus gezogen. Liegt Plus unten, landet der Punkt unten – genau gespiegelt." }
+  ];
+
+  let nr = 0;
+  let timer = null;
+
+  function zeigeStart() {
+    nummer.textContent = "";
+    $("vorhersage-status").textContent = "";
+    frageEl.innerHTML = "Bereit für 4 knifflige Vorhersagen?";
+    optEl.innerHTML = "";
+    setzeText(info, "Die Röhren-Regler werden dabei automatisch eingestellt.");
+    st.innerHTML = "";
+    erstelleKnopf(st, "Los geht's ▶", () => zeigeFrage(0), "sim-gross");
+  }
+
+  function zeigeFrage(i) {
+    clearTimeout(timer);
+    nr = i;
+    const f = FRAGEN[i];
+    roehre.setze(f.vorher);
+    nummer.textContent = "Vorhersage " + (i + 1) + " von " + FRAGEN.length;
+    $("vorhersage-status").innerHTML = "🔍 <b>Vorher</b> – so sieht der Schirm jetzt aus.";
+    frageEl.innerHTML = f.frage;
+    optEl.innerHTML = "";
+    st.innerHTML = "";
+    setzeText(info, "Was glaubst du? Wähle eine Antwort.");
+    f.optionen.forEach((text, j) => erstelleKnopf(optEl, text, () => antworte(j)));
+  }
+
+  function antworte(j) {
+    const f = FRAGEN[nr];
+    const knoepfe = [...optEl.querySelectorAll("button")];
+    knoepfe.forEach(k => { k.disabled = true; });
+    knoepfe[j].classList.add("sim-aktiv");
+    setzeText(info, "Deine Vermutung ist notiert. Jetzt testen wir … 🧪");
+    timer = setTimeout(() => {
+      roehre.setze(f.nachher);
+      $("vorhersage-status").innerHTML = "🧪 <b>Nachher</b> – das passiert wirklich!";
+      const richtig = j === f.richtig;
+      knoepfe[j].classList.remove("sim-aktiv");
+      knoepfe[f.richtig].classList.add("sim-richtig");
+      if (!richtig) knoepfe[j].classList.add("sim-falsch");
+      setzeText(info, (richtig ? "🎉 <b>Richtig vermutet!</b> " : "🤔 <b>Gute Idee, aber es kommt anders.</b> ") + f.erkl);
+      if (richtig) Sterne.vergeben("v" + (nr + 1));
+      st.innerHTML = "";
+      if (!richtig) erstelleKnopf(st, "↺ Nochmal versuchen", () => zeigeFrage(nr));
+      if (nr < FRAGEN.length - 1) erstelleKnopf(st, "Nächste Vorhersage ▶", () => zeigeFrage(nr + 1), "sim-gross");
+      else erstelleKnopf(st, "Von vorn ↺", zeigeStart, "sim-gross");
+    }, 1400);
+  }
+
+  zeigeStart();
+}
+
+
+/* =====================================================================
+   TEIL 12: JE–DESTO-BAUKASTEN
+   ===================================================================== */
+function starteJeDesto() {
+  const box = $("jedesto-saetze");
+  const info = $("jedesto-info");
+  const SAETZE = [
+    ["Je größer die Beschleunigungsspannung, desto", ["schneller", "langsamer"], 0, "fliegen die Elektronen."],
+    ["Je größer die Ablenkspannung, desto", ["stärker", "schwächer"], 0, "wird der Strahl abgelenkt."],
+    ["Je schneller die Elektronen sind, desto", ["stärker", "schwächer"], 1, "werden sie abgelenkt."],
+    ["Je heißer der Glühdraht, desto", ["mehr", "weniger"], 0, "Elektronen springen heraus."],
+    ["Je schwerer ein Teilchen ist, desto", ["schneller", "langsamer"], 1, "kommt es in Fahrt."]
+  ];
+  const auswahlen = SAETZE.map(([anfang, woerter, , ende], i) => {
+    const p = document.createElement("p");
+    p.className = "sim-satz";
+    const marke = document.createElement("span");
+    const sel = document.createElement("select");
+    sel.setAttribute("aria-label", "Lücke in Satz " + (i + 1));
+    sel.innerHTML = '<option value="">… ?</option>' + woerter.map((w, j) => '<option value="' + j + '">' + w + "</option>").join("");
+    p.append(marke, anfang + " ", sel, " " + ende);
+    box.append(p);
+    return { sel, marke };
+  });
+
+  $("jedesto-pruefen").addEventListener("click", () => {
+    let richtig = 0;
+    auswahlen.forEach(({ sel, marke }, i) => {
+      const ok = sel.value !== "" && Number(sel.value) === SAETZE[i][2];
+      marke.textContent = sel.value === "" ? "❔ " : ok ? "✅ " : "❌ ";
+      if (ok) richtig++;
+    });
+    if (richtig === SAETZE.length) {
+      setzeText(info, "🏆 <b>Alle " + richtig + " Sätze stimmen!</b> Damit hast du die wichtigsten Regeln der Röhre im Kopf.");
+      Sterne.vergeben("jedesto");
+    } else {
+      setzeText(info, richtig + " von " + SAETZE.length + " richtig. Schau dir die ❌ noch einmal an – die Simulationen helfen dir!");
+    }
+  });
+}
+
+
+/* =====================================================================
+   TEIL 13: QUIZ
+   ===================================================================== */
+function starteQuiz() {
+  const FRAGEN = [
+    { f: "Welche elektrische Ladung hat ein Elektron?",
+      o: ["Positiv (+)", "Negativ (−)", "Gar keine"], r: 1,
+      e: "Elektronen sind immer negativ geladen. Darum zieht sie eine Plus-Platte an." },
+    { f: "Warum wird der Draht in der Röhre geheizt?",
+      o: ["Damit die Röhre hell leuchtet.", "Damit Elektronen aus dem Draht herausspringen.", "Damit das Glas nicht beschlägt."], r: 1,
+      e: "In heißem Metall zappeln die Elektronen so stark, dass einige herausspringen. Das sind die Elektronen für den Strahl." },
+    { f: "Warum pumpt man die Luft aus der Röhre?",
+      o: ["Damit die Elektronen nicht ständig gegen Luftteilchen stoßen.", "Damit die Röhre leichter wird.", "Weil Luft die Elektronen auffrisst."], r: 0,
+      e: "Im Vakuum fliegen die Elektronen frei und ungestört bis zum Schirm." },
+    { f: "Ein Elektron fliegt zwischen zwei geladene Platten. Wohin wird es gezogen?",
+      o: ["Zur Minus-Platte", "Es fliegt immer geradeaus.", "Zur Plus-Platte"], r: 2,
+      e: "Plus und Minus ziehen sich an. Das negative Elektron wird zur Plus-Platte gezogen." },
+    { f: "Was passiert, wenn du die Beschleunigungsspannung erhöhst?",
+      o: ["Die Elektronen werden schneller.", "Die Elektronen werden langsamer.", "Die Elektronen werden schwerer."], r: 0,
+      e: "Mehr Spannung bedeutet einen steileren „Hang“. Die Elektronen kommen schneller an der Anode an." },
+    { f: "Du erhöhst die Ablenkspannung. Was macht der Leuchtpunkt?",
+      o: ["Er wandert zur Mitte.", "Er wandert weiter weg von der Mitte.", "Er wird dunkler."], r: 1,
+      e: "Mehr Ablenkspannung heißt stärkere Kraft. Der Strahl knickt stärker ab." },
+    { f: "Warum werden schnelle Elektronen weniger abgelenkt?",
+      o: ["Weil schnelle Elektronen keine Ladung haben.", "Weil sie kürzer zwischen den Platten sind.", "Weil die Platten dann ausgehen."], r: 1,
+      e: "Ein schnelles Elektron huscht in kürzerer Zeit durch die Platten. Die Kraft kann es nur kurz zur Seite schieben." },
+    { f: "Welche Form hat die Bahn zwischen den Ablenkplatten?",
+      o: ["Ein Kreis", "Eine Zickzack-Linie", "Eine Parabel"], r: 2,
+      e: "Es ist dieselbe Kurve wie bei einem waagerecht geworfenen Ball: eine Parabel." },
+    { f: "Warum kann man bei der Röhre die Schwerkraft vergessen?",
+      o: ["Im Vakuum gibt es keine Schwerkraft.", "Die elektrische Kraft ist unvorstellbar viel stärker.", "Elektronen haben überhaupt keine Masse."], r: 1,
+      e: "Elektronen haben eine (winzige) Masse, und Schwerkraft gibt es auch im Vakuum. Aber die elektrische Kraft ist hunderte Billionen Mal stärker." },
+    { f: "Wie fliegt das Elektron hinter den Ablenkplatten weiter?",
+      o: ["Geradeaus – aber schräg, in der Richtung, in der es die Platten verlassen hat.", "Es macht weiter eine Kurve.", "Es fällt nach unten."], r: 0,
+      e: "Hinter den Platten zieht keine Kraft mehr. Darum fliegt das Elektron auf einer geraden Linie weiter." }
+  ];
+
+  const frageEl = $("quiz-frage"), optEl = $("quiz-optionen"), info = $("quiz-info"),
+        st = $("quiz-steuerung"), fortschritt = $("quiz-fortschritt");
+  let nr = 0, punkte = 0;
+
+  function zeige() {
+    if (nr >= FRAGEN.length) return ende();
+    const q = FRAGEN[nr];
+    fortschritt.textContent = "Frage " + (nr + 1) + " von " + FRAGEN.length + " · Punkte: " + punkte;
+    frageEl.textContent = q.f;
+    optEl.innerHTML = "";
+    st.innerHTML = "";
+    setzeText(info, "");
+    q.o.forEach((text, j) => erstelleKnopf(optEl, text, () => antworte(j)));
+  }
+
+  function antworte(j) {
+    const q = FRAGEN[nr];
+    const knoepfe = [...optEl.querySelectorAll("button")];
+    knoepfe.forEach(k => { k.disabled = true; });
+    knoepfe[q.r].classList.add("sim-richtig");
+    const richtig = j === q.r;
+    if (richtig) punkte++;
+    else knoepfe[j].classList.add("sim-falsch");
+    fortschritt.textContent = "Frage " + (nr + 1) + " von " + FRAGEN.length + " · Punkte: " + punkte;
+    setzeText(info, (richtig ? "✅ <b>Richtig!</b> " : "❌ <b>Leider nicht.</b> ") + q.e);
+    erstelleKnopf(st, nr < FRAGEN.length - 1 ? "Weiter ▶" : "Ergebnis ansehen ▶", () => { nr++; zeige(); }, "sim-gross");
+  }
+
+  function ende() {
+    fortschritt.textContent = "Fertig!";
+    optEl.innerHTML = "";
+    let urteil = "Schau dir die Simulationen noch einmal an und versuch es nochmal!";
+    if (punkte >= 8) urteil = "Super! Du bist ein echter Röhren-Profi! 🏆";
+    else if (punkte >= 5) urteil = "Gut gemacht! Mit ein bisschen Üben schaffst du alle.";
+    frageEl.innerHTML = "Du hast <b>" + punkte + " von " + FRAGEN.length + "</b> Punkten.";
+    setzeText(info, urteil);
+    if (punkte >= 8) Sterne.vergeben("quiz");
+    st.innerHTML = "";
+    erstelleKnopf(st, "↺ Nochmal spielen", () => { nr = 0; punkte = 0; zeige(); }, "sim-gross");
+  }
+
+  zeige();
+}
+
+
+/* =====================================================================
+   TEIL 14: NAVIGATION
+   Die Einträge in der Leiste oben sind <div>s. Hier bekommen sie ihr
+   Klick-Verhalten. Das Dropdown öffnet sich auch per Antippen.
+   ===================================================================== */
+function starteNavigation() {
+  const nav = document.querySelector("nav");
+  const karte = document.querySelector(".card");
+  const dropdown = $("nav-dropdown");
+  const inhalt = $("nav-dropdown-inhalt");
+
+  function springeZu(id) {
+    const ziel = $(id);
+    if (!ziel) return;
+    const y = ziel.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 12;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  }
+
+  const schliesse = () => { inhalt.style.display = ""; dropdown.setAttribute("aria-expanded", "false"); };
+
+  document.querySelectorAll("[data-ziel]").forEach(el => {
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      springeZu(el.dataset.ziel);
+      schliesse();
+    });
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+    });
+  });
+
+  // Dropdown per Klick/Tippen öffnen und schließen (für Tablets ohne Maus)
+  dropdown.addEventListener("click", e => {
+    e.stopPropagation();
+    const offen = inhalt.style.display === "block";
+    if (offen) schliesse();
+    else { inhalt.style.display = "block"; dropdown.setAttribute("aria-expanded", "true"); }
+  });
+  dropdown.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dropdown.click(); }
+    if (e.key === "Escape") schliesse();
+  });
+  document.addEventListener("click", schliesse);
+
+  // Die Leiste ist "fixed". Wird sie auf schmalen Bildschirmen zweizeilig,
+  // darf sie die Überschrift nicht verdecken.
+  function platzSchaffen() {
+    document.body.style.paddingTop = "";
+    const ueberlappung = nav.offsetHeight - karte.getBoundingClientRect().top - window.scrollY + 8;
+    if (ueberlappung > 0) document.body.style.paddingTop = ueberlappung + "px";
+  }
+  platzSchaffen();
+  window.addEventListener("resize", platzSchaffen);
+}
+
+
+/* =====================================================================
+   TEIL 15: START
+   ===================================================================== */
+function starteAlles() {
+  Sterne.laden();
+  starteNavigation();
+  starteRutsche();
+  starteRennen();
+  starteAblenkStudio();
+  starteWurf();
+  starteBauteile();
+  const roehre = starteRoehre();
+  starteVorhersage(roehre);
+  starteJeDesto();
+  starteQuiz();
+  $("sterne-reset").addEventListener("click", () => {
+    if (Sterne.erreicht.size === 0) return;
+    Sterne.zuruecksetzen();
+    zeigeToast("Alle Sterne wurden zurückgesetzt.");
+  });
+  Sterne.anzeigen();
+  requestAnimationFrame(schleife);
+}
+
+starteAlles();
+
+  </script>
+
+</body>
+</html>

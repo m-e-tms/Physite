@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stromrichtung – Elektrische Schaltkreise</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="stromkreis-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="2">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section>
+<div class="card">
+  <p class="eyebrow">Schritt 2 von 9</p>
+  <h1>Stromrichtung: Pfeile gegen Elektronen</h1>
+  <p>Es gibt zwei Sichtweisen, die entgegengesetzt laufen. Die <strong style="color:#ffcc00">gelben Pfeile</strong> zeigen die <strong>technische Stromrichtung</strong> (vom Plus- zum Minuspol), die <strong style="color:#60a5fa">blauen Punkte</strong> sind die <strong>Elektronen</strong>, die in Wirklichkeit vom Minus- zum Pluspol wandern.</p>
+
+  <div class="widget">
+    <div id="sim"></div>
+    <div class="tip-box">Blende jeweils eine Sichtweise aus und polt die Batterie um: Beide Richtungen kehren sich gleichzeitig um.</div>
+  </div>
+
+  <div class="widget">
+    <h3>Zwei Richtungen im Überblick</h3>
+    <div class="compare-container">
+      <div class="compare-box warning" style="background:rgba(255,204,0,.08);border:2px solid #ffcc00"><h3 style="color:#ffcc00">➡️ Technische Stromrichtung</h3><ul>
+        <li>Außen von <strong>+ nach −</strong></li><li>Darstellung mit Pfeilen</li><li>Festgelegt, bevor man Elektronen kannte</li><li>Gilt in Schaltplänen und Formeln</li></ul></div>
+      <div class="compare-box" style="background:rgba(96,165,250,.08);border:2px solid #60a5fa"><h3 style="color:#60a5fa">⬅️ Elektronenfluss</h3><ul>
+        <li>Außen von <strong>− nach +</strong></li><li>Darstellung mit Punkten</li><li>Elektronen sind negativ geladen und werden vom Pluspol angezogen</li><li>Physikalische Bewegung in Metallen</li></ul></div>
+    </div>
+    <div class="callout key"><span class="callout-icon">🧭</span><div class="callout-text"><strong>Warum bleibt man bei „+ nach −“?</strong> Benjamin Franklin legte die Richtung um 1750 fest, 150 Jahre vor der Entdeckung des Elektrons (J. J. Thomson, 1897). Alle Regeln (z. B. für Magnetfelder) sind darauf abgestimmt – das Ergebnis ist richtig, wenn man konsequent bei einer Sichtweise bleibt.</div></div>
+  </div>
+
+
+  <div class="widget">
+    <h3>🚰 Das Wassermodell: Wasserkreislauf = Stromkreis</h3>
+    <p style="font-size:19px">Stell dir einen geschlossenen Wasserkreislauf vor: Eine Pumpe drückt Wasser durch Rohre, ein Wasserrad am Rohr wird dadurch angetrieben. Genauso arbeitet dein Stromkreis oben in der Simulation. Jedes Teil hat ein Gegenstück:</p>
+    <table class="data-table"><thead><tr><th>Wasserkreislauf</th><th>Stromkreis</th></tr></thead><tbody>
+      <tr><td>Pumpe</td><td>Batterie (Quelle)</td></tr>
+      <tr><td>Rohre, vollständig mit Wasser gefüllt</td><td>Leitungen, vollständig mit freien Elektronen gefüllt</td></tr>
+      <tr><td>Wasserteilchen</td><td>Elektronen</td></tr>
+      <tr><td>Druckunterschied der Pumpe</td><td>Spannung U</td></tr>
+      <tr><td>Wassermenge pro Sekunde</td><td>Stromstärke I</td></tr>
+      <tr><td>Wasserrad / enge Stelle im Rohr</td><td>Lampe oder Widerstand R</td></tr>
+      <tr><td>Absperrhahn</td><td>Schalter</td></tr></tbody></table>
+    <div class="callout"><span class="callout-icon">🔗</span><div class="callout-text"><strong>Was das erklärt:</strong>
+      Ist der Hahn zu (Schalter offen), steht das Wasser still, obwohl die Pumpe Druck aufbaut. Genauso fließt bei offenem Schalter kein Strom, obwohl die Batterie Spannung hat. Das Wasser wird am Wasserrad nicht „verbraucht“, es fließt hinterher wieder zur Pumpe zurück, nur sein Druck ist abgebaut. Auch der Strom fließt im Kreis zurück zur Batterie; die Elektronen geben ihre Energie in der Lampe ab.</div></div>
+    <div class="callout warn"><span class="callout-icon">⚡</span><div class="callout-text"><strong>Warum leuchtet die Lampe sofort?</strong> Das Rohr ist schon voll. Drückt die Pumpe hinten Wasser hinein, kommt vorne sofort Wasser heraus. Genauso sind die Elektronen im Draht schon überall vorhanden und werden gleichzeitig angeschoben.</div></div>
+  </div>
+
+  <div class="widget">
+    <h3>Gut zu wissen</h3>
+    <div class="callout-grid">
+      <div class="callout warn"><span class="callout-icon">🐢</span><div class="callout-text"><strong>Elektronen sind langsam:</strong> In einem Kupferdraht driften sie nur mit etwa Bruchteilen eines Millimeters pro Sekunde. Die Lampe leuchtet trotzdem sofort, weil das elektrische Feld sich fast mit Lichtgeschwindigkeit ausbreitet und <em>alle</em> Elektronen im Draht gleichzeitig anschiebt.</div></div>
+      <div class="callout ok"><span class="callout-icon">⚗️</span><div class="callout-text"><strong>Nicht nur Elektronen:</strong> In Salzlösungen und im Körper tragen positive und negative <em>Ionen</em> den Strom, in entgegengesetzte Richtungen. In Halbleitern gibt es auch „Löcher“ (siehe Hall-Effekt).</div></div>
+    </div>
+  </div>
+</div>
+</section>
+<div class="card" style="margin-top:0;"><div class="nav-buttons"><a class="btn" href="stromkreis-1-grundlagen.html">← Zurück</a><a class="btn" href="stromkreis-3-spannung-strom.html">Weiter →</a></div></div>
+<script src="stromkreis-common.js"></script>
+<script>
+Sim("sim", { bl: [[R(4)], [L()]], U: 6, polung: true });
+</script>
+</body>
+</html>

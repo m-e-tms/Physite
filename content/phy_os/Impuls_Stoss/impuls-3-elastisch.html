@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elastischer Stoß – Impuls und Stoß</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="impuls-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body data-step="3">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="step-3">
+<div class="card">
+    <p class="eyebrow">Schritt 3 von 4</p>
+    <h1>Der elastische Stoß</h1>
+    <p>Die Körper prallen voneinander ab. Beim elastischen Stoß bleiben <strong>Impuls und
+    kinetische Energie</strong> erhalten.</p>
+
+    <div class="widget">
+      <h3>Die Formeln</h3>
+      <div class="formula-card">
+        <span class="box">v₁′ = ((m₁ − m₂) · v₁ + 2·m₂ · v₂) / (m₁ + m₂)</span>
+        <span class="caption">Geschwindigkeit von Körper 1 nach dem Stoß.</span>
+      </div>
+      <div class="formula-card">
+        <span class="box">v₂′ = ((m₂ − m₁) · v₂ + 2·m₁ · v₁) / (m₁ + m₂)</span>
+        <span class="caption">Geschwindigkeit von Körper 2 nach dem Stoß.</span>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Simulation</h3>
+      <div id="sim"></div>
+      <div class="callout-grid">
+        <div class="callout key">
+          <span class="callout-icon">🔁</span>
+          <div class="callout-text"><strong>Gleiche Massen:</strong> Die Wagen tauschen ihre Geschwindigkeiten. Wagen 1 bleibt stehen, Wagen 2 fährt weiter.</div>
+        </div>
+        <div class="callout warn">
+          <span class="callout-icon">↩️</span>
+          <div class="callout-text"><strong>Leicht trifft schwer:</strong> Der leichte Wagen prallt zurück, der schwere rollt langsam los.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Aufgabe</h3>
+      <p style="font-size:21px;">Wagen 1 (2 kg) fährt mit 3 m/s auf den ruhenden Wagen 2 (1 kg).
+      Der Stoß ist elastisch. Wie schnell ist Wagen 2 danach?</p>
+      <div style="text-align:center;">
+        <input type="number" id="p3-ant" class="number-input" step="0.1"> m/s
+        <br>
+        <button class="btn" onclick="pruefe3()">Prüfen</button>
+      </div>
+      <div class="info-box" id="p3-info">Tipp: v₂′ = (2·m₁·v₁) / (m₁ + m₂), weil Wagen 2 anfangs ruht.</div>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="impuls-2-unelastisch.html">← Zurück</a>
+    <a class="btn" href="impuls-4-quiz.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="impuls-common.js"></script>
+<script>
+baueSimulation("elastisch");
+
+function pruefe3() {
+  const a = parseFloat(document.getElementById("p3-ant").value);
+  const info = document.getElementById("p3-info");
+  if (isNaN(a)) { info.className = "info-box warning"; info.textContent = "Gib einen Wert in m/s ein."; return; }
+  const soll = 2 * 2 * 3 / (2 + 1);
+  if (Math.abs(a - soll) <= soll * 0.03) {
+    info.className = "info-box success";
+    info.textContent = "✅ Richtig: v₂′ = 2 · 2 kg · 3 m/s / 3 kg = 4 m/s. Wagen 1 fährt mit v₁′ = 1 m/s weiter.";
+  } else {
+    info.className = "info-box danger";
+    info.textContent = "❌ Noch nicht. v₂′ = (2 · 2 kg · 3 m/s) / (2 kg + 1 kg) = 12 / 3 = 4 m/s.";
+  }
+}
+</script>
+</body>
+</html>

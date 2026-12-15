@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz – Impuls und Stoß</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="impuls-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body data-step="4">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="step-4">
+  <div class="card">
+    <p class="eyebrow">Schritt 4 von 4</p>
+    <h1>Wissens-Quiz</h1>
+    <p>10 Fragen, 10 Punkte pro richtiger Antwort. Du hast pro Frage einen Versuch – danach
+    gibt es eine kurze Erklärung.</p>
+
+    <div class="widget" id="quiz-box"></div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="impuls-3-elastisch.html">← Zurück</a>
+  </div>
+</div>
+
+<script src="impuls-common.js"></script>
+<script>
+/* ============================================================
+   QUIZ: 10 Fragen, 10 Punkte pro richtiger Antwort
+   Jede Frage: text, answers (erste = richtig), erklaerung, schritt (Link zum Nachlesen)
+   ============================================================ */
+const PUNKTE_PRO_FRAGE = 10;
+
+const FRAGEN = [
+  {
+    text: "Wie ist der Impuls eines Körpers definiert?",
+    answers: ["p = m · v", "p = m · v²", "p = ½ · m · v²", "p = m / v"],
+    erklaerung: "Der Impuls ist Masse mal Geschwindigkeit. ½·m·v² ist die kinetische Energie.",
+    schritt: { n: 1, file: "index.html" }
+  },
+  {
+    text: "Welche Einheit hat der Impuls?",
+    answers: ["kg·m/s", "J (Joule)", "N (Newton)", "kg·m/s²"],
+    erklaerung: "Aus p = m·v folgt die Einheit kg·m/s. Joule ist die Einheit der Energie, Newton die der Kraft.",
+    schritt: { n: 1, file: "index.html" }
+  },
+  {
+    text: "Ein Auto (1000 kg) fährt mit 20 m/s. Wie groß ist sein Impuls?",
+    answers: ["20 000 kg·m/s", "50 kg·m/s", "10 000 kg·m/s", "400 000 kg·m/s"],
+    erklaerung: "p = m·v = 1000 kg · 20 m/s = 20 000 kg·m/s.",
+    schritt: { n: 1, file: "index.html" }
+  },
+  {
+    text: "Wann bleibt der Gesamtimpuls bei einem Stoß erhalten?",
+    answers: [
+      "Immer, solange keine äußeren Kräfte wirken",
+      "Nur bei elastischen Stößen",
+      "Nur bei unelastischen Stößen",
+      "Nie, ein Teil geht in Wärme über"
+    ],
+    erklaerung: "Die Impulserhaltung gilt für elastische und unelastische Stöße. Nur die kinetische Energie kann sich ändern.",
+    schritt: { n: 1, file: "index.html" }
+  },
+  {
+    text: "Was passiert beim vollkommen unelastischen Stoß?",
+    answers: [
+      "Die Körper bleiben aneinander haften und bewegen sich gemeinsam weiter",
+      "Die Körper prallen ab und tauschen ihre Geschwindigkeiten",
+      "Beide Körper bleiben immer stehen",
+      "Die kinetische Energie bleibt vollständig erhalten"
+    ],
+    erklaerung: "Beim vollkommen unelastischen Stoß haben beide Körper danach dieselbe Geschwindigkeit v′. Ein Teil der kinetischen Energie wird umgewandelt.",
+    schritt: { n: 2, file: "impuls-2-unelastisch.html" }
+  },
+  {
+    text: "Wagen 1 (2 kg, 3 m/s) trifft auf den ruhenden Wagen 2 (1 kg), beide haken sich ein. Wie schnell fahren sie danach?",
+    answers: ["2 m/s", "3 m/s", "1 m/s", "1,5 m/s"],
+    erklaerung: "v′ = (2·3 + 1·0) / (2 + 1) = 6 / 3 = 2 m/s.",
+    schritt: { n: 2, file: "impuls-2-unelastisch.html" }
+  },
+  {
+    text: "Zwei gleich schwere Wagen stoßen frontal mit +2 m/s und −2 m/s vollkommen unelastisch zusammen. Was passiert?",
+    answers: [
+      "Beide bleiben stehen",
+      "Sie fahren gemeinsam nach rechts weiter",
+      "Sie prallen mit je 2 m/s ab",
+      "Sie fahren gemeinsam nach links weiter"
+    ],
+    erklaerung: "Der Gesamtimpuls vorher ist 0, also ist auch v′ = 0. Die gesamte kinetische Energie wird umgewandelt.",
+    schritt: { n: 2, file: "impuls-2-unelastisch.html" }
+  },
+  {
+    text: "Was gilt beim elastischen Stoß?",
+    answers: [
+      "Gesamtimpuls und kinetische Energie bleiben erhalten",
+      "Nur der Gesamtimpuls bleibt erhalten",
+      "Nur die kinetische Energie bleibt erhalten",
+      "Der Gesamtimpuls nimmt ab"
+    ],
+    erklaerung: "Elastisch heißt: Es geht keine kinetische Energie verloren. Der Impuls bleibt wie bei jedem Stoß erhalten.",
+    schritt: { n: 3, file: "impuls-3-elastisch.html" }
+  },
+  {
+    text: "Wagen 1 (1 kg, 4 m/s) stößt elastisch auf den ruhenden Wagen 2 (1 kg). Was passiert?",
+    answers: [
+      "Wagen 1 bleibt stehen, Wagen 2 fährt mit 4 m/s weiter",
+      "Beide fahren mit 2 m/s weiter",
+      "Wagen 1 prallt mit 4 m/s zurück, Wagen 2 bleibt stehen",
+      "Beide bleiben stehen"
+    ],
+    erklaerung: "Bei gleichen Massen und ruhendem Ziel tauschen die Wagen ihre Geschwindigkeiten.",
+    schritt: { n: 3, file: "impuls-3-elastisch.html" }
+  },
+  {
+    text: "Ein leichter Wagen stößt elastisch auf einen viel schwereren, ruhenden Wagen. Wie bewegt sich der leichte Wagen danach?",
+    answers: [
+      "Er prallt zurück",
+      "Er fährt unverändert weiter",
+      "Er bleibt stehen",
+      "Er fährt schneller weiter"
+    ],
+    erklaerung: "v₁′ = (m₁ − m₂)/(m₁ + m₂) · v₁ ist negativ, wenn m₁ kleiner als m₂ ist: Der leichte Wagen fährt zurück.",
+    schritt: { n: 3, file: "impuls-3-elastisch.html" }
+  }
+];
+
+let reihenfolge, index, punkte, falsche, beantwortet;
+
+function mischen(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function quizStart() {
+  reihenfolge = mischen(FRAGEN);
+  index = 0;
+  punkte = 0;
+  falsche = [];
+  zeigeFrage();
+}
+
+function zeigeFrage() {
+  beantwortet = false;
+  const box = document.getElementById("quiz-box");
+  box.innerHTML = "";
+  const frage = reihenfolge[index];
+
+  const kopf = el("div", "quiz-progress");
+  kopf.appendChild(el("span", "", "Frage " + (index + 1) + " von " + reihenfolge.length));
+  kopf.appendChild(el("span", "quiz-score", "Punkte: " + punkte + " / " + reihenfolge.length * PUNKTE_PRO_FRAGE));
+  box.appendChild(kopf);
+
+  const balken = el("div", "quiz-bar");
+  const fuell = el("div", "quiz-bar-fill");
+  fuell.style.width = (index / reihenfolge.length * 100) + "%";
+  balken.appendChild(fuell);
+  box.appendChild(balken);
+
+  box.appendChild(el("h3", "quiz-question", frage.text));
+
+  const optionen = mischen(frage.answers.map((t, i) => ({ text: t, richtig: i === 0 })));
+  const liste = el("div", "quiz-options");
+  optionen.forEach(opt => {
+    const b = el("button", "quiz-option", opt.text);
+    b.dataset.richtig = opt.richtig ? "1" : "0";
+    b.addEventListener("click", () => antworten(b, opt.richtig, liste, frage));
+    liste.appendChild(b);
+  });
+  box.appendChild(liste);
+
+  const feedback = el("div", "info-box");
+  feedback.id = "quiz-feedback";
+  feedback.style.display = "none";
+  box.appendChild(feedback);
+
+  const weiter = el("button", "btn", index === reihenfolge.length - 1 ? "Ergebnis ansehen" : "Nächste Frage →");
+  weiter.id = "quiz-next";
+  weiter.style.display = "none";
+  weiter.addEventListener("click", () => {
+    index++;
+    if (index < reihenfolge.length) zeigeFrage(); else zeigeErgebnis();
+  });
+  box.appendChild(weiter);
+}
+
+function antworten(btn, richtig, liste, frage) {
+  if (beantwortet) return;
+  beantwortet = true;
+
+  liste.querySelectorAll(".quiz-option").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.richtig === "1") b.classList.add("correct");
+  });
+
+  const fb = document.getElementById("quiz-feedback");
+  if (richtig) {
+    punkte += PUNKTE_PRO_FRAGE;
+    fb.className = "info-box success";
+    fb.textContent = "✅ Richtig! +" + PUNKTE_PRO_FRAGE + " Punkte. " + frage.erklaerung;
+  } else {
+    btn.classList.add("wrong");
+    falsche.push(frage);
+    fb.className = "info-box danger";
+    fb.textContent = "❌ Leider falsch. " + frage.erklaerung;
+  }
+  fb.style.display = "block";
+  document.getElementById("quiz-next").style.display = "inline-block";
+  document.querySelector(".quiz-score").textContent =
+    "Punkte: " + punkte + " / " + reihenfolge.length * PUNKTE_PRO_FRAGE;
+}
+
+function zeigeErgebnis() {
+  const box = document.getElementById("quiz-box");
+  box.innerHTML = "";
+  const max = reihenfolge.length * PUNKTE_PRO_FRAGE;
+  const anteil = punkte / max;
+
+  let titel, text;
+  if (anteil >= 0.9)      { titel = "🏆 Impuls-Profi";    text = "Hervorragend! Du hast Impuls und Stöße richtig verstanden."; }
+  else if (anteil >= 0.7) { titel = "👍 Sehr gut";        text = "Solide Leistung – nur ein paar Details sitzen noch nicht ganz."; }
+  else if (anteil >= 0.5) { titel = "🙂 Ganz ordentlich"; text = "Die Grundidee sitzt. Schau dir die Themen unten noch einmal an."; }
+  else                    { titel = "📚 Noch etwas Übung"; text = "Kein Problem – lies die markierten Seiten noch einmal und probiere das Quiz erneut."; }
+
+  box.appendChild(el("h3", "", titel));
+  box.appendChild(el("p", "quiz-final", punkte + " von " + max + " Punkten"));
+  box.appendChild(el("p", "", text));
+
+  if (falsche.length) {
+    const hinweis = el("div", "tip-box");
+    hinweis.appendChild(el("div", "", "Zum Nachlesen:"));
+    const gesehen = {};
+    falsche.forEach(f => {
+      if (gesehen[f.schritt.file]) return;
+      gesehen[f.schritt.file] = true;
+      const a = el("a", "quiz-link", "→ Schritt " + f.schritt.n);
+      a.href = f.schritt.file;
+      hinweis.appendChild(a);
+    });
+    box.appendChild(hinweis);
+  }
+
+  const neu = el("button", "btn", "Quiz neu starten");
+  neu.addEventListener("click", quizStart);
+  box.appendChild(neu);
+}
+
+quizStart();
+</script>
+</body>
+</html>

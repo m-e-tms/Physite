@@ -41,8 +41,11 @@
             margin: 20px 0;
         }
     </style>
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js" defer data-physite-nav></script>
 </head>
 <body>
+<nav class="physite-nav" aria-label="Physite"></nav>
     <h1>Glücksrad</h1>
     <p class="subtitle">In der folgenden Anwendung probierst du ein Glücksrad aus.
     <br></br>Dies ist ein Laplace Experiment, d.h., dass alle möglichen Ergebnisse die gleiche Wahrschheinlichkeit besitzen.
@@ -135,7 +138,7 @@
         $result = rand(1, 4);
         
         // speichern
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) session_start();
         $_SESSION['result'] = $result;
         
         // 22% rotation (bewegung)
@@ -147,7 +150,7 @@
     }
     
     if ($step == 1) {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) session_start();
         $result = $_SESSION['result'];
         
         // rotation = ergebnis
@@ -168,7 +171,7 @@
         
     } elseif ($step == 2) {
         // step 2
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) session_start();
         $result = $_SESSION['result'];
         $farben = [1 => 'Blau', 2 => 'Grün', 3 => 'Rot', 4 => 'Gelb'];
         

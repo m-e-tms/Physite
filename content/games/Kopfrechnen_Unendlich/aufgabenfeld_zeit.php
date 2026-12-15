@@ -6,21 +6,12 @@
   <title>Aufgabe</title>
   <link rel="stylesheet" href="../../../resources/Vorlage_Standard/test.css">
   <link rel="stylesheet" href="kopfrechnen.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js" defer data-physite-nav></script>
 </head>
 <body>
 
-  <nav>
-    <div class="element" onclick="location.href='../../../infra/Hub_Lernseite_Mint.php'">Home</div>
-    <div class="element">Scoreboard</div>
-    <div class="element">News</div>
-    <div class="element no-border dropdown">
-      Spiele
-      <div class="dropdown-content">
-        <button onclick="location.href='startfeld.html'">Kopfrechnen</button>
-        <button onclick="location.href='../raetsel/quiz_Startseite.html'">Rätsel</button>
-      </div>
-    </div>
-  </nav>
+  <nav class="physite-nav" aria-label="Physite"></nav>
 
 <div class="card">
 <p class="mode-label">Zeitmodus</p>
@@ -28,7 +19,7 @@
 <p class="timer-line">Zeit: <span id="timer" class="time-digits">00:00</span></p>
 
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 $solution = $_POST["solution"] ??0;
 $score = $_POST["score"] ??0;
 $endTime = $_POST["endTime"]??0;

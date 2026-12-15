@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitte nicht drücken</title>
+<link rel="stylesheet" href="test.css">
+<style>
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #knopf {
+    width: min(90vw, 1000px);
+    height: min(70vh, 600px);
+    font-family: Arial, sans-serif;
+    font-size: clamp(32px, 7vw, 90px);
+    font-weight: bold;
+    color: #ffffff;
+    background-image: radial-gradient(circle at 35% 30%, #ff6b6b, #c00000 60%, #700000);
+    border: 6px solid #ffffff;
+    border-radius: 3vw;
+    box-shadow: 0 0 40px #ff0000, 0 12px 0 #500000;
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+
+  #knopf:hover {
+    box-shadow: 0 0 70px #ff3333, 0 12px 0 #500000;
+  }
+
+  #knopf:active {
+    transform: translateY(10px);
+    box-shadow: 0 0 40px #ff0000, 0 2px 0 #500000;
+  }
+
+  /* Fake-Bildschirm nach dem Klick */
+  #buehne {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background-color: #0a2a5e;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+  }
+
+  #buehne.an { display: flex; }
+  #buehne.dunkel { background-color: #000000; cursor: none; }
+
+  #buehne-text { font-size: clamp(24px, 4vw, 48px); line-height: 1.4; }
+  #buehne-text small { font-size: 0.5em; opacity: 0.8; }
+
+  #spinner {
+    width: 70px;
+    height: 70px;
+    border: 8px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: drehen 1s linear infinite;
+  }
+
+  @keyframes drehen { to { transform: rotate(360deg); } }
+</style>
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+<button id="knopf" type="button">Bitte nicht drücken</button>
+
+<div id="buehne">
+  <div id="spinner"></div>
+  <div id="buehne-text"></div>
+</div>
+
+<script>
+const knopf = document.getElementById("knopf");
+const buehne = document.getElementById("buehne");
+const text = document.getElementById("buehne-text");
+const spinner = document.getElementById("spinner");
+
+let laeuft = false;
+let aufgeloest = false;
+let timer = [];
+
+function nach(ms, fn) { timer.push(setTimeout(fn, ms)); }
+
+knopf.addEventListener("click", () => {
+  if (laeuft) return;
+  laeuft = true;
+  aufgeloest = false;
+  const neustart = Math.random() < 0.5;   // zufällig: Herunterfahren oder Neustart
+
+  buehne.className = "an";
+  spinner.style.display = "block";
+  text.textContent = neustart ? "Neustart …" : "Herunterfahren …";
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+
+  // Bildschirm wird schwarz
+  nach(3500, () => {
+    spinner.style.display = "none";
+    text.textContent = "";
+    buehne.className = "an dunkel";
+  });
+
+  // Beim "Neustart" kommt kurz ein Startbildschirm
+  if (neustart) {
+    nach(6000, () => {
+      buehne.className = "an";
+      spinner.style.display = "block";
+      text.textContent = "Wird gestartet …";
+    });
+  }
+
+  // Auflösung
+  nach(neustart ? 9000 : 7500, () => {
+    spinner.style.display = "none";
+    buehne.className = "an";
+    text.innerHTML = "😄 Reingelegt!<br><small>Dein PC läuft ganz normal weiter.<br>Klicke oder drücke eine Taste, um zurückzukehren.</small>";
+    aufgeloest = true;
+  });
+});
+
+function zurueck() {
+  timer.forEach(clearTimeout);
+  timer = [];
+  buehne.className = "";
+  laeuft = false;
+  aufgeloest = false;
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+}
+
+buehne.addEventListener("click", () => { if (aufgeloest) zurueck(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" || aufgeloest) zurueck();   // Escape bricht jederzeit ab
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,3030 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teilchen im Kreisverkehr – Fadenstrahlrohr, Massenspektrometer und Zyklotron</title>
+  <link rel="stylesheet" href="test.css">
+
+  <!-- Zusätzliche Styles NUR für neue Elemente (alle Klassen beginnen mit "sim-").
+       Die Datei test.css bleibt unverändert. -->
+  <style>
+    .sim-anker { scroll-margin-top: 90px; }
+
+    /* Bedienfelder unter den Simulationen */
+    .sim-steuerung {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end;
+      gap: 6px 22px; font-family: Arial, sans-serif; font-size: 22px; line-height: 1.3;
+    }
+    .sim-regler { display: flex; flex-direction: column; flex: 1 1 230px; max-width: 380px; text-align: left; }
+    .sim-regler label { font-weight: bold; }
+    .sim-regler output { color: #9fe3ff; font-weight: bold; }
+    .sim-regler input[type=range] { width: 100%; height: 44px; accent-color: #7fd4ff; cursor: pointer; touch-action: pan-y; }
+    .sim-regler input[type=range]:disabled { opacity: .35; cursor: not-allowed; }
+    .sim-gruppe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+    .sim-gruppe-titel { font-weight: bold; width: 100%; text-align: center; }
+
+    .sim-knopf {
+      font-family: Arial, sans-serif; font-size: 22px; min-height: 48px; min-width: 48px;
+      padding: 8px 18px; border-radius: 14px; border: 2px solid #ffffff;
+      background: #2a2a5a; color: #ffffff; cursor: pointer; touch-action: manipulation;
+    }
+    .sim-knopf:hover { background: #3c3c80; }
+    .sim-knopf:focus-visible, .sim-zuordnen-nummer:focus-visible { outline: 4px solid #ffd84a; outline-offset: 2px; }
+    .sim-knopf.sim-aktiv { background: #7fd4ff; color: #00111f; border-color: #7fd4ff; }
+    .sim-knopf.sim-gross { font-size: 26px; padding: 10px 28px; background: #1f6b46; }
+    .sim-knopf.sim-gross:hover { background: #288a5a; }
+    .sim-knopf:disabled { opacity: .4; cursor: not-allowed; }
+    .sim-knopf.sim-richtig { background: #1f6b46 !important; border-color: #7dff9e; }
+    .sim-knopf.sim-falsch { background: #7a2323 !important; border-color: #ff8a8a; }
+
+    .sim-check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+    .sim-check input { width: 28px; height: 28px; accent-color: #7fd4ff; cursor: pointer; }
+
+    /* Textzeilen in den Simulationen */
+    .sim-info {
+      font-family: Arial, sans-serif; font-size: 23px; line-height: 1.45; min-height: 2.9em;
+      background: rgba(0,0,0,.35); border-radius: 14px; padding: 10px 16px; margin: 12px 0;
+    }
+    .sim-auftrag { font-size: 24px; line-height: 1.5; }
+    .sim-missionen { list-style: none; padding: 0; margin: 10px auto; font-family: Arial, sans-serif;
+      font-size: 22px; line-height: 1.5; text-align: left; display: inline-block; }
+    .sim-missionen li { padding: 4px 0; }
+
+    /* Aufklapp-Kästen: Tipp und "Für Profis" */
+    .sim-klapp { font-family: Arial, sans-serif; font-size: 23px; line-height: 1.55; text-align: left;
+      border: 2px dashed #8888aa; border-radius: 16px; padding: 10px 20px; margin: 22px 0; }
+    .sim-klapp summary { cursor: pointer; font-weight: bold; min-height: 44px; display: list-item; }
+    .sim-formel { font-family: "Cambria Math", "Times New Roman", serif; font-size: 30px; text-align: center; margin: 10px 0; }
+
+    .sim-text-links { text-align: left; }
+    .sim-liste { text-align: left; display: inline-block; margin: 0 auto; line-height: 1.6; }
+    .sim-liste li { margin: 10px 0; }
+
+    .sim-merk-reihe { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; margin: 24px 0; }
+    .sim-merk-reihe span.box { max-width: 420px; line-height: 1.35; font-family: Arial, sans-serif; font-size: 24px; }
+
+    .sim-funfact { border-left: 8px solid #ffd84a; background: rgba(255,216,74,.08); border-radius: 12px;
+      padding: 14px 20px; text-align: left; font-family: Arial, sans-serif; font-size: 24px; line-height: 1.55; margin: 24px 0; }
+    .sim-warnung { border-left: 8px solid #ff6b6b; background: rgba(255,107,107,.12); }
+
+    .sim-reihe { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: flex-start; }
+    .sim-reihe > * { flex: 1 1 300px; }
+
+    /* Bauteile zuordnen */
+    .sim-zuordnen-nummer { cursor: pointer; }
+    .sim-zuordnen-nummer:focus:not(:focus-visible) { outline: none; }
+    .sim-zuordnen-nummer circle { transition: fill .2s; }
+
+    /* Lückentext-Auswahl */
+    .sim-satz { font-family: Arial, sans-serif; font-size: 24px; line-height: 2; margin: 10px 0; }
+    .sim-satz select { font-size: 22px; min-height: 44px; border-radius: 10px; padding: 4px 8px;
+      background: #1c1c44; color: #fff; border: 2px solid #fff; }
+
+    /* Quiz */
+    .sim-quiz-frage { font-family: Arial, sans-serif; font-size: 27px; line-height: 1.45; margin: 10px 0 18px; }
+    .sim-quiz-optionen { display: flex; flex-direction: column; gap: 12px; max-width: 760px; margin: 0 auto; }
+    .sim-quiz-optionen .sim-knopf { text-align: left; }
+    .sim-fortschritt { font-family: Arial, sans-serif; font-size: 22px; }
+
+    /* Sterne-Übersicht */
+    .sim-sterne-liste { list-style: none; padding: 0; text-align: left; display: inline-block; font-family: Arial, sans-serif; font-size: 22px; line-height: 1.6; }
+
+    /* Kurze Meldung unten (z. B. neuer Stern) */
+    .sim-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); z-index: 50;
+      background: #ffd84a; color: #111; font: bold 24px Arial, sans-serif; padding: 14px 26px; border-radius: 16px;
+      box-shadow: 0 0 30px rgba(255,216,74,.8); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; max-width: 90vw; text-align: center; }
+    .sim-toast.sim-zeigen { opacity: 1; transform: translate(-50%, 0); }
+
+    .sim-quellen { font-family: Arial, sans-serif; font-size: 20px; line-height: 1.6; text-align: left; }
+
+    /* Nur für sehr schmale Bildschirme (Handy): etwas kleinere Schrift und
+       weniger Innenabstand, damit die Simulationen nicht winzig werden.
+       Auf Tablet, Smartboard und PC bleibt das Design genau wie in test.css. */
+    @media (max-width: 700px) {
+      .sim-karte { font-size: 19px; }
+      .sim-karte .sim-widget { padding: 12px; }
+      .sim-steuerung, .sim-info, .sim-klapp, .sim-funfact, .sim-satz, .sim-quiz-frage { font-size: 18px; }
+      .sim-merk-reihe span.box { font-size: 18px; }
+    }
+    /* Neu für diese Seite */
+    .sim-legende { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center;
+      font-family: Arial, sans-serif; font-size: 21px; line-height: 1.3; margin: 8px 0; }
+    .sim-legende span { overflow-wrap: anywhere; }
+    .sim-messwerte { display: flex; flex-wrap: wrap; gap: 8px 26px; justify-content: center;
+      font-family: Arial, sans-serif; font-size: 21px; line-height: 1.4; margin: 6px 0; }
+    .sim-messwerte b { color: #9fe3ff; }
+    .sim-frage-box { border: 2px solid #ffd84a; border-radius: 16px; padding: 12px 16px; margin: 14px 0; }
+    .sim-symbol { font-size: 1.3em; vertical-align: -0.1em; }
+    @media (max-width: 700px) {
+      .sim-legende, .sim-messwerte { font-size: 16px; }
+    }
+  </style>
+
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body>
+<nav style="flex-wrap: wrap;" aria-label="Seitennavigation">
+    <div class="element" data-ziel="start" role="button" tabindex="0">Start</div>
+    <div class="element" data-ziel="magnetkraft" role="button" tabindex="0">Magnetkraft</div>
+    <div class="element" data-ziel="fadenstrahl" role="button" tabindex="0">Fadenstrahlrohr</div>
+    <div class="element" data-ziel="wien" role="button" tabindex="0">Wien-Filter</div>
+    <div class="element" data-ziel="spektro" role="button" tabindex="0">Massenspektrometer</div>
+    <div class="element" data-ziel="zyklotron" role="button" tabindex="0">Zyklotron</div>
+    <div class="element" data-ziel="quiz" role="button" tabindex="0">Quiz</div>
+    <div class="element" data-ziel="sterne" role="button" tabindex="0" id="nav-sterne">⭐ 0</div>
+    <div class="element no-border dropdown" id="nav-dropdown" role="button" tabindex="0" aria-haspopup="true">
+      Simulationen ▾
+      <div class="dropdown-content" id="nav-dropdown-inhalt">
+        <button data-ziel="sim-magnet">🧲 Magnet-Labor</button>
+        <button data-ziel="sim-faden">💡 Fadenstrahlrohr</button>
+        <button data-ziel="sim-wien">🚪 Der Türsteher</button>
+        <button data-ziel="sim-spektro">🔍 Detektiv-Labor</button>
+        <button data-ziel="sim-bauteile">🧩 Zyklotron-Bauteile</button>
+        <button data-ziel="sim-zyklo">🌀 Zyklotron-Werkstatt</button>
+        <button data-ziel="sim-vorhersage">🔮 Erst raten, dann testen</button>
+        <button data-ziel="sim-jedesto">🧠 Je–desto-Baukasten</button>
+        <button data-ziel="quiz">❓ Quiz</button>
+      </div>
+    </div>
+  </nav>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+  <div class="card sim-karte">
+
+    <h1>🌀 Teilchen im Kreisverkehr</h1>
+
+    <!-- ============================ START ============================ -->
+    <div class="widget sim-widget sim-anker" id="start">
+
+      <h2>Wie wiegt man ein einzelnes Atom?</h2>
+
+      <p>
+        <svg class="right" width="300" height="260" viewBox="0 0 300 260" style="max-width: 42%; height: auto;" role="img" aria-label="Zeichnung: Teilchen fliegen auf Kreisbahnen um einen Magneten">
+          <!-- selbst gezeichnet: Magnetfeld-Punkte und zwei Kreisbahnen -->
+          <rect x="10" y="10" width="280" height="240" rx="24" fill="#10183a" stroke="#556" stroke-width="3"/>
+          <g fill="#6a74a8">
+            <circle cx="50" cy="50" r="4"/><circle cx="110" cy="50" r="4"/><circle cx="170" cy="50" r="4"/><circle cx="230" cy="50" r="4"/>
+            <circle cx="50" cy="110" r="4"/><circle cx="230" cy="110" r="4"/>
+            <circle cx="50" cy="170" r="4"/><circle cx="230" cy="170" r="4"/>
+            <circle cx="50" cy="220" r="4"/><circle cx="110" cy="220" r="4"/><circle cx="170" cy="220" r="4"/><circle cx="230" cy="220" r="4"/>
+          </g>
+          <circle cx="150" cy="135" r="55" fill="none" stroke="#7dffb0" stroke-width="4" stroke-dasharray="10 7"/>
+          <circle cx="150" cy="135" r="90" fill="none" stroke="#ffb347" stroke-width="4" stroke-dasharray="10 7"/>
+          <circle cx="205" cy="135" r="13" fill="#7dffb0" stroke="#fff" stroke-width="2"/>
+          <text x="205" y="141" font-size="18" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#0a0f24">+</text>
+          <circle cx="150" cy="45" r="17" fill="#ffb347" stroke="#fff" stroke-width="2"/>
+          <text x="150" y="52" font-size="20" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#0a0f24">+</text>
+        </svg>
+        Ein Atom ist so winzig, dass eine Million davon nebeneinander kaum so breit wären wie ein Haar.
+        Keine Küchenwaage der Welt kann so etwas wiegen. Trotzdem wissen Forscher sehr genau, wie schwer verschiedene Atome sind.
+        Und sie bringen Teilchen auf viele Millionen Kilometer pro Stunde – ganz ohne kilometerlange Rennstrecke.
+      </p>
+
+      <p>
+        Der Trick ist bei beidem gleich: <b>Ein Magnet zwingt fliegende Teilchen auf eine Kreisbahn.</b>
+        Auf dieser Seite entdeckst du, wie das funktioniert. Du steuerst Elektronenstrahlen, baust einen Türsteher für Teilchen,
+        wiegst Atome und schickst Teilchen im Karussell auf Rekordjagd. Für jede gelöste Mission bekommst du einen Stern ⭐.
+      </p>
+
+    </div>
+
+    <!-- ========================= GRUNDLAGEN ========================== -->
+    <h2 class="sim-anker" id="grundlagen">Kurz zur Erinnerung: geladene Teilchen</h2>
+
+    <p>
+      Alles um dich herum besteht aus Atomen. In jedem Atom stecken noch kleinere Teilchen.
+      Manche tragen eine <b>elektrische Ladung</b>: Elektronen sind <b>negativ (−)</b>, Protonen sind <b>positiv (+)</b>.
+      Plus und Minus ziehen sich an. Gleiche Ladungen stoßen sich ab.
+    </p>
+
+    <p>
+      Fehlt einem Atom ein Elektron, ist es insgesamt positiv geladen. So ein geladenes Atom nennt man <b>Ion</b>.
+      Mit einer elektrischen <b>Spannung</b> kann man geladene Teilchen anschubsen: Je größer die Spannung, desto schneller werden sie.
+      So kommen in jedem Gerät auf dieser Seite die Teilchen in Fahrt.
+    </p>
+
+    <!-- ========================= MAGNETKRAFT ========================= -->
+    <h2 class="sim-anker" id="magnetkraft">Magnete schubsen fliegende Ladungen zur Seite</h2>
+
+    <p>
+      Um jeden Magneten herum gibt es ein <b>Magnetfeld</b>. Du kannst es nicht sehen.
+      Aber Eisenstückchen und Kompassnadeln spüren es. In den Zeichnungen hier zeigt das Feld immer aus dem Bildschirm heraus oder in ihn hinein.
+    </p>
+
+    <div class="sim-legende" style="font-size: 24px;">
+      <span><span class="sim-symbol">⊙</span> Punkte: Feld zeigt <b>aus dem Bildschirm heraus</b> (wie die Spitze eines Pfeils, der auf dich zufliegt)</span>
+      <span><span class="sim-symbol">⊗</span> Kreuze: Feld zeigt <b>in den Bildschirm hinein</b> (wie die Federn eines Pfeils, der wegfliegt)</span>
+    </div>
+
+    <p>
+      Jetzt wird es spannend: Ein geladenes Teilchen, das <b>stillsteht</b>, merkt vom Magnetfeld gar nichts.
+      Erst wenn es <b>fliegt</b>, bekommt es einen Schubs. Dieser Schubs zeigt immer <b>quer zur Flugrichtung</b> – nie nach vorn und nie nach hinten.
+      Forscher nennen ihn <b>Lorentzkraft</b>, nach dem niederländischen Physiker Hendrik Lorentz.
+    </p>
+
+    <p>
+      Weil der Schubs immer zur Seite zeigt, wird das Teilchen nicht schneller und nicht langsamer. Es ändert nur seine Richtung.
+      Und weil es immer wieder zur Seite gelenkt wird, fliegt es im <b>Kreis</b>.
+      Das kennst du vom Hammerwerfen: Der Sportler zieht die Kugel über das Seil ständig zur Mitte. Darum saust sie im Kreis herum.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-magnet">
+
+      <h2>🧲 Simulation 1: Das Magnet-Labor</h2>
+
+      <p class="sim-auftrag">Schieß ein Teilchen ins Magnetfeld und verändere die Regler. Wie sieht die Bahn aus?</p>
+
+      <ul class="sim-missionen" id="magnet-missionen"></ul>
+
+      <canvas id="magnet-canvas" width="900" height="520" aria-label="Simulation: geladenes Teilchen fliegt im Magnetfeld im Kreis"></canvas>
+
+      <div class="sim-messwerte" id="magnet-messwerte"></div>
+
+      <p class="sim-info" id="magnet-info" aria-live="polite"></p>
+
+      <div class="sim-steuerung" id="magnet-steuerung"></div>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        <p class="sim-text-links">
+          Den gestrichelten Zielkreis triffst du, wenn Größe <b>und</b> Drehrichtung passen.
+          Stärkeres Feld macht den Kreis enger. Mehr Tempo oder mehr Masse machen ihn größer.
+          Für die andere Drehrichtung kannst du die Ladung oder das Feld umdrehen.
+        </p>
+      </details>
+
+    </div>
+
+    <div class="sim-merk-reihe">
+      <span class="box">🧍 Stillstehende Ladung → <b>kein</b> Schubs</span>
+      <span class="box">↪️ Fliegende Ladung → Schubs <b>quer</b> zur Flugrichtung → <b>Kreisbahn</b></span>
+      <span class="box">🧲 Stärkeres Feld → <b>engerer</b> Kreis</span>
+      <span class="box">🏎️ Schneller oder 🐘 schwerer → <b>größerer</b> Kreis</span>
+      <span class="box">🔄 Ladung oder Feld umdrehen → Kreis dreht <b>andersherum</b></span>
+    </div>
+
+    <h3>Das Verrückte an der Runde</h3>
+
+    <p>
+      Ein schnelles Teilchen fliegt einen großen Kreis, ein langsames einen kleinen.
+      Für eine Runde brauchen beide aber <b>genau gleich lange</b>! Das schnelle hat zwar einen längeren Weg, ist dafür aber genauso viel schneller.
+      Merk dir das gut – später baut ein ganzer Teilchenbeschleuniger darauf auf.
+    </p>
+
+    <details class="sim-klapp">
+      <summary>🎓 Für Profis: die Formeln</summary>
+      <p class="sim-text-links">
+        Fliegt ein Teilchen mit der Ladung q und dem Tempo v quer durch ein Magnetfeld der Stärke B, wirkt die Lorentzkraft:
+      </p>
+      <p class="sim-formel">F = q · v · B</p>
+      <p class="sim-text-links">
+        Daraus folgt der Radius der Kreisbahn (m ist die Masse) und die Zeit für eine Runde:
+      </p>
+      <p class="sim-formel">r = m · v / (q · B) &nbsp;&nbsp;&nbsp; T = 2π · m / (q · B)</p>
+      <p class="sim-text-links">
+        In T kommt v nicht vor – darum ist die Rundenzeit vom Tempo unabhängig.
+        <b>Beispiel:</b> Ein Proton (m = 1,67 · 10⁻²⁷ kg, q = 1,6 · 10⁻¹⁹ C) fliegt mit 2 000 000 m/s durch ein Feld von 0,5 T.
+        Dann ist r = 1,67 · 10⁻²⁷ · 2 · 10⁶ / (1,6 · 10⁻¹⁹ · 0,5) m ≈ 0,042 m = 4,2 cm.
+        Eine Runde dauert nur etwa 0,13 Millionstel Sekunden.
+      </p>
+    </details>
+
+    <!-- ========================= FADENSTRAHLROHR ===================== -->
+    <h2 class="sim-anker" id="fadenstrahl">Das Fadenstrahlrohr: Elektronen fliegen sichtbar im Kreis</h2>
+
+    <p>
+      Elektronen sind viel zu klein, um sie zu sehen. Beim <b>Fadenstrahlrohr</b> gibt es aber einen Trick.
+      Es ist eine große Glaskugel, in der fast keine Luft ist – nur ein Hauch von Gas, zum Beispiel Wasserstoff.
+      Unten in der Kugel sitzt eine <b>Elektronenkanone</b>: Ein glühender Draht gibt Elektronen ab, eine Spannung schießt sie als Strahl los.
+    </p>
+
+    <p>
+      Auf ihrem Weg stoßen die Elektronen ab und zu gegen Gasteilchen. Die Gasteilchen leuchten dann kurz auf.
+      So sieht man den Weg der Elektronen als dünnen, leuchtenden <b>Faden</b> – daher der Name.
+      Vor und hinter der Kugel stehen zwei große Drahtringe, die <b>Helmholtz-Spulen</b>.
+      Fließt Strom durch sie, entsteht in der Kugel ein fast überall gleich starkes Magnetfeld. Und der Faden biegt sich zum Kreis.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-faden">
+
+      <h2>💡 Simulation 2: Dein Fadenstrahlrohr</h2>
+
+      <p class="sim-auftrag" id="faden-auftrag">Schalte die Heizung ein, gib Spannung und schicke Strom durch die Spulen!</p>
+
+      <div class="sim-steuerung" id="faden-level"></div>
+
+      <ul class="sim-missionen" id="faden-missionen"></ul>
+
+      <canvas id="faden-canvas" width="900" height="600" aria-label="Simulation: Fadenstrahlrohr mit leuchtendem Elektronenkreis"></canvas>
+
+      <div class="sim-messwerte" id="faden-messwerte"></div>
+
+      <p class="sim-info" id="faden-info" aria-live="polite"></p>
+
+      <div class="sim-steuerung" id="faden-steuerung"></div>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        <p class="sim-text-links">
+          Die Leuchtmarken in der Kugel zeigen den <b>Durchmesser</b> des Kreises (4, 6, 8 und 10 cm).
+          Mehr Beschleunigungsspannung → schnellere Elektronen → größerer Kreis.
+          Mehr Spulenstrom → stärkeres Magnetfeld → kleinerer Kreis.
+          Für einen halb so großen Kreis gibt es einen Trick mit dem Spulenstrom …
+        </p>
+      </details>
+
+    </div>
+
+    <div class="sim-merk-reihe">
+      <span class="box">⚡ Mehr <b>Beschleunigungsspannung</b> → <b>größerer</b> Kreis</span>
+      <span class="box">🌀 Mehr <b>Spulenstrom</b> → stärkeres Feld → <b>kleinerer</b> Kreis</span>
+      <span class="box">✖️2 beim Spulenstrom → Kreis nur noch <b>halb</b> so groß</span>
+    </div>
+
+    <div class="sim-funfact">
+      🔬 <b>Wusstest du?</b> Mit dem Fadenstrahlrohr kann man ein Elektron sozusagen wiegen.
+      Man misst die Spannung, die Stärke des Magnetfelds und die Größe des Kreises.
+      Daraus kann man ausrechnen, wie viel Ladung ein Elektron pro Kilogramm Masse trägt. Probier den Forscher-Modus aus!
+    </div>
+
+    <details class="sim-klapp">
+      <summary>🎓 Für Profis: Elektronen-Waage</summary>
+      <p class="sim-text-links">
+        Nach der Beschleunigungsspannung U<sub>B</sub> haben die Elektronen das Tempo v = √(2 · e · U<sub>B</sub> / m<sub>e</sub>).
+        Setzt man das in r = m<sub>e</sub> · v / (e · B) ein und stellt um, bekommt man die <b>spezifische Ladung</b>:
+      </p>
+      <p class="sim-formel">e / m<sub>e</sub> = 2 · U<sub>B</sub> / (r² · B²)</p>
+      <p class="sim-text-links">
+        <b>Beispiel:</b> In unserem Rohr (150 Windungen je Spule, Spulenradius 14 cm) erzeugen 2,0 A ein Feld von etwa 1,93 mT.
+        Bei 250 V misst man einen Kreis mit r ≈ 2,77 cm. Dann ist e/m<sub>e</sub> = 2 · 250 / (0,0277² · 0,00193²) C/kg ≈ 1,76 · 10¹¹ C/kg.
+        Das ist der echte Wert für das Elektron!
+      </p>
+    </details>
+
+    <!-- ============================ WIEN ============================= -->
+    <h2 class="sim-anker" id="wien">Der Türsteher für Teilchen: das Wien-Filter</h2>
+
+    <p>
+      Manchmal will man nur Teilchen mit einem ganz bestimmten Tempo haben. Dafür gibt es einen cleveren Türsteher:
+      das <b>Wien-Filter</b>, benannt nach dem deutschen Physiker Wilhelm Wien.
+      Die Teilchen fliegen zwischen zwei geladenen Platten hindurch. Gleichzeitig wirkt dort ein Magnetfeld.
+    </p>
+
+    <p>
+      Die Platten ziehen ein positives Teilchen zur Minus-Platte. Das Magnetfeld schubst es genau in die <b>andere</b> Richtung.
+      Wie stark der Magnet-Schubs ist, hängt vom Tempo ab. Der Schubs der Platten dagegen ist für alle gleich.
+      Nur bei <b>einem einzigen Tempo</b> sind beide Schubse gleich stark. Diese Teilchen fliegen schnurgerade durch das kleine Loch am Ende.
+      Alle anderen werden zur Seite gedrückt und bleiben hängen.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-wien">
+
+      <h2>🚪 Simulation 3: Der Türsteher</h2>
+
+      <p class="sim-auftrag" id="wien-auftrag">Stell die Platten-Spannung und das Magnetfeld so ein, dass nur die gesuchten Teilchen durchkommen.</p>
+
+      <div class="sim-steuerung" id="wien-level"></div>
+
+      <ul class="sim-missionen" id="wien-missionen"></ul>
+
+      <div class="sim-legende" id="wien-legende"></div>
+
+      <canvas id="wien-canvas" width="900" height="480" aria-label="Simulation: Wien-Filter lässt nur ein Tempo durch"></canvas>
+
+      <div class="sim-messwerte" id="wien-messwerte"></div>
+
+      <p class="sim-info" id="wien-info" aria-live="polite"></p>
+
+      <div class="sim-steuerung" id="wien-steuerung"></div>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        <p class="sim-text-links">
+          Schau auf die Pfeile an den Teilchen: <span style="color:#ff6b6b">roter Pfeil</span> = Schubs der Platten,
+          <span style="color:#7fd4ff">blauer Pfeil</span> = Magnet-Schubs. Sind beide gleich lang, fliegt das Teilchen geradeaus.
+          Das Durchlass-Tempo wird größer, wenn du die Spannung erhöhst oder das Magnetfeld schwächer machst.
+          Mit starken Feldern arbeitet der Türsteher strenger.
+        </p>
+      </details>
+
+    </div>
+
+    <details class="sim-klapp">
+      <summary>🎓 Für Profis: das Durchlass-Tempo</summary>
+      <p class="sim-text-links">
+        Die Platten (Abstand d, Spannung U) erzeugen ein elektrisches Feld E = U / d. Die Kraft darauf ist F = q · E.
+        Die Magnetkraft ist F = q · v · B. Beide gleich groß setzen – q fällt heraus:
+      </p>
+      <p class="sim-formel">v = E / B</p>
+      <p class="sim-text-links">
+        Masse und Ladung spielen keine Rolle! <b>Beispiel:</b> Plattenabstand 5 cm, Spannung 600 V, also E = 12 000 V/m.
+        Mit B = 0,04 T kommen nur Teilchen mit v = 12 000 / 0,04 m/s = 300 000 m/s geradeaus durch.
+      </p>
+    </details>
+
+    <!-- ======================= MASSENSPEKTROMETER ==================== -->
+    <h2 class="sim-anker" id="spektro">Das Massenspektrometer: eine Waage für Atome</h2>
+
+    <p>
+      Jetzt kommt die Antwort auf die Frage vom Anfang. Ein <b>Massenspektrometer</b> sortiert Ionen nach ihrer Masse.
+      Eine besonders schlaue Bauart hat sich der Amerikaner Kenneth Bainbridge ausgedacht. Sie arbeitet in drei Schritten:
+    </p>
+
+    <ol class="sim-liste">
+      <li><b>Ionen machen:</b> Aus der Probe werden Ionen hergestellt und angeschubst. Sie sind unterschiedlich schnell.</li>
+      <li><b>Tempo aussieben:</b> Ein Wien-Filter lässt nur Ionen mit genau einem Tempo durch. Jetzt sind alle gleich schnell.</li>
+      <li><b>Wiegen:</b> In einem zweiten Magnetfeld fliegen die Ionen einen Halbkreis und landen auf einer Platte.
+        Schwere Ionen lassen sich schlechter ablenken. Sie fliegen einen größeren Bogen und landen <b>weiter weg</b>.</li>
+    </ol>
+
+    <p>
+      Daran erkennt man sogar <b>Isotope</b>. Das sind Atome vom selben Stoff, die aber unterschiedlich schwer sind.
+      Neon zum Beispiel – das Gas aus Leuchtreklamen – gibt es in mehreren Gewichtsklassen: Neon-20 und das etwas schwerere Neon-22.
+      Die Zahl sagt, wie viele Bausteine (Protonen und Neutronen) im Kern des Atoms stecken.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-spektro">
+
+      <h2>🔍 Simulation 4: Das Detektiv-Labor</h2>
+
+      <p class="sim-auftrag">Lade eine Probe, stell die Felder ein und finde heraus, was darin steckt!</p>
+
+      <ul class="sim-missionen" id="spektro-missionen"></ul>
+
+      <div class="sim-steuerung" id="spektro-proben"></div>
+
+      <canvas id="spektro-canvas" width="900" height="600" aria-label="Simulation: Massenspektrometer sortiert Ionen nach ihrer Masse"></canvas>
+
+      <div class="sim-messwerte" id="spektro-messwerte"></div>
+
+      <p class="sim-info" id="spektro-info" aria-live="polite"></p>
+
+      <div class="sim-steuerung" id="spektro-steuerung"></div>
+
+      <div class="sim-frage-box" id="spektro-frage"></div>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        <p class="sim-text-links">
+          Jeder Strich auf der Platte ist ein gelandetes Ion. Je höher ein Balken, desto mehr Ionen dieser Sorte gibt es.
+          Liegen die Balken zu sehr ineinander, stell den Filter schärfer.
+          Für das Massen-Verhältnis vergleichst du die Abstände: doppelter Abstand bedeutet doppelte Masse.
+          Den Abstand vergrößerst du mit mehr Tempo (Filter) oder einem schwächeren Analysefeld.
+        </p>
+      </details>
+
+    </div>
+
+    <h3>Wo werden Massenspektrometer gebraucht?</h3>
+
+    <ul class="sim-liste">
+      <li>🏅 <b>Doping-Kontrollen:</b> Im Urin von Sportlern findet man damit selbst winzige Spuren verbotener Mittel.</li>
+      <li>🦴 <b>Altersbestimmung:</b> Forscher zählen damit seltene Kohlenstoff-Atome in Knochen oder Holz und berechnen, wie alt ein Fund ist.</li>
+      <li>💧 <b>Umweltschutz:</b> Labore prüfen Trinkwasser, Luft und Lebensmittel auf Schadstoffe.</li>
+      <li>🚀 <b>Weltraum:</b> Sogar Mars-Rover haben Massenspektrometer an Bord und untersuchen damit Gestein und Luft.</li>
+    </ul>
+
+    <details class="sim-klapp">
+      <summary>🎓 Für Profis: die Masse ausrechnen</summary>
+      <p class="sim-text-links">
+        Nach dem Filter (Felder E<sub>F</sub> und B<sub>F</sub>) haben alle Ionen das Tempo v = E<sub>F</sub> / B<sub>F</sub>.
+        Im Analysefeld B<sub>A</sub> ist der Radius r = m · v / (q · B<sub>A</sub>). Zusammen:
+      </p>
+      <p class="sim-formel">m = r · q · B<sub>A</sub> · B<sub>F</sub> / E<sub>F</sub></p>
+      <p class="sim-text-links">
+        Der Abstand auf der Platte ist der Durchmesser, also 2r.
+        <b>Beispiel:</b> E<sub>F</sub> = 4000 V/m, B<sub>F</sub> = 0,08 T (also v = 50 000 m/s), B<sub>A</sub> = 0,1 T.
+        Ein einfach geladenes Ion landet 41,4 cm vom Eingang entfernt, also r = 0,207 m.
+        Dann ist m = 0,207 · 1,6 · 10⁻¹⁹ · 0,1 · 0,08 / 4000 kg ≈ 6,6 · 10⁻²⁶ kg. Das ist etwa 40-mal ein Proton – ein Argon-Atom.
+      </p>
+    </details>
+
+    <!-- =========================== ZYKLOTRON ========================= -->
+    <h2 class="sim-anker" id="zyklotron">Das Zyklotron: ein Karussell für Teilchen</h2>
+
+    <p>
+      Physiker wollen Teilchen oft extrem schnell machen, zum Beispiel um Atomkerne zu zertrümmern.
+      Einfach eine riesige Spannung zu nehmen, klappt nicht – ab einer gewissen Größe springen Blitze über.
+      Ernest Lawrence aus den USA hatte um 1930 eine bessere Idee: Er schubst die Teilchen <b>viele Male</b> hintereinander an, jedes Mal nur ein bisschen.
+      Damit sie dafür immer wieder vorbeikommen, zwingt ein Magnet sie auf eine Kreisbahn. Sein Gerät heißt <b>Zyklotron</b> (griechisch „kyklos" = Kreis).
+    </p>
+
+    <p>
+      Das Herz des Zyklotrons sind zwei flache, hohle Metalldosen in Halbkreis-Form. Wegen ihrer D-Form heißen sie <b>Duanten</b>.
+      Zwischen ihnen ist ein schmaler <b>Spalt</b>. Ein großer Magnet sorgt für ein Magnetfeld, das senkrecht durch beide Duanten geht.
+      In der Mitte sitzt die <b>Teilchenquelle</b>.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-bauteile">
+
+      <h2>🧩 Bauteile des Zyklotrons</h2>
+
+      <p class="sim-auftrag">Tippe zuerst auf einen Namen und dann auf die passende Nummer in der Zeichnung.</p>
+
+      <svg id="bauteile-svg" viewBox="0 0 1000 560" width="1000" height="560" style="width: 100%; max-width: 1000px; height: auto; background: #070b1c; border-radius: 16px;" role="img" aria-label="Zeichnung eines Zyklotrons von oben mit nummerierten Bauteilen">
+        <!-- Magnetfeld-Symbole ⊙ (Feld zeigt aus dem Bild heraus) -->
+        <g stroke="#6a74b8" stroke-width="2.5" fill="none">
+          <circle cx="60" cy="60" r="9"/>
+          <circle cx="130" cy="60" r="9"/>
+          <circle cx="60" cy="130" r="9"/>
+          <circle cx="130" cy="130" r="9"/>
+          <circle cx="60" cy="200" r="9"/>
+          <circle cx="130" cy="200" r="9"/>
+          <circle cx="400" cy="180" r="9"/>
+          <circle cx="400" cy="380" r="9"/>
+          <circle cx="340" cy="280" r="9"/>
+          <circle cx="600" cy="180" r="9"/>
+          <circle cx="600" cy="380" r="9"/>
+          <circle cx="660" cy="280" r="9"/>
+        </g>
+        <g fill="#6a74b8">
+          <circle cx="60" cy="60" r="3"/>
+          <circle cx="130" cy="60" r="3"/>
+          <circle cx="60" cy="130" r="3"/>
+          <circle cx="130" cy="130" r="3"/>
+          <circle cx="60" cy="200" r="3"/>
+          <circle cx="130" cy="200" r="3"/>
+          <circle cx="400" cy="180" r="3"/>
+          <circle cx="400" cy="380" r="3"/>
+          <circle cx="340" cy="280" r="3"/>
+          <circle cx="600" cy="180" r="3"/>
+          <circle cx="600" cy="380" r="3"/>
+          <circle cx="660" cy="280" r="3"/>
+        </g>
+        <!-- Duanten -->
+        <path d="M480 80 A200 200 0 0 0 480 480 Z" fill="rgba(180,190,220,.18)" stroke="#c9d1ee" stroke-width="6"/>
+        <path d="M520 80 A200 200 0 0 1 520 480 Z" fill="rgba(180,190,220,.18)" stroke="#c9d1ee" stroke-width="6"/>
+        <!-- Spiralbahn -->
+        <path d="M500 280 a20 20 0 0 1 0 40 a32 32 0 0 1 0 -64 a44 44 0 0 1 0 88 a56 56 0 0 1 0 -112 a68 68 0 0 1 0 136 a80 80 0 0 1 0 -160 a92 92 0 0 1 0 184 a104 104 0 0 1 0 -208 a116 116 0 0 1 0 232 a128 128 0 0 1 0 -256 a140 140 0 0 1 0 280 a152 152 0 0 1 0 -304 a164 164 0 0 1 0 328"
+              fill="none" stroke="#ffb347" stroke-width="3" stroke-dasharray="7 6" opacity=".8"/>
+        <!-- Ausgang mit Ablenkplatte -->
+        <path d="M690 160 A190 190 0 0 1 700 200" fill="none" stroke="#ff6b6b" stroke-width="8"/>
+        <path d="M680 175 L800 70" stroke="#ffb347" stroke-width="3" stroke-dasharray="7 6"/>
+        <polygon points="800,70 780,74 793,90" fill="#ffb347"/>
+        <!-- Teilchenquelle -->
+        <circle cx="500" cy="280" r="11" fill="#ffd84a" stroke="#fff" stroke-width="2"/>
+        <!-- Wechselspannungsquelle mit Kabeln -->
+        <path d="M380 440 L380 530 L810 530 L810 500" fill="none" stroke="#9aa3c7" stroke-width="4"/>
+        <path d="M620 440 L620 500 L770 500" fill="none" stroke="#9aa3c7" stroke-width="4"/>
+        <circle cx="810" cy="480" r="30" fill="#1c1c44" stroke="#fff" stroke-width="3"/>
+        <path d="M790 480 q10 -16 20 0 t20 0" fill="none" stroke="#fff" stroke-width="4"/>
+
+        <!-- Nummern zum Antippen -->
+        <g class="sim-zuordnen-nummer" data-teil="duant" tabindex="0" role="button" aria-label="Nummer 1">
+          <circle cx="300" cy="280" r="26" fill="#2a2a5a" stroke="#fff" stroke-width="3"/>
+          <text x="300" y="289" font-size="26" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#fff">1</text>
+        </g>
+        <g class="sim-zuordnen-nummer" data-teil="spalt" tabindex="0" role="button" aria-label="Nummer 2">
+          <circle cx="500" cy="55" r="26" fill="#2a2a5a" stroke="#fff" stroke-width="3"/>
+          <text x="500" y="64" font-size="26" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#fff">2</text>
+        </g>
+        <g class="sim-zuordnen-nummer" data-teil="quelle" tabindex="0" role="button" aria-label="Nummer 3">
+          <circle cx="545" cy="245" r="26" fill="#2a2a5a" stroke="#fff" stroke-width="3"/>
+          <text x="545" y="254" font-size="26" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#fff">3</text>
+        </g>
+        <g class="sim-zuordnen-nummer" data-teil="wechsel" tabindex="0" role="button" aria-label="Nummer 4">
+          <circle cx="880" cy="480" r="26" fill="#2a2a5a" stroke="#fff" stroke-width="3"/>
+          <text x="880" y="489" font-size="26" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#fff">4</text>
+        </g>
+        <g class="sim-zuordnen-nummer" data-teil="magnet" tabindex="0" role="button" aria-label="Nummer 5">
+          <circle cx="95" cy="270" r="26" fill="#2a2a5a" stroke="#fff" stroke-width="3"/>
+          <text x="95" y="279" font-size="26" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#fff">5</text>
+        </g>
+        <g class="sim-zuordnen-nummer" data-teil="ausgang" tabindex="0" role="button" aria-label="Nummer 6">
+          <circle cx="760" cy="180" r="26" fill="#2a2a5a" stroke="#fff" stroke-width="3"/>
+          <text x="760" y="189" font-size="26" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#fff">6</text>
+        </g>
+      </svg>
+
+      <p class="sim-info" id="bauteile-info" aria-live="polite">Tippe auf einen Namen.</p>
+
+      <div class="sim-steuerung" id="bauteile-namen"></div>
+
+    </div>
+
+    <h3>So läuft eine Fahrt im Karussell</h3>
+
+    <p>
+      Im Inneren der Duanten spürt das Teilchen nur das Magnetfeld. Es fliegt einen Halbkreis und wird dabei <b>nicht</b> schneller.
+      Dann erreicht es den Spalt. Genau jetzt liegt dort eine Spannung an, die es kräftig anschubst. Im anderen Duanten fliegt es – etwas schneller – einen etwas größeren Halbkreis.
+      Beim nächsten Spalt hat sich die Spannung umgedreht und schubst wieder in Flugrichtung. So wird die Bahn zu einer <b>Spirale</b>, die immer weiter nach außen wächst.
+    </p>
+
+    <p>
+      Damit das klappt, muss die Spannung im richtigen <b>Takt</b> hin- und herwechseln. Das nennt man <b>Wechselspannung</b>.
+      Wie oft sie pro Sekunde wechselt, heißt <b>Frequenz</b>. Und jetzt hilft der verrückte Trick von oben:
+      Jede Runde dauert gleich lang, egal wie schnell das Teilchen schon ist. Darum kann der Takt immer gleich bleiben.
+      Es ist wie beim Anschubsen einer Schaukel: Wer im richtigen Moment schubst, bringt sie immer höher.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-zyklo">
+
+      <h2>🌀 Simulation 5: Die Zyklotron-Werkstatt</h2>
+
+      <p class="sim-auftrag">Wähle ein Teilchen, stell Magnetfeld, Spannung und Takt ein – und drück auf Start!</p>
+
+      <ul class="sim-missionen" id="zyklo-missionen"></ul>
+
+      <canvas id="zyklo-canvas" width="900" height="540" aria-label="Simulation: Zyklotron mit spiralförmiger Teilchenbahn"></canvas>
+
+      <div class="sim-messwerte" id="zyklo-messwerte"></div>
+
+      <p class="sim-info" id="zyklo-info" aria-live="polite"></p>
+
+      <div class="sim-steuerung" id="zyklo-steuerung"></div>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        <p class="sim-text-links">
+          Die <b>Schubs-Anzeige</b> rechts zeigt, wie gut der letzte Schubs im Spalt war. Grün und voll = perfekter Takt.
+          Wird sie rot, bremst die Spannung das Teilchen. Dann stell den Takt anders ein.
+          Alpha-Teilchen haben doppelt so viel Ladung, sind aber etwa viermal so schwer wie ein Proton.
+          Sie drehen ihre Runden darum langsamer …
+        </p>
+      </details>
+
+    </div>
+
+    <div class="sim-merk-reihe">
+      <span class="box">⚡ Schneller wird das Teilchen <b>nur im Spalt</b></span>
+      <span class="box">🧲 In den Duanten lenkt nur der Magnet – <b>Halbkreis</b></span>
+      <span class="box">⏱️ Jede Runde dauert <b>gleich lang</b> → der Takt bleibt gleich</span>
+      <span class="box">🌀 Mit jedem Schubs wird der Kreis größer → <b>Spirale</b></span>
+    </div>
+
+    <p>
+      Ganz ohne Grenze geht es aber nicht. Wird ein Teilchen sehr schnell – etwa ein Zehntel so schnell wie Licht –, verhält es sich, als wäre es ein bisschen schwerer.
+      Das hat Albert Einstein herausgefunden. Dann braucht es für eine Runde ein kleines bisschen länger und kommt aus dem Takt.
+      Darum ändern größere Beschleuniger beim Rennen den Takt oder das Magnetfeld mit. Der berühmteste ist der <b>LHC</b> am Forschungszentrum CERN bei Genf:
+      Sein Ring ist fast 27 km lang!
+    </p>
+
+    <div class="sim-funfact">
+      🏥 <b>Zyklotrone im Krankenhaus:</b> Viele große Kliniken haben ein eigenes Zyklotron.
+      Damit stellen sie schwach strahlende Stoffe her, die Ärzten zeigen, wo im Körper etwas nicht stimmt.
+      Andere Zyklotrone schießen schnelle Protonen gezielt auf Tumore, um Krebs zu bekämpfen.
+      Übrigens: Das allererste Zyklotron von Lawrence war nur ungefähr so groß wie eine Handfläche.
+    </div>
+
+    <details class="sim-klapp">
+      <summary>🎓 Für Profis: Takt und Endenergie</summary>
+      <p class="sim-text-links">
+        Die Wechselspannung muss mit der <b>Zyklotronfrequenz</b> schwingen:
+      </p>
+      <p class="sim-formel">f = q · B / (2π · m)</p>
+      <p class="sim-text-links">
+        Nach n Schubsen mit der Spannung U hat das Teilchen die Energie E = n · q · U.
+        Am Rand (Radius R) hat es die Endenergie E = (q · B · R)² / (2m) – sie hängt gar nicht von U ab!
+        Eine kleinere Spannung bedeutet nur mehr Runden.
+        <b>Beispiel:</b> Proton, B = 0,6 T: f = 1,6 · 10⁻¹⁹ · 0,6 / (2π · 1,67 · 10⁻²⁷) Hz ≈ 9,1 MHz – also 9,1 Millionen Wechsel hin und zurück pro Sekunde.
+      </p>
+    </details>
+
+    <!-- =========================== VORHERSAGE ======================== -->
+    <div class="widget sim-widget sim-anker" id="sim-vorhersage">
+
+      <h2>🔮 Erst raten, dann testen</h2>
+
+      <p class="sim-auftrag">
+        Echte Forscher stellen zuerst eine Vermutung auf und prüfen sie dann im Versuch. Mach es genauso!
+        Das Fadenstrahlrohr unten zeigt dir nach deiner Antwort, was wirklich passiert.
+      </p>
+
+      <p class="sim-fortschritt" id="vorhersage-nummer"></p>
+      <p class="sim-quiz-frage" id="vorhersage-frage"></p>
+      <div class="sim-quiz-optionen" id="vorhersage-optionen"></div>
+      <p class="sim-info" id="vorhersage-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="vorhersage-steuerung"></div>
+
+    </div>
+
+    <!-- =========================== MERKEN ============================ -->
+    <h2 class="sim-anker" id="merken">Das merke ich mir</h2>
+
+    <div class="sim-merk-reihe">
+      <span class="box">🧲 Ein Magnetfeld schubst <b>fliegende</b> Ladungen quer zur Flugrichtung.</span>
+      <span class="box">⭕ Das Tempo bleibt gleich, nur die Richtung ändert sich: <b>Kreisbahn</b>.</span>
+      <span class="box">💡 Im Fadenstrahlrohr sieht man den Elektronenkreis als leuchtenden Faden.</span>
+      <span class="box">🚪 Das Wien-Filter lässt nur Teilchen mit <b>einem</b> Tempo durch.</span>
+      <span class="box">⚖️ Im Massenspektrometer landen <b>schwere</b> Ionen <b>weiter weg</b>.</span>
+      <span class="box">🌀 Das Zyklotron schubst im Takt – die Bahn wird zur <b>Spirale</b>.</span>
+    </div>
+
+    <div class="widget sim-widget sim-anker" id="sim-jedesto">
+
+      <h2>🧠 Je–desto-Baukasten</h2>
+
+      <p class="sim-auftrag">Wähle die richtigen Wörter, damit die Sätze stimmen.</p>
+
+      <div id="jedesto-saetze"></div>
+
+      <div class="sim-steuerung"><button class="sim-knopf sim-gross" id="jedesto-pruefen">Prüfen ✔</button></div>
+
+      <p class="sim-info" id="jedesto-info" aria-live="polite"></p>
+
+    </div>
+
+    <!-- ============================= QUIZ ============================ -->
+    <div class="widget sim-widget sim-anker" id="quiz">
+
+      <h2>❓ Das große Kreisbahn-Quiz</h2>
+
+      <p class="sim-fortschritt" id="quiz-fortschritt"></p>
+      <p class="sim-quiz-frage" id="quiz-frage"></p>
+      <div class="sim-quiz-optionen" id="quiz-optionen"></div>
+      <p class="sim-info" id="quiz-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="quiz-steuerung"></div>
+
+    </div>
+
+    <!-- ============================ STERNE =========================== -->
+    <div class="widget sim-widget sim-anker" id="sterne">
+
+      <h2>⭐ Deine Sterne</h2>
+
+      <p class="sim-auftrag" id="sterne-zusammenfassung"></p>
+      <ul class="sim-sterne-liste" id="sterne-liste"></ul>
+      <div class="sim-steuerung"><button class="sim-knopf" id="sterne-reset">Alle Sterne zurücksetzen</button></div>
+
+    </div>
+
+    <!-- =========================== QUELLEN =========================== -->
+    <h2 class="sim-anker" id="quellen">Quellen &amp; Hinweise</h2>
+
+    <div class="sim-funfact sim-warnung">
+      ⚠️ <b>Sicherheitshinweis:</b> Fadenstrahlrohre, Massenspektrometer und Teilchenbeschleuniger arbeiten mit hohen Spannungen,
+      starken Magneten und teils mit Strahlung. Starke Magnete können außerdem Finger einklemmen und Herzschrittmacher stören.
+      <b>Nichts davon nachbauen!</b> Solche Versuche gehören in die Hände von Lehrkräften und Fachleuten.
+      Die Simulationen auf dieser Seite sind dagegen völlig ungefährlich.
+    </div>
+
+    <div class="sim-quellen">
+      <p class="sim-quellen">
+        <b>Fachliche Grundlage:</b> Die Physik dieser Seite orientiert sich an den Grundwissen-, Versuchs- und Aufgabenseiten von LEIFIphysik
+        (leifiphysik.de, Teilgebiet „Bewegte Ladungen in Feldern": magnetisches Querfeld, Fadenstrahlrohr, Wien-Filter, Bainbridge-Massenspektrometer, Zyklotron).
+      </p>
+      <p class="sim-quellen">
+        <b>Eigene Arbeit:</b> Alle Texte, Zeichnungen, Simulationen, Spiele und der gesamte Programmcode wurden für dieses
+        Informatik-Projekt selbst erstellt. Es wurden keine fremden Bilder, Texte oder Programme übernommen und keine Dateien aus dem Internet nachgeladen.
+      </p>
+      <p class="sim-quellen">
+        <b>Vereinfachungen:</b> Die Simulationen laufen in starker Zeitlupe und sind nicht überall maßstabsgetreu gezeichnet.
+        Die Zusammenhänge (z. B. doppeltes Magnetfeld → halber Kreis) sind aber physikalisch richtig berechnet.
+        Im Magnet-Labor werden Masse, Tempo und Feld in einfachen Stufen statt in echten Einheiten eingestellt.
+        Das Zyklotron rechnet ohne Einsteins Relativitätstheorie; bei den eingestellten Tempos (unter 10 % der Lichtgeschwindigkeit) ist der Fehler sehr klein.
+        Die Atommassen stammen aus Nachschlagewerken (gerundet).
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Kurze Meldung, z. B. für neue Sterne -->
+  <div class="sim-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+"use strict";
+/* =====================================================================
+   TEIL 1: PHYSIK
+   Alle Formeln an einer Stelle. Die Simulationen rufen nur diese
+   Funktionen auf. So kann man die Physik getrennt testen.
+   Einheiten: SI (Meter, Sekunde, Volt, Kilogramm, Coulomb, Tesla).
+   Koordinaten: x nach rechts, y nach OBEN, z aus dem Bildschirm heraus.
+   (Beim Zeichnen wird y umgedreht, weil auf dem Canvas y nach unten zeigt.)
+   ===================================================================== */
+
+/** Naturkonstanten */
+const NATUR = {
+  e: 1.602e-19,              // Elementarladung in C
+  me: 9.109e-31,             // Masse eines Elektrons in kg
+  u: 1.6605e-27,             // atomare Masseneinheit in kg
+  mProton: 1.6726e-27,       // Masse eines Protons in kg
+  mDeuteron: 3.3436e-27,     // Masse eines Deuterons (Proton + Neutron) in kg
+  mAlpha: 6.6447e-27,        // Masse eines Alpha-Teilchens (Heliumkern) in kg
+  mu0: 4 * Math.PI * 1e-7,   // magnetische Feldkonstante in Vs/(Am)
+  c: 2.998e8                 // Lichtgeschwindigkeit in m/s
+};
+
+const Physik = {
+
+  /* ---------- Teilchen im Magnetfeld ---------- */
+
+  /** Betrag der Magnetkraft (Lorentzkraft), wenn v senkrecht zu B ist: F = |q|·v·B */
+  lorentzKraft(q, v, B) {
+    return Math.abs(q) * v * Math.abs(B);
+  },
+
+  /** Radius der Kreisbahn: r = m·v / (|q|·B). Ohne Feld oder ohne Ladung: unendlich. */
+  radius(m, q, v, B) {
+    if (q === 0 || B === 0) return Infinity;
+    return m * v / (Math.abs(q) * Math.abs(B));
+  },
+
+  /** Zeit für eine Runde: T = 2π·m / (|q|·B). Hängt NICHT vom Tempo ab! */
+  umlaufzeit(m, q, B) {
+    if (q === 0 || B === 0) return Infinity;
+    return 2 * Math.PI * m / (Math.abs(q) * Math.abs(B));
+  },
+
+  /** Runden pro Sekunde (Zyklotronfrequenz): f = |q|·B / (2π·m) */
+  frequenz(m, q, B) {
+    return Math.abs(q) * Math.abs(B) / (2 * Math.PI * m);
+  },
+
+  /**
+   * Drehsinn der Kreisbahn.
+   * Bz > 0: Feld zeigt aus dem Bildschirm heraus (Punkte).
+   * Ergebnis: +1 = gegen den Uhrzeigersinn, −1 = im Uhrzeigersinn, 0 = keine Kurve.
+   * Für positive Ladung und Feld heraus ergibt sich "im Uhrzeigersinn".
+   */
+  drehsinn(q, Bz) {
+    return -Math.sign(q * Bz);
+  },
+
+  /**
+   * Bewegung in einem gleichmäßigen Magnetfeld Bz (senkrecht zur Ebene)
+   * um die Zeit dt weiterrechnen – EXAKT (keine Näherung). Der Geschwindigkeits-
+   * pfeil dreht sich mit der Winkelgeschwindigkeit ω = −q·Bz/m.
+   * zustand = { x, y, vx, vy } wird verändert und zurückgegeben.
+   */
+  schrittMagnet(zustand, q, m, Bz, dt) {
+    const w = -q * Bz / m;
+    const { vx, vy } = zustand;
+    if (Math.abs(w * dt) < 1e-12) {            // praktisch kein Feld: geradeaus
+      zustand.x += vx * dt;
+      zustand.y += vy * dt;
+      return zustand;
+    }
+    const S = Math.sin(w * dt), C = Math.cos(w * dt);
+    zustand.x += (S * vx - (1 - C) * vy) / w;
+    zustand.y += ((1 - C) * vx + S * vy) / w;
+    zustand.vx = C * vx - S * vy;
+    zustand.vy = S * vx + C * vy;
+    return zustand;
+  },
+
+  /**
+   * Bewegung in elektrischem Feld (Ex, Ey) und Magnetfeld Bz gleichzeitig.
+   * Beschleunigung a = (q/m)·(E + v × B), gerechnet mit dem genauen
+   * Runge-Kutta-Verfahren (4. Ordnung). zustand = { x, y, vx, vy }.
+   */
+  schrittFelder(zustand, q, m, Ex, Ey, Bz, dt) {
+    const k = q / m;
+    const a = (vx, vy) => [k * (Ex + vy * Bz), k * (Ey - vx * Bz)];
+    const { x, y, vx, vy } = zustand;
+    const [a1x, a1y] = a(vx, vy);
+    const [a2x, a2y] = a(vx + a1x * dt / 2, vy + a1y * dt / 2);
+    const [a3x, a3y] = a(vx + a2x * dt / 2, vy + a2y * dt / 2);
+    const [a4x, a4y] = a(vx + a3x * dt, vy + a3y * dt);
+    zustand.x = x + dt * (vx + dt / 6 * (a1x + a2x + a3x));
+    zustand.y = y + dt * (vy + dt / 6 * (a1y + a2y + a3y));
+    zustand.vx = vx + dt / 6 * (a1x + 2 * a2x + 2 * a3x + a4x);
+    zustand.vy = vy + dt / 6 * (a1y + 2 * a2y + 2 * a3y + a4y);
+    return zustand;
+  },
+
+  /* ---------- Beschleunigen mit Spannung ---------- */
+
+  /** Tempo nach Durchlaufen der Spannung U aus der Ruhe: q·U = ½·m·v² */
+  tempoNachSpannung(m, q, U) {
+    if (U <= 0) return 0;
+    return Math.sqrt(2 * Math.abs(q) * U / m);
+  },
+
+  /** Tempo aus Bewegungsenergie E: v = √(2E/m) */
+  tempoAusEnergie(m, E) {
+    return E > 0 ? Math.sqrt(2 * E / m) : 0;
+  },
+
+  /** Bewegungsenergie: E = ½·m·v² */
+  energie(m, v) {
+    return 0.5 * m * v * v;
+  },
+
+  /* ---------- Fadenstrahlrohr ---------- */
+
+  /** Magnetfeld in der Mitte eines Helmholtz-Spulenpaars: B = μ0·(4/5)^(3/2)·N·I/R */
+  helmholtzFeld(N, I, R) {
+    return NATUR.mu0 * Math.pow(0.8, 1.5) * N * I / R;
+  },
+
+  /** Radius des Elektronenkreises: r = (1/B)·√(2·me·UB/e) */
+  fadenRadius(UB, B) {
+    if (B === 0) return Infinity;
+    return Math.sqrt(2 * NATUR.me * UB / NATUR.e) / Math.abs(B);
+  },
+
+  /** Spezifische Ladung aus Messwerten: e/m = 2·UB / (r²·B²) */
+  spezifischeLadung(UB, r, B) {
+    return 2 * UB / (r * r * B * B);
+  },
+
+  /* ---------- Wien-Filter ---------- */
+
+  /** Elektrisches Feld im Plattenkondensator: E = U/d */
+  feldKondensator(U, d) {
+    return U / d;
+  },
+
+  /** Durchlass-Tempo des Wien-Filters: v = E/B */
+  wienTempo(E, B) {
+    if (B === 0) return Infinity;
+    return E / B;
+  },
+
+  /* ---------- Massenspektrometer ---------- */
+
+  /** Radius im Analysefeld bei gefiltertem Tempo: r = m·E_F / (q·B_A·B_F) */
+  spektroRadius(m, q, EF, BF, BA) {
+    return m * EF / (Math.abs(q) * BA * BF);
+  },
+
+  /** Masse aus gemessenem Radius: m = r·q·B_A·B_F / E_F */
+  spektroMasse(r, q, EF, BF, BA) {
+    return r * Math.abs(q) * BA * BF / EF;
+  },
+
+  /* ---------- Zyklotron ---------- */
+
+  /** Bewegungsenergie nach n perfekten Spalt-Durchgängen: E = n·q·U */
+  zyklotronEnergie(n, q, U) {
+    return n * Math.abs(q) * U;
+  },
+
+  /** Radius nach n perfekten Spalt-Durchgängen: r = m·v/(q·B) mit v = √(2·n·q·U/m) */
+  zyklotronRadius(n, m, q, U, B) {
+    return this.radius(m, q, this.tempoAusEnergie(m, this.zyklotronEnergie(n, q, U)), B);
+  },
+
+  /** Höchste Energie, wenn das Teilchen beim Radius R austritt: E = (q·B·R)² / (2m) */
+  zyklotronEndenergie(m, q, B, R) {
+    return Math.pow(q * B * R, 2) / (2 * m);
+  },
+
+  /**
+   * Energiegewinn bei einem Spalt-Durchgang.
+   * Die Wechselspannung ist U(t) = U0·cos(2π·f·t). richtung = +1, wenn das
+   * Teilchen nach rechts (+x) fliegt, −1 nach links. Passt der Takt (f = Zyklotron-
+   * frequenz), bekommt das Teilchen jedes Mal den vollen Schubs q·U0.
+   * Bei falschem Takt kann der Schubs kleiner oder sogar bremsend sein.
+   */
+  spaltSchubs(q, U0, f, t, richtung) {
+    return Math.abs(q) * U0 * Math.cos(2 * Math.PI * f * t) * richtung;
+  },
+
+  /* ---------- Umrechnungen ---------- */
+  inElektronvolt(E) { return E / NATUR.e; }
+};
+
+
+
+/* =====================================================================
+   TEIL 2: HILFSFUNKTIONEN
+   Kleine Bausteine, die alle Simulationen gemeinsam benutzen.
+   ===================================================================== */
+
+/** Kurzschreibweise für document.getElementById */
+const $ = (id) => document.getElementById(id);
+
+/** Zahl auf einen Bereich begrenzen */
+const begrenze = (w, min, max) => Math.max(min, Math.min(max, w));
+
+/** Zahl deutsch formatieren (Komma statt Punkt) */
+function zahl(w, stellen = 0) {
+  return w.toLocaleString("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
+}
+
+/**
+ * Bereitet ein Canvas vor: scharf auf hochauflösenden Bildschirmen,
+ * passt sich der Breite an (die CSS-Datei setzt Canvas fest auf 500×500 px,
+ * darum überschreiben wir das hier per Inline-Style).
+ * Die Größe aus den HTML-Attributen ist die "logische" Zeichenfläche.
+ */
+function bereiteCanvasVor(canvas) {
+  const breite = canvas.width;
+  const hoehe = canvas.height;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(breite * dpr);
+  canvas.height = Math.round(hoehe * dpr);
+  canvas.style.width = "100%";
+  canvas.style.height = "auto";
+  canvas.style.maxWidth = (breite * 1.6) + "px";
+  canvas.style.display = "block";
+  canvas.style.margin = "0 auto";
+  canvas.style.backgroundColor = "#070b1c";
+  canvas.style.borderRadius = "16px";
+  canvas.style.touchAction = "manipulation";
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, breite, hoehe };
+}
+
+/** Text auf ein Canvas schreiben */
+function schreibe(ctx, text, x, y, optionen = {}) {
+  const { groesse = 26, farbe = "#ffffff", ausrichtung = "center", fett = true, grundlinie = "middle" } = optionen;
+  ctx.font = (fett ? "bold " : "") + groesse + "px Arial, sans-serif";
+  ctx.fillStyle = farbe;
+  ctx.textAlign = ausrichtung;
+  ctx.textBaseline = grundlinie;
+  ctx.fillText(text, x, y);
+}
+
+/** Pfeil von (x1|y1) nach (x2|y2) zeichnen */
+function pfeil(ctx, x1, y1, x2, y2, farbe, breite = 3, spitze = 14) {
+  const winkel = Math.atan2(y2 - y1, x2 - x1);
+  ctx.strokeStyle = farbe;
+  ctx.fillStyle = farbe;
+  ctx.lineWidth = breite;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2 - Math.cos(winkel) * spitze * 0.6, y2 - Math.sin(winkel) * spitze * 0.6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - spitze * Math.cos(winkel - 0.45), y2 - spitze * Math.sin(winkel - 0.45));
+  ctx.lineTo(x2 - spitze * Math.cos(winkel + 0.45), y2 - spitze * Math.sin(winkel + 0.45));
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** Farben für geladene Dinge (zusätzlich immer + oder − als Zeichen) */
+const FARBE = {
+  plus: "#ff6b6b",
+  minus: "#6bb8ff",
+  neutral: "#8a8fa3",
+  elektron: "#7fd4ff",
+  positiv: "#ffb347",
+  leucht: "#7dffb0",
+  gelb: "#ffd84a"
+};
+
+/** Geladene Platte zeichnen. vorzeichen: +1, −1 oder 0 */
+function zeichnePlatte(ctx, x, y, b, h, vorzeichen, zeichenX, zeichenY) {
+  ctx.fillStyle = vorzeichen > 0 ? FARBE.plus : vorzeichen < 0 ? FARBE.minus : FARBE.neutral;
+  ctx.fillRect(x, y, b, h);
+  if (vorzeichen !== 0 && zeichenX !== undefined) {
+    schreibe(ctx, vorzeichen > 0 ? "+" : "−", zeichenX, zeichenY, { groesse: 40, farbe: ctx.fillStyle });
+  }
+}
+
+/** Leuchtender Punkt (z. B. Elektron) */
+function leuchtpunkt(ctx, x, y, r, farbe, staerke = 1) {
+  const verlauf = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+  verlauf.addColorStop(0, farbe);
+  verlauf.addColorStop(0.35, farbe);
+  verlauf.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = staerke;
+  ctx.fillStyle = verlauf;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+/** Geladenes Teilchen mit Zeichen in der Mitte */
+function zeichneTeilchen(ctx, x, y, r, ladung, ladungsText) {
+  const farbe = ladung < 0 ? FARBE.elektron : FARBE.positiv;
+  leuchtpunkt(ctx, x, y, r * 0.9, farbe, 0.5);
+  ctx.fillStyle = farbe;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  schreibe(ctx, ladungsText || (ladung < 0 ? "−" : "+"), x, y + 1, { groesse: Math.max(16, r * 1.3), farbe: "#0a0f24" });
+}
+
+/* ---------- Bausteine für Bedienelemente ---------- */
+
+let reglerZaehler = 0;
+
+/** Schieberegler mit Beschriftung und Wertanzeige */
+function erstelleRegler(eltern, { text, min, max, schritt, wert, format, beiAenderung }) {
+  const id = "regler-" + (++reglerZaehler);
+  const box = document.createElement("div");
+  box.className = "sim-regler";
+  const label = document.createElement("label");
+  label.htmlFor = id;
+  const ausgabe = document.createElement("output");
+  label.append(text + ": ", ausgabe);
+  const input = document.createElement("input");
+  Object.assign(input, { type: "range", id, min, max, step: schritt, value: wert });
+  input.setAttribute("aria-label", text);
+  const zeigeWert = () => { ausgabe.textContent = format(Number(input.value)); };
+  input.addEventListener("input", () => {
+    zeigeWert();
+    if (beiAenderung) beiAenderung(Number(input.value));
+  });
+  zeigeWert();
+  box.append(label, input);
+  eltern.append(box);
+  return {
+    box,
+    input,
+    get wert() { return Number(input.value); },
+    setze(w) { input.value = w; zeigeWert(); },
+    sperre(gesperrt) { input.disabled = gesperrt; }
+  };
+}
+
+/** Normaler Knopf */
+function erstelleKnopf(eltern, text, beiKlick, extraKlasse = "") {
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.className = ("sim-knopf " + extraKlasse).trim();
+  knopf.textContent = text;
+  knopf.addEventListener("click", beiKlick);
+  eltern.append(knopf);
+  return knopf;
+}
+
+/** Gruppe von Knöpfen, von denen genau einer aktiv ist (wie Radiobuttons) */
+function erstelleAuswahl(eltern, titel, optionen, startWert, beiWahl) {
+  const box = document.createElement("div");
+  box.className = "sim-gruppe";
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", titel);
+  const t = document.createElement("span");
+  t.className = "sim-gruppe-titel";
+  t.textContent = titel;
+  box.append(t);
+  const knoepfe = [];
+  let aktuell = startWert;
+  const markiere = () => knoepfe.forEach(k => {
+    const an = k.dataset.wert === String(aktuell);
+    k.classList.toggle("sim-aktiv", an);
+    k.setAttribute("aria-pressed", an ? "true" : "false");
+  });
+  optionen.forEach(o => {
+    const k = erstelleKnopf(box, o.text, () => {
+      if (k.disabled) return;
+      aktuell = o.wert;
+      markiere();
+      beiWahl(o.wert);
+    });
+    k.dataset.wert = String(o.wert);
+    knoepfe.push(k);
+  });
+  markiere();
+  eltern.append(box);
+  return {
+    box,
+    get wert() { return aktuell; },
+    setze(w) { aktuell = w; markiere(); },
+    sperre(gesperrt) { knoepfe.forEach(k => { k.disabled = gesperrt; }); }
+  };
+}
+
+/** Häkchen-Feld */
+function erstelleHaken(eltern, text, start, beiAenderung) {
+  const label = document.createElement("label");
+  label.className = "sim-check";
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = start;
+  input.addEventListener("change", () => beiAenderung(input.checked));
+  label.append(input, text);
+  eltern.append(label);
+  return input;
+}
+
+/** Text in einem Element nur ändern, wenn er sich wirklich ändert (spart Arbeit) */
+function setzeText(element, html) {
+  if (element.dataset.letzterText !== html) {
+    element.innerHTML = html;
+    element.dataset.letzterText = html;
+  }
+}
+
+/* ---------- Kurze Meldungen unten am Bildschirm ---------- */
+let toastTimer = null;
+function zeigeToast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("sim-zeigen");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("sim-zeigen"), 2800);
+}
+
+
+/* =====================================================================
+   TEIL 3: STERNE (Punktesystem)
+   Jede gelöste Mission gibt einen Stern. Die Liste wird im Browser
+   gespeichert, damit Sterne nach dem Neuladen nicht verloren gehen.
+   ===================================================================== */
+const Sterne = {
+  liste: [
+    { id: "mziel1", text: "Magnet-Labor: Zielkreis 1 getroffen" },
+    { id: "mziel2", text: "Magnet-Labor: Zielkreis 2 (andersherum) getroffen" },
+    { id: "mstill", text: "Magnet-Labor: stillstehendes Teilchen getestet" },
+    { id: "maus", text: "Magnet-Labor: Magnetfeld ausgeschaltet" },
+    { id: "f1", text: "Fadenstrahlrohr Level 1" },
+    { id: "f2", text: "Fadenstrahlrohr Level 2" },
+    { id: "f3", text: "Fadenstrahlrohr Level 3" },
+    { id: "fhalb", text: "Fadenstrahlrohr: Kreis halbiert" },
+    { id: "fforscher", text: "Fadenstrahlrohr: Elektron im Forscher-Modus „gewogen“" },
+    { id: "w1", text: "Türsteher: nur ● durchgelassen" },
+    { id: "w2", text: "Türsteher: nur ★ durchgelassen" },
+    { id: "w3", text: "Türsteher: nur ▲ durchgelassen" },
+    { id: "s1", text: "Detektiv-Labor: Neon-Sorten sauber getrennt" },
+    { id: "s2", text: "Detektiv-Labor: schwerere Chlor-Sorte erkannt" },
+    { id: "s3", text: "Detektiv-Labor: Rätselprobe gelöst" },
+    { id: "s4", text: "Detektiv-Labor: Neon-20 genau bei 30 cm gelandet" },
+    { id: "bauteile", text: "Alle Zyklotron-Bauteile richtig zugeordnet" },
+    { id: "z1", text: "Zyklotron: Proton bis zum Rand gebracht" },
+    { id: "z2", text: "Zyklotron: Teilchen mit falschem Takt gebremst" },
+    { id: "z3", text: "Zyklotron: Alpha-Teilchen ohne Auto-Takt zum Rand gebracht" },
+    { id: "z4", text: "Zyklotron: mit weniger als 5 Runden zum Rand" },
+    { id: "v1", text: "Vorhersage 1 richtig" },
+    { id: "v2", text: "Vorhersage 2 richtig" },
+    { id: "v3", text: "Vorhersage 3 richtig" },
+    { id: "v4", text: "Vorhersage 4 richtig" },
+    { id: "jedesto", text: "Alle Je–desto-Sätze richtig" },
+    { id: "quiz", text: "Quiz mit mindestens 8 Punkten" }
+  ],
+  erreicht: new Set(),
+  missionsListen: [],          // { element, eintraege } – werden bei Änderungen neu gezeichnet
+  SPEICHER: "kreisbahnen-sterne",
+
+  laden() {
+    try {
+      const daten = JSON.parse(localStorage.getItem(this.SPEICHER) || "[]");
+      daten.forEach(id => { if (this.liste.some(s => s.id === id)) this.erreicht.add(id); });
+    } catch (e) { /* Speicher nicht verfügbar – dann eben ohne */ }
+  },
+
+  speichern() {
+    try { localStorage.setItem(this.SPEICHER, JSON.stringify([...this.erreicht])); } catch (e) { /* egal */ }
+  },
+
+  hat(id) { return this.erreicht.has(id); },
+
+  /** Stern vergeben. Gibt true zurück, wenn er neu ist. */
+  vergeben(id) {
+    if (this.erreicht.has(id)) return false;
+    this.erreicht.add(id);
+    this.speichern();
+    const eintrag = this.liste.find(s => s.id === id);
+    zeigeToast("⭐ Neuer Stern! " + (eintrag ? eintrag.text : ""));
+    this.anzeigen();
+    return true;
+  },
+
+  zuruecksetzen() {
+    this.erreicht.clear();
+    this.speichern();
+    this.anzeigen();
+  },
+
+  /** Missionsliste einer Simulation anmelden: eintraege = [[id, text], …] */
+  meldeListeAn(element, eintraege) {
+    this.missionsListen.push({ element, eintraege });
+  },
+
+  anzeigen() {
+    const anzahl = this.erreicht.size;
+    const gesamt = this.liste.length;
+    $("nav-sterne").textContent = "⭐ " + anzahl + "/" + gesamt;
+
+    $("sterne-liste").innerHTML = this.liste
+      .map(s => "<li>" + (this.hat(s.id) ? "⭐ " : "▫️ ") + s.text + "</li>")
+      .join("");
+
+    let lob = "Los geht's – jede gelöste Mission bringt einen Stern.";
+    if (anzahl >= gesamt) lob = "Wahnsinn! Alle Sterne gesammelt. Du bist jetzt Kreisbahn-Profi! 🏆";
+    else if (anzahl >= gesamt * 0.6) lob = "Stark! Du hast schon mehr als die Hälfte geschafft.";
+    else if (anzahl > 0) lob = "Guter Anfang! Weiter so.";
+    $("sterne-zusammenfassung").innerHTML = "Du hast <b>" + anzahl + " von " + gesamt + "</b> Sternen. " + lob;
+
+    this.missionsListen.forEach(({ element, eintraege }) => {
+      element.innerHTML = eintraege
+        .map(([id, text]) => "<li>" + (this.hat(id) ? "✅ " : "⬜ ") + text + "</li>")
+        .join("");
+    });
+  }
+};
+
+/* ---------- Weitere kleine Zeichenhilfen für diese Seite ---------- */
+
+/** Magnetfeld-Symbole auf ein Rechteck zeichnen: richtung +1 = ⊙ (heraus), −1 = ⊗ (hinein) */
+function zeichneFeldSymbole(ctx, x0, y0, b, h, abstand, richtung, farbe = "rgba(140,150,210,.55)", groesse = 7) {
+  if (richtung === 0) return;
+  ctx.strokeStyle = farbe;
+  ctx.fillStyle = farbe;
+  ctx.lineWidth = 2;
+  for (let x = x0 + abstand / 2; x < x0 + b; x += abstand) {
+    for (let y = y0 + abstand / 2; y < y0 + h; y += abstand) {
+      ctx.beginPath();
+      ctx.arc(x, y, groesse, 0, Math.PI * 2);
+      ctx.stroke();
+      if (richtung > 0) {
+        ctx.beginPath();
+        ctx.arc(x, y, groesse * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const k = groesse * 0.62;
+        ctx.beginPath();
+        ctx.moveTo(x - k, y - k); ctx.lineTo(x + k, y + k);
+        ctx.moveTo(x + k, y - k); ctx.lineTo(x - k, y + k);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+/** Zahl mit Zehnerpotenz hübsch schreiben, z. B. 1,76 · 10¹¹ */
+function zehnerpotenz(w, stellen = 2) {
+  if (w === 0 || !isFinite(w)) return String(w);
+  const exp = Math.floor(Math.log10(Math.abs(w)));
+  const mant = w / Math.pow(10, exp);
+  const hoch = String(exp).replace("-", "⁻").replace(/\d/g, z => "⁰¹²³⁴⁵⁶⁷⁸⁹"[z]);
+  return zahl(mant, stellen) + " · 10" + hoch;
+}
+
+/** Abgerundetes Rechteck als Pfad */
+function rundRechteck(ctx, x, y, b, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + b, y, x + b, y + h, r);
+  ctx.arcTo(x + b, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + b, y, r);
+  ctx.closePath();
+}
+/* =====================================================================
+   TEIL 4: ANIMATIONS-SCHLEIFE
+   Eine gemeinsame Schleife für alle Simulationen. Simulationen, die
+   gerade nicht zu sehen sind, werden nicht berechnet (spart Akku).
+   ===================================================================== */
+const Simulationen = [];
+
+const sichtbarkeit = ("IntersectionObserver" in window)
+  ? new IntersectionObserver(eintraege => {
+      eintraege.forEach(e => {
+        const sim = Simulationen.find(s => s.elemente.includes(e.target));
+        if (!sim) return;
+        sim.sichtbareElemente = sim.sichtbareElemente || new Set();
+        if (e.isIntersecting) sim.sichtbareElemente.add(e.target);
+        else sim.sichtbareElemente.delete(e.target);
+        sim.sichtbar = sim.sichtbareElemente.size > 0;
+      });
+    })
+  : null;
+
+/** Simulation anmelden. sim braucht: elemente[], aktualisiere(dt), zeichne() */
+function meldeSimulationAn(sim) {
+  sim.sichtbar = !sichtbarkeit;   // ohne Observer: immer an
+  Simulationen.push(sim);
+  if (sichtbarkeit) sim.elemente.forEach(el => sichtbarkeit.observe(el));
+  sim.zeichne();
+}
+
+let letzteZeit = null;
+function schleife(zeit) {
+  const dt = letzteZeit === null ? 0 : begrenze((zeit - letzteZeit) / 1000, 0, 0.05);
+  letzteZeit = zeit;
+  for (const sim of Simulationen) {
+    if (sim.sichtbar) {
+      sim.aktualisiere(dt);
+      sim.zeichne();
+    }
+  }
+  requestAnimationFrame(schleife);
+}
+
+
+/* =====================================================================
+   TEIL 5: SIMULATION 1 – DAS MAGNET-LABOR
+   Ein Teilchen fliegt in einem gleichmäßigen Magnetfeld. Masse, Tempo,
+   Feld und Ladung werden in einfachen Stufen eingestellt.
+   Radius in Pixeln: r = 55 px · m·v / (|q|·B)   (55 px = ein "Kästchen")
+   ===================================================================== */
+function starteMagnetLabor() {
+  const canvas = $("magnet-canvas");
+  const { ctx, breite, hoehe } = bereiteCanvasVor(canvas);
+  const info = $("magnet-info");
+  const st = $("magnet-steuerung");
+
+  const KAESTCHEN = 55;          // Pixel pro Kästchen (Abstand der Feld-Symbole)
+  const PX_PRO_TEMPO = 90;       // Bildschirmtempo in px/s pro Tempostufe
+  // Faktor, damit Physik.schrittMagnet in Pixel-Einheiten den Radius 55·m·v/(q·B) ergibt
+  const K = PX_PRO_TEMPO / KAESTCHEN;
+  const START = { x: 330, y: 260 };   // Mündung der Teilchenkanone (Bildschirmkoordinaten)
+
+  const werte = { B: 2, richtung: 1, v: 2, m: 1, q: 1 };
+  const ZIELE = {
+    mziel1: { r: 2, drehsinn: -1, text: "Zielkreis 1: Radius 2 Kästchen, im Uhrzeigersinn" },
+    mziel2: { r: 1.5, drehsinn: 1, text: "Zielkreis 2: Radius 1,5 Kästchen, gegen den Uhrzeigersinn" }
+  };
+  let zufallsZiel = null;
+
+  // Zustand des Teilchens in Pixel-Koordinaten mit y nach OBEN (für die Physik)
+  let teilchen = null;
+  let spur = [];
+  let winkel = 0;        // zurückgelegter Drehwinkel (für "eine Runde geschafft")
+  let zeitStill = 0;
+  let geprueft = false;
+  let draussen = false;
+
+  function aktuellesZiel() {
+    if (!Sterne.hat("mziel1")) return { id: "mziel1", ...ZIELE.mziel1 };
+    if (!Sterne.hat("mziel2")) return { id: "mziel2", ...ZIELE.mziel2 };
+    return zufallsZiel;
+  }
+
+  const radiusKaestchen = () => Physik.radius(werte.m, werte.q, werte.v, werte.B);
+  const drehsinn = () => Physik.drehsinn(werte.q, werte.B * werte.richtung);
+
+  function abschiessen() {
+    teilchen = { x: START.x, y: -START.y, vx: werte.v * PX_PRO_TEMPO, vy: 0 };
+    spur = [];
+    winkel = 0;
+    zeitStill = 0;
+    geprueft = false;
+    draussen = false;
+  }
+
+  function aktualisiere(dt) {
+    if (!teilchen || draussen) return;
+    const Bz = werte.B * werte.richtung * K;
+    // In kleinen Teilschritten rechnen (die Formel ist exakt, Teilschritte nur für die Spur)
+    const teil = 4;
+    for (let i = 0; i < teil; i++) Physik.schrittMagnet(teilchen, werte.q, werte.m, Bz, dt / teil);
+    const sx = teilchen.x, sy = -teilchen.y;
+    spur.push([sx, sy]);
+    if (spur.length > 900) spur.shift();
+    if (werte.v > 0 && werte.B > 0) winkel += Math.abs(werte.q * Bz / werte.m) * dt;
+
+    // Ruhendes Teilchen
+    if (werte.v === 0) {
+      zeitStill += dt;
+      if (zeitStill > 1.2 && !geprueft) {
+        geprueft = true;
+        if (werte.B > 0) {
+          setzeText(info, "🧍 Das Teilchen steht still – und das Magnetfeld macht: <b>gar nichts</b>! Ohne Bewegung gibt es keinen Schubs.");
+          Sterne.vergeben("mstill");
+        } else {
+          setzeText(info, "Das Teilchen steht still. Schalte das Magnetfeld ein: Passiert dann etwas?");
+        }
+      }
+      return;
+    }
+
+    // Aus dem Bild geflogen?
+    if (sx < -20 || sx > breite + 20 || sy < -20 || sy > hoehe + 20) {
+      draussen = true;
+      if (werte.B === 0) {
+        setzeText(info, "➡️ Ohne Magnetfeld fliegt das Teilchen <b>schnurgeradeaus</b> – nichts lenkt es ab.");
+        Sterne.vergeben("maus");
+      } else {
+        setzeText(info, "🚀 Der Kreis ist größer als das Labor! Mach das Feld stärker oder das Teilchen langsamer bzw. leichter.");
+      }
+      return;
+    }
+
+    // Nach einer halben Runde: Ziel prüfen
+    if (!geprueft && winkel >= Math.PI) {
+      geprueft = true;
+      const r = radiusKaestchen();
+      const ziel = aktuellesZiel();
+      const passt = ziel && Math.abs(r - ziel.r) < 0.01 && drehsinn() === ziel.drehsinn;
+      if (passt) {
+        if (ziel.id) {
+          Sterne.vergeben(ziel.id);
+          setzeText(info, "🎯 <b>Volltreffer!</b> Genau der richtige Kreis. " + (Sterne.hat("mziel2") && ziel.id === "mziel2"
+            ? "Beide Zielkreise geschafft – mit „🎲 Neues Ziel“ kannst du weiterspielen."
+            : "Jetzt wartet der nächste Zielkreis."));
+        } else {
+          setzeText(info, "🎯 <b>Treffer!</b> Hol dir mit „🎲 Neues Ziel“ gleich das nächste.");
+          zufallsZiel = null;
+        }
+      } else if (ziel) {
+        let tipp = "";
+        if (Math.abs(r - ziel.r) >= 0.01) tipp = r > ziel.r ? "Dein Kreis ist zu <b>groß</b>." : "Dein Kreis ist zu <b>klein</b>.";
+        if (drehsinn() !== ziel.drehsinn) tipp += " Die <b>Drehrichtung</b> stimmt noch nicht.";
+        setzeText(info, "Radius: " + zahl(r, 2) + " Kästchen. " + tipp + " Ändere die Regler – das Teilchen startet dann neu.");
+      } else {
+        setzeText(info, "Radius: " + zahl(r, 2) + " Kästchen. Spiel weiter mit den Reglern oder hol dir ein neues Ziel!");
+      }
+    }
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, breite, hoehe);
+    zeichneFeldSymbole(ctx, 0, 0, breite, hoehe, KAESTCHEN, werte.B > 0 ? werte.richtung : 0, "rgba(140,150,210," + (0.25 + werte.B * 0.1) + ")");
+    if (werte.B === 0) schreibe(ctx, "Magnetfeld aus", breite - 20, hoehe - 24, { ausrichtung: "right", groesse: 28, farbe: "#8a8fa3" });
+    else schreibe(ctx, "Feld " + (werte.richtung > 0 ? "⊙ heraus" : "⊗ hinein"), breite - 20, hoehe - 24, { ausrichtung: "right", groesse: 28, farbe: "#b8c0ff" });
+
+    // Zielkreis
+    const ziel = aktuellesZiel();
+    if (ziel) {
+      const rz = ziel.r * KAESTCHEN;
+      const mx = START.x, my = START.y + (ziel.drehsinn < 0 ? rz : -rz);
+      ctx.setLineDash([12, 10]);
+      ctx.strokeStyle = FARBE.gelb;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(mx, my, rz, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Pfeil für die Drehrichtung auf der rechten Seite des Rings
+      const px = mx + rz, py = my, d = ziel.drehsinn < 0 ? 1 : -1;
+      pfeil(ctx, px, py - 18 * d, px, py + 18 * d, FARBE.gelb, 4, 16);
+      schreibe(ctx, "🎯 Ziel", mx, my, { groesse: 28, farbe: FARBE.gelb });
+    }
+
+    // Teilchenkanone
+    ctx.fillStyle = "#3a4168";
+    rundRechteck(ctx, START.x - 120, START.y - 22, 110, 44, 10);
+    ctx.fill();
+    ctx.strokeStyle = "#9aa3c7"; ctx.lineWidth = 3; ctx.stroke();
+    schreibe(ctx, "Start", START.x - 65, START.y, { groesse: 26, farbe: "#dfe4ff" });
+
+    // Spur
+    if (spur.length > 1) {
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      for (let i = 1; i < spur.length; i++) {
+        ctx.strokeStyle = "rgba(125,255,176," + (0.15 + 0.85 * i / spur.length) + ")";
+        ctx.beginPath();
+        ctx.moveTo(spur[i - 1][0], spur[i - 1][1]);
+        ctx.lineTo(spur[i][0], spur[i][1]);
+        ctx.stroke();
+      }
+    }
+
+    // Teilchen mit Tempo- und Kraftpfeil
+    if (teilchen && !draussen) {
+      const sx = teilchen.x, sy = -teilchen.y;
+      const v = Math.hypot(teilchen.vx, teilchen.vy);
+      if (v > 0) {
+        const ex = teilchen.vx / v, ey = -teilchen.vy / v;     // Richtung auf dem Bildschirm
+        const lv = 30 + werte.v * 14;
+        pfeil(ctx, sx, sy, sx + ex * lv, sy + ey * lv, "#7dffb0", 4, 16);
+        schreibe(ctx, "Tempo", sx + ex * (lv + 46), sy + ey * (lv + 46), { groesse: 26, farbe: "#7dffb0" });
+        if (werte.B > 0) {
+          // Kraft zeigt zur Kreismitte: Bewegungsrichtung um 90° gedreht
+          const s = drehsinn();                // −1 Uhrzeigersinn, +1 gegen
+          const fx = s < 0 ? -ey : ey, fy = s < 0 ? ex : -ex;
+          const lf = 22 + Math.abs(werte.q) * werte.v * werte.B * 5;
+          pfeil(ctx, sx, sy, sx + fx * lf, sy + fy * lf, FARBE.gelb, 4, 16);
+          schreibe(ctx, "Schubs", sx + fx * (lf + 50), sy + fy * (lf + 50), { groesse: 26, farbe: FARBE.gelb });
+        }
+      }
+      zeichneTeilchen(ctx, sx, sy, 14 + werte.m * 2, werte.q, werte.q === 2 ? "2+" : werte.q > 0 ? "+" : "−");
+    }
+
+    // Messwerte unter dem Bild
+    const r = radiusKaestchen();
+    const T = Physik.umlaufzeit(werte.m / K, werte.q, werte.B);   // Rundenzeit in der Zeitlupe (s)
+    setzeText($("magnet-messwerte"),
+      "<span>Tempo: <b>" + (werte.v === 0 ? "0 (steht still)" : "Stufe " + werte.v + " – bleibt gleich!") + "</b></span>" +
+      "<span>Radius: <b>" + (isFinite(r) && werte.v > 0 ? zahl(r, 2) + " Kästchen" : "–") + "</b></span>" +
+      "<span>Eine Runde dauert: <b>" + (isFinite(T) ? zahl(T, 1) + " s</b> (Zeitlupe)" : "–</b>") + "</span>");
+  }
+
+  // Bedienelemente
+  const neu = () => { abschiessen(); setzeText(info, "Das Teilchen fliegt los … Beobachte die Bahn!"); };
+  erstelleRegler(st, { text: "Magnetfeld", min: 0, max: 4, schritt: 1, wert: werte.B,
+    format: w => w === 0 ? "aus" : ["", "schwach", "mittel", "stark", "sehr stark"][w], beiAenderung: w => { werte.B = w; neu(); } });
+  erstelleRegler(st, { text: "Tempo", min: 0, max: 4, schritt: 1, wert: werte.v,
+    format: w => w === 0 ? "steht still" : "Stufe " + w, beiAenderung: w => { werte.v = w; neu(); } });
+  erstelleRegler(st, { text: "Masse", min: 1, max: 4, schritt: 1, wert: werte.m,
+    format: w => w + "-fach", beiAenderung: w => { werte.m = w; neu(); } });
+  erstelleAuswahl(st, "Ladung", [{ text: "+", wert: 1 }, { text: "2+", wert: 2 }, { text: "−", wert: -1 }], werte.q, w => { werte.q = w; neu(); });
+  erstelleAuswahl(st, "Feldrichtung", [{ text: "⊙ heraus", wert: 1 }, { text: "⊗ hinein", wert: -1 }], werte.richtung, w => { werte.richtung = w; neu(); });
+  const knoepfe = document.createElement("div");
+  knoepfe.className = "sim-gruppe";
+  st.append(knoepfe);
+  erstelleKnopf(knoepfe, "▶ Nochmal abschießen", neu, "sim-gross");
+  erstelleKnopf(knoepfe, "🎲 Neues Ziel", () => {
+    if (!Sterne.hat("mziel1") || !Sterne.hat("mziel2")) { setzeText(info, "Löse zuerst die beiden festen Zielkreise!"); return; }
+    const radien = [0.5, 0.75, 1, 1.5, 2, 3, 4].filter(r => r * KAESTCHEN < 240);
+    zufallsZiel = { r: radien[Math.floor(Math.random() * radien.length)], drehsinn: Math.random() < 0.5 ? -1 : 1 };
+    setzeText(info, "Neues Ziel: Radius " + zahl(zufallsZiel.r, 2) + " Kästchen, " + (zufallsZiel.drehsinn < 0 ? "im" : "gegen den") + " Uhrzeigersinn.");
+  });
+
+  Sterne.meldeListeAn($("magnet-missionen"), [
+    ["mziel1", ZIELE.mziel1.text],
+    ["mziel2", ZIELE.mziel2.text],
+    ["mstill", "Was passiert mit einem Teilchen, das <b>stillsteht</b>?"],
+    ["maus", "Was passiert, wenn du das Magnetfeld <b>ausschaltest</b>?"]
+  ]);
+
+  abschiessen();
+  setzeText(info, "Das Teilchen fliegt los … Ändere die Regler, um den gelben Zielkreis zu treffen!");
+  meldeSimulationAn({ elemente: [canvas], aktualisiere, zeichne });
+}
+
+/* =====================================================================
+   TEIL 6: SIMULATION 2 – DAS FADENSTRAHLROHR
+   Blick von vorn auf die Glaskugel. Die Helmholtz-Spulen sind die
+   Kupferringe um die Kugel (eine vorn, eine hinten). Ihr Feld zeigt aus
+   dem Bildschirm heraus. Maßstab: 30 px = 1 cm.
+   Eigene Gerätedaten: 150 Windungen je Spule, Spulenradius 14 cm.
+   ===================================================================== */
+const FADENROHR = {
+  N: 150,                 // Windungen je Spule
+  R: 0.14,                // Spulenradius in m
+  PX_PRO_M: 3000,         // 30 px pro cm
+  MITTE: { x: 450, y: 290 },
+  KUGEL: 240,             // Radius der Glaskugel in px (8 cm)
+  KANONE: { x: 450, y: 485 },   // Austritt des Strahls
+  MARKEN: [4, 6, 8, 10]   // Leuchtmarken: Kreisdurchmesser in cm
+};
+
+/**
+ * Baut ein Fadenstrahlrohr auf einem Canvas. Wird zweimal benutzt:
+ * in Simulation 2 und bei "Erst raten, dann testen".
+ */
+function erstelleFadenrohr(canvas) {
+  const { ctx, breite, hoehe } = bereiteCanvasVor(canvas);
+  const F = FADENROHR;
+  const werte = { UH: 0, UB: 150, I: 1.0, umgepolt: false, forscher: false };
+  let zeit = 0;
+
+  /** Alles, was man aus den Reglern ausrechnen kann */
+  function berechne() {
+    const B = Physik.helmholtzFeld(F.N, werte.I, F.R) * (werte.umgepolt ? -1 : 1);
+    const helligkeit = werte.UB >= 20 ? begrenze((werte.UH - 2) / 3.5, 0, 1) : 0;
+    const v = Physik.tempoNachSpannung(NATUR.me, NATUR.e, werte.UB);
+    const r = Physik.fadenRadius(werte.UB, B);       // in m (unendlich ohne Feld)
+    // Bahn als Punkteliste bis zum Glas oder bis der Kreis geschlossen ist
+    const punkte = [];
+    let anGlas = false;
+    const { x: gx, y: gy } = F.KANONE;
+    if (!isFinite(r) || werte.I === 0) {
+      for (let x = gx; ; x += 4) {
+        if (Math.hypot(x - F.MITTE.x, gy - F.MITTE.y) > F.KUGEL - 4) { anGlas = true; break; }
+        punkte.push([x, gy]);
+      }
+    } else {
+      const rp = r * F.PX_PRO_M;
+      const s = B > 0 ? -1 : 1;                 // Feld heraus: Elektron biegt nach oben (Mitte über der Kanone)
+      const mx = gx, my = gy + s * rp;
+      const schritte = Math.max(60, Math.ceil(2 * Math.PI * rp / 4));
+      for (let i = 0; i <= schritte; i++) {
+        const th = 2 * Math.PI * i / schritte;
+        const x = mx + rp * Math.sin(th), y = my - s * rp * Math.cos(th);
+        if (Math.hypot(x - F.MITTE.x, y - F.MITTE.y) > F.KUGEL - 4) { anGlas = true; break; }
+        punkte.push([x, y]);
+      }
+    }
+    return { B, helligkeit, v, r, punkte, anGlas, durchmesserCm: (!anGlas && isFinite(r)) ? 2 * r * 100 : null };
+  }
+
+  function zeichne(dt = 0) {
+    zeit += dt;
+    const d = berechne();
+    const { MITTE: M, KUGEL: RK, KANONE: G } = F;
+    ctx.fillStyle = "#05070f";
+    ctx.fillRect(0, 0, breite, hoehe);
+
+    // hintere Spule
+    ctx.strokeStyle = "#7a4a22";
+    ctx.lineWidth = 26;
+    ctx.beginPath(); ctx.arc(M.x, M.y, RK + 34, 0, Math.PI * 2); ctx.stroke();
+
+    // Glaskugel mit leichtem Gas-Schimmer
+    const glas = ctx.createRadialGradient(M.x - 80, M.y - 90, 20, M.x, M.y, RK);
+    glas.addColorStop(0, "rgba(120,160,220,.22)");
+    glas.addColorStop(1, "rgba(40,60,110,.12)");
+    ctx.fillStyle = glas;
+    ctx.beginPath(); ctx.arc(M.x, M.y, RK, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(200,220,255,.7)"; ctx.lineWidth = 3; ctx.stroke();
+    // Spiegelung
+    ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(M.x, M.y, RK - 22, Math.PI * 1.1, Math.PI * 1.35); ctx.stroke();
+
+    // Leuchtmarken-Leiter senkrecht über der Kanone
+    ctx.strokeStyle = "rgba(200,200,200,.35)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(G.x, G.y - 30); ctx.lineTo(G.x, G.y - 10.6 * 30); ctx.stroke();
+    F.MARKEN.forEach(dm => {
+      const y = G.y - dm * 30;
+      const getroffen = d.durchmesserCm !== null && Math.abs(d.durchmesserCm - dm) <= 0.2 && d.helligkeit > 0;
+      ctx.strokeStyle = getroffen ? "#ffffff" : "#c9a86a";
+      ctx.lineWidth = getroffen ? 6 : 4;
+      ctx.beginPath(); ctx.moveTo(G.x - 12, y); ctx.lineTo(G.x + 12, y); ctx.stroke();
+      schreibe(ctx, dm + " cm", G.x - 22, y, { ausrichtung: "right", groesse: 26, farbe: getroffen ? "#ffffff" : "#c9a86a" });
+    });
+
+    // Elektronenstrahl
+    if (d.helligkeit > 0 && d.punkte.length > 1) {
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      const flackern = 0.9 + 0.1 * Math.sin(zeit * 23);
+      [[16, 0.10], [9, 0.22], [4, 0.55], [2, 0.95]].forEach(([b, a]) => {
+        ctx.strokeStyle = "rgba(110,200,255," + a * d.helligkeit * flackern + ")";
+        ctx.lineWidth = b;
+        ctx.beginPath();
+        ctx.moveTo(d.punkte[0][0], d.punkte[0][1]);
+        d.punkte.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.stroke();
+      });
+      // kleine "Elektronen", die auf der Bahn mitlaufen
+      const n = d.punkte.length;
+      for (let k = 0; k < 6; k++) {
+        const i = Math.floor(((zeit * 0.35 + k / 6) % 1) * n);
+        leuchtpunkt(ctx, d.punkte[i][0], d.punkte[i][1], 3, "#e6f7ff", d.helligkeit);
+      }
+      if (d.anGlas) {
+        const [x, y] = d.punkte[d.punkte.length - 1];
+        leuchtpunkt(ctx, x, y, 9, "#b6ff9e", d.helligkeit);
+      }
+    }
+
+    // Elektronenkanone (Glühdraht + Anode)
+    ctx.fillStyle = "#4a5270";
+    rundRechteck(ctx, G.x - 95, G.y - 20, 88, 40, 8); ctx.fill();
+    ctx.fillStyle = "#2b3050";
+    ctx.fillRect(G.x - 18, G.y - 26, 12, 52);
+    const gluehen = begrenze(werte.UH / 6, 0, 1);
+    if (gluehen > 0) leuchtpunkt(ctx, G.x - 80, G.y, 8, "rgb(255," + Math.round(120 + 100 * gluehen) + ",40)", gluehen);
+    // Sockel
+    ctx.fillStyle = "#2b3050";
+    ctx.fillRect(G.x - 60, G.y + 20, 20, M.y + RK - G.y - 20);
+    ctx.fillStyle = "#3a3a46";
+    ctx.fillRect(M.x - 70, M.y + RK - 4, 140, 40);
+
+    // vordere Spule (halb durchsichtig, damit man durchsieht)
+    ctx.strokeStyle = "rgba(201,122,58,.55)";
+    ctx.lineWidth = 26;
+    ctx.beginPath(); ctx.arc(M.x, M.y, RK + 34, 0, Math.PI * 2); ctx.stroke();
+    if (werte.I > 0) {
+      // Strompfeile auf der Spule
+      const dreh = (werte.umgepolt ? -1 : 1);
+      for (let k = 0; k < 4; k++) {
+        const a = k * Math.PI / 2 + Math.PI / 4 + zeit * 0.6 * dreh;
+        const x = M.x + (RK + 34) * Math.cos(a), y = M.y + (RK + 34) * Math.sin(a);
+        const tx = -Math.sin(a) * dreh, ty = Math.cos(a) * dreh;
+        pfeil(ctx, x - tx * 14, y - ty * 14, x + tx * 14, y + ty * 14, "#ffe2a8", 3, 12);
+      }
+    }
+
+    // Feldanzeige
+    const feldText = werte.I === 0 ? "Spulen aus: kein Magnetfeld" : "Magnetfeld " + (werte.umgepolt ? "⊗ hinein" : "⊙ heraus");
+    schreibe(ctx, feldText, 16, 30, { ausrichtung: "left", groesse: 27, farbe: werte.I === 0 ? "#8a8fa3" : "#b8c0ff" });
+    if (werte.UH < 2.5) schreibe(ctx, "Glühdraht kalt", 16, 66, { ausrichtung: "left", groesse: 27, farbe: "#ff9b9b" });
+    return d;
+  }
+
+  return {
+    werte, berechne, zeichne,
+    setze(neu) { Object.assign(werte, neu); }
+  };
+}
+
+function starteFadenstrahlrohr() {
+  const canvas = $("faden-canvas");
+  const rohr = erstelleFadenrohr(canvas);
+  const info = $("faden-info");
+  const st = $("faden-steuerung");
+  const messwerte = $("faden-messwerte");
+  const auftrag = $("faden-auftrag");
+
+  const LEVEL = [
+    { id: "f1", text: "Level 1", ziel: 8, sperre: null, auftrag: "Level 1: Lass den Strahl die Leuchtmarke <b>8 cm</b> treffen. Alle Regler sind frei." },
+    { id: "f2", text: "Level 2", ziel: 6, sperre: { UB: 180 }, auftrag: "Level 2: Die Spannung ist fest auf <b>180 V</b>. Triff die Marke <b>6 cm</b> nur mit dem Spulenstrom." },
+    { id: "f3", text: "Level 3", ziel: 10, sperre: { I: 1.2 }, auftrag: "Level 3: Der Spulenstrom ist fest auf <b>1,2 A</b>. Triff die Marke <b>10 cm</b> nur mit der Spannung." },
+    { id: null, text: "Frei", ziel: null, sperre: null, auftrag: "Freies Experimentieren: Probier alles aus, was dich interessiert!" }
+  ];
+  let level = LEVEL[0];
+  let gemerkt = null;          // gemerkter Durchmesser für die Halbieren-Mission
+  let letzterErfolg = "";
+  let fest = null;             // Meldung, die ein paar Sekunden stehen bleiben soll
+  const zeigeFest = (text, sek = 4) => { fest = { text, bis: performance.now() + sek * 1000 }; setzeText(info, text); };
+
+  const regler = {};
+  regler.UH = erstelleRegler(st, { text: "Heizspannung", min: 0, max: 6, schritt: 0.5, wert: 0, format: w => zahl(w, 1) + " V",
+    beiAenderung: w => { rohr.werte.UH = w; } });
+  regler.UB = erstelleRegler(st, { text: "Beschleunigungsspannung", min: 0, max: 300, schritt: 5, wert: 150, format: w => w + " V",
+    beiAenderung: w => { rohr.werte.UB = w; } });
+  regler.I = erstelleRegler(st, { text: "Spulenstrom", min: 0, max: 3, schritt: 0.02, wert: 1.0, format: w => zahl(w, 2) + " A",
+    beiAenderung: w => { rohr.werte.I = w; } });
+  const knoepfe = document.createElement("div");
+  knoepfe.className = "sim-gruppe";
+  st.append(knoepfe);
+  erstelleKnopf(knoepfe, "🔄 Spulen umpolen", () => {
+    rohr.werte.umgepolt = !rohr.werte.umgepolt;
+    zeigeFest(rohr.werte.umgepolt ? "🔄 Umgepolt! Das Feld zeigt jetzt in den Bildschirm hinein. Wohin biegt der Strahl?" : "🔄 Wieder normal gepolt.", 2.5);
+  });
+  erstelleKnopf(knoepfe, "📏 Kreis merken", () => {
+    const d = rohr.berechne();
+    if (d.durchmesserCm === null || d.helligkeit === 0) { zeigeFest("Erst brauchst du einen vollständigen, leuchtenden Kreis!"); return; }
+    gemerkt = d.durchmesserCm;
+    zeigeFest("📏 Gemerkt: Durchmesser " + zahl(gemerkt, 1) + " cm. Jetzt mach den Kreis <b>genau halb so groß</b>!", 5);
+  });
+  const forscher = erstelleHaken(knoepfe, "🔬 Forscher-Modus", false, an => { rohr.werte.forscher = an; });
+
+  // Level-Knöpfe
+  const levelBox = $("faden-level");
+  const levelAuswahl = erstelleAuswahl(levelBox, "Wähle ein Level", LEVEL.map((l, i) => ({ text: l.text, wert: i })), 0, i => waehleLevel(i));
+  function waehleLevel(i) {
+    level = LEVEL[i];
+    auftrag.innerHTML = level.auftrag;
+    regler.UB.sperre(false);
+    regler.I.sperre(false);
+    if (level.sperre) {
+      Object.entries(level.sperre).forEach(([k, w]) => { rohr.werte[k] = w; regler[k].setze(w); regler[k].sperre(true); });
+    }
+    letzterErfolg = "";
+    fest = null;
+  }
+  levelAuswahl.setze(0);
+  waehleLevel(0);
+
+  Sterne.meldeListeAn($("faden-missionen"), [
+    ["f1", "Level 1: Marke 8 cm treffen"],
+    ["f2", "Level 2: Marke 6 cm nur mit dem Spulenstrom"],
+    ["f3", "Level 3: Marke 10 cm nur mit der Spannung"],
+    ["fhalb", "„Kreis merken“ drücken und den Kreis dann genau halbieren"],
+    ["fforscher", "Im Forscher-Modus mit dem Strahl eine Leuchtmarke treffen und das Elektron „wiegen“"]
+  ]);
+
+  function aktualisiere() {
+    const d = rohr.berechne();
+    const w = rohr.werte;
+    // Messwerte
+    let html = "<span>B = <b>" + zahl(Math.abs(d.B) * 1000, 2) + " mT</b></span>" +
+      "<span>Durchmesser = <b>" + (d.durchmesserCm !== null ? zahl(d.durchmesserCm, 1) + " cm" : "–") + "</b></span>";
+    if (w.forscher) {
+      html += "<span>Tempo v = <b>" + zehnerpotenz(d.v, 2) + " m/s</b></span>";
+      if (d.durchmesserCm !== null) {
+        const em = Physik.spezifischeLadung(w.UB, d.r, d.B);
+        html += "<span>e/m = 2·U/(r²·B²) = <b>" + zehnerpotenz(em, 2) + " C/kg</b></span>";
+      }
+    }
+    setzeText(messwerte, html);
+
+    // Hinweise und Missionen
+    let text;
+    if (w.UH < 2.5) text = "Der Glühdraht ist zu kalt. Ohne Hitze lösen sich keine Elektronen. Dreh die <b>Heizspannung</b> hoch!";
+    else if (d.helligkeit === 0) text = "Der Draht glüht, aber die Elektronen werden nicht angeschubst. Gib <b>Beschleunigungsspannung</b>!";
+    else if (w.I === 0) text = "Kein Spulenstrom, kein Magnetfeld: Der Strahl fliegt geradeaus und trifft das Glas.";
+    else if (w.umgepolt) text = "Das Feld ist umgepolt: Der Strahl biegt jetzt nach unten ab und landet sofort am Glas.";
+    else if (d.anGlas) text = "Der Kreis ist zu groß für die Kugel – der Strahl knallt gegen das Glas. Mehr Spulenstrom oder weniger Spannung!";
+    else text = "Ein leuchtender Kreis! Durchmesser: " + zahl(d.durchmesserCm, 1) + " cm.";
+
+    const anMarke = d.durchmesserCm !== null && d.helligkeit > 0 && !w.umgepolt
+      ? FADENROHR.MARKEN.find(m => Math.abs(d.durchmesserCm - m) <= 0.2) : undefined;
+
+    if (level.id && anMarke === level.ziel && letzterErfolg !== level.id) {
+      letzterErfolg = level.id;
+      Sterne.vergeben(level.id);
+      zeigeFest("🎯 <b>Treffer!</b> Der Strahl streift genau die Marke " + level.ziel + " cm. Probier das nächste Level!");
+    } else if (level.id && letzterErfolg === level.id) {
+      text = "🎯 Level geschafft! Wähle oben das nächste Level.";
+    }
+    if (gemerkt !== null && d.durchmesserCm !== null && d.helligkeit > 0 && !w.umgepolt &&
+        Math.abs(d.durchmesserCm - gemerkt / 2) <= gemerkt * 0.015) {
+      zeigeFest("✂️ <b>Halbiert!</b> Aus " + zahl(gemerkt, 1) + " cm wurden " + zahl(d.durchmesserCm, 1) + " cm. " +
+        "Doppelter Spulenstrom halbiert den Kreis.", 6);
+      Sterne.vergeben("fhalb");
+      gemerkt = null;
+    }
+    if (w.forscher && anMarke !== undefined && !Sterne.hat("fforscher")) {
+      Sterne.vergeben("fforscher");
+      zeigeFest("🔬 <b>Gemessen!</b> Spannung, Magnetfeld und Kreis ergeben e/m ≈ 1,76 · 10¹¹ C/kg – genau der Wert aus dem Physikbuch.", 6);
+    }
+    if (fest && performance.now() < fest.bis) return;
+    fest = null;
+    setzeText(info, text);
+  }
+
+  meldeSimulationAn({
+    elemente: [canvas],
+    aktualisiere,
+    zeichne: () => rohr.zeichne(1 / 60)
+  });
+  forscher.checked = false;
+  aktualisiere();   // Messwerte und Hinweis sofort anzeigen (sonst springt die Seite beim ersten Zeichnen)
+}
+
+/* =====================================================================
+   TEIL 7: SIMULATION 3 – DER TÜRSTEHER (WIEN-FILTER)
+   Protonen mit fünf verschiedenen Tempos fliegen durch gekreuzte Felder.
+   Obere Platte +, untere Platte −: Die elektrische Kraft zeigt nach unten.
+   Magnetfeld in den Bildschirm hinein: Die Magnetkraft zeigt nach oben.
+   Echte Einheiten, Maßstab 40 px = 1 cm, Zeitlupe.
+   ===================================================================== */
+function starteWienFilter() {
+  const canvas = $("wien-canvas");
+  const { ctx, breite, hoehe } = bereiteCanvasVor(canvas);
+  const info = $("wien-info");
+  const st = $("wien-steuerung");
+  const messwerte = $("wien-messwerte");
+
+  const PX = 4000;                    // Pixel pro Meter
+  const MITTE_Y = 240;
+  const PLATTE = { x1: 180, x2: 580, abstand: 0.05 };   // 10 cm lang, 5 cm Abstand
+  const BLENDE_X = 680, LOCH = 10;    // Loch: ±10 px = ±2,5 mm
+  const ZEITLUPE = 3e-7;              // echte Sekunden pro Bildschirm-Sekunde
+
+  // Tempo-Klassen: Form UND Farbe, damit man sie auch ohne Farben unterscheidet
+  const KLASSEN = [
+    { v: 1e5, form: "▲", farbe: "#ff9f6b" },
+    { v: 2e5, form: "■", farbe: "#ffd84a" },
+    { v: 3e5, form: "●", farbe: "#7dffb0" },
+    { v: 4e5, form: "◆", farbe: "#7fd4ff" },
+    { v: 5e5, form: "★", farbe: "#d59bff" }
+  ];
+  $("wien-legende").innerHTML = KLASSEN.map(k =>
+    '<span><b style="color:' + k.farbe + '">' + k.form + "</b> " + zahl(k.v, 0) + " m/s</span>").join("");
+
+  const LEVEL = [
+    { id: "w1", ziel: 2, text: "Mission 1: nur ●" },
+    { id: "w2", ziel: 4, text: "Mission 2: nur ★" },
+    { id: "w3", ziel: 0, text: "Mission 3: nur ▲" }
+  ];
+  let level = LEVEL[0];
+
+  const felder = { U: 0, B: 0 };      // Spannung in V, Magnetfeld in T
+  let teilchen = [];
+  let zaehler = null;
+  let bisNaechstes = 0;
+  let geloest = false;
+  let generation = 0;           // gezählt werden nur Teilchen, die nach der letzten Änderung gestartet sind
+
+  function zuruecksetzen() {
+    generation++;
+    zaehler = { durch: KLASSEN.map(() => 0), gestoppt: 0, gesamt: 0 };
+    geloest = false;
+  }
+  zuruecksetzen();
+
+  const E = () => Physik.feldKondensator(felder.U, PLATTE.abstand);
+
+  /** Liegt der Punkt (in Metern, relativ zum Eingang) zwischen den Platten? */
+  const inFeld = (xPx) => xPx >= PLATTE.x1 && xPx <= PLATTE.x2;
+
+  function neuesTeilchen() {
+    const k = Math.floor(Math.random() * KLASSEN.length);
+    teilchen.push({
+      k, x: 40 / PX, y: (Math.random() - 0.5) * 3 / PX, vx: KLASSEN[k].v, vy: 0,
+      status: "fliegt", alter: 0, spur: [], gen: generation
+    });
+  }
+
+  function aktualisiere(dt) {
+    bisNaechstes -= dt;
+    if (bisNaechstes <= 0) { neuesTeilchen(); bisNaechstes = 0.28; }
+    const tau = dt * ZEITLUPE;
+    for (const t of teilchen) {
+      if (t.status !== "fliegt" && t.status !== "durch") { t.alter += dt; continue; }
+      const teile = 6;
+      for (let i = 0; i < teile; i++) {
+        const xPx = t.x * PX;
+        if (inFeld(xPx)) Physik.schrittFelder(t, NATUR.e, NATUR.mProton, 0, -E(), -felder.B, tau / teile);
+        else { t.x += t.vx * tau / teile; t.y += t.vy * tau / teile; }
+        const nx = t.x * PX, ny = MITTE_Y - t.y * PX;
+        // gegen eine Platte geprallt?
+        if (inFeld(nx) && Math.abs(ny - MITTE_Y) >= PLATTE.abstand / 2 * PX - 4) {
+          t.status = "platte";
+          if (t.gen === generation) { zaehler.gestoppt++; zaehler.gesamt++; }
+          break;
+        }
+        // an der Blende
+        if (t.status === "fliegt" && nx >= BLENDE_X) {
+          const zaehlt = t.gen === generation;
+          if (Math.abs(ny - MITTE_Y) > LOCH) {
+            t.status = "blende";
+            if (zaehlt) { zaehler.gestoppt++; zaehler.gesamt++; }
+            break;
+          }
+          t.status = "durch";
+          if (zaehlt) { zaehler.durch[t.k]++; zaehler.gesamt++; }
+        }
+      }
+      t.spur.push([t.x * PX, MITTE_Y - t.y * PX]);
+      if (t.spur.length > 60) t.spur.shift();
+      if (t.x * PX > breite + 20) t.status = "weg";
+    }
+    teilchen = teilchen.filter(t => t.status !== "weg" && t.alter < 1.2);
+
+    // Auswertung der Mission
+    const andere = zaehler.durch.reduce((s, n, i) => s + (i === level.ziel ? 0 : n), 0);
+    const richtige = zaehler.durch[level.ziel];
+    const vDurch = Physik.wienTempo(E(), felder.B);
+    let html = "<span>E = <b>" + zahl(E(), 0) + " V/m</b></span><span>Durchlass-Tempo v = E/B = <b>" +
+      (felder.B === 0 ? "–" : zahl(vDurch, 0) + " m/s") + "</b></span>";
+    html += "<span>Durchgelassen: " + KLASSEN.map((k, i) => '<b style="color:' + k.farbe + '">' + k.form + "</b> " + zaehler.durch[i]).join(" · ") + "</span>";
+    setzeText(messwerte, html);
+
+    if (!geloest && richtige >= 4 && andere === 0 && zaehler.gesamt >= 15) {
+      geloest = true;
+      Sterne.vergeben(level.id);
+      setzeText(info, "🚪 <b>Perfekt!</b> Nur " + KLASSEN[level.ziel].form + " kommt durch. Bei genau diesem Tempo ist der Magnet-Schubs " +
+        "genauso stark wie der Schubs der Platten.");
+    } else if (!geloest) {
+      if (felder.U === 0 && felder.B === 0) setzeText(info, "Beide Felder sind aus: Alle Teilchen fliegen geradeaus durch. Ein Türsteher, der jeden reinlässt!");
+      else if (andere > 0) setzeText(info, "Noch kommen falsche Teilchen durch. Gesucht: nur " + KLASSEN[level.ziel].form +
+        " (" + zahl(KLASSEN[level.ziel].v, 0) + " m/s).");
+      else if (richtige === 0 && zaehler.gesamt >= 15) setzeText(info, "Der Türsteher ist zu streng: Gar nichts kommt durch. Vergleiche die roten und blauen Pfeile!");
+      else setzeText(info, "Beobachte, wer durch das Loch kommt …");
+    }
+  }
+
+  function zeichneForm(x, y, k, groesse) {
+    schreibe(ctx, KLASSEN[k].form, x, y, { groesse, farbe: KLASSEN[k].farbe });
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, breite, hoehe);
+    const oben = MITTE_Y - PLATTE.abstand / 2 * PX, unten = MITTE_Y + PLATTE.abstand / 2 * PX;
+
+    // Magnetfeld (Kreuze) zwischen den Platten
+    if (felder.B > 0) {
+      zeichneFeldSymbole(ctx, PLATTE.x1, oben, PLATTE.x2 - PLATTE.x1, unten - oben, 50, -1,
+        "rgba(140,150,210," + (0.25 + felder.B * 5) + ")");
+    }
+    // Platten
+    const plus = felder.U > 0;
+    zeichnePlatte(ctx, PLATTE.x1, oben - 16, PLATTE.x2 - PLATTE.x1, 16, plus ? 1 : 0, (PLATTE.x1 + PLATTE.x2) / 2, oben - 38);
+    zeichnePlatte(ctx, PLATTE.x1, unten, PLATTE.x2 - PLATTE.x1, 16, plus ? -1 : 0, (PLATTE.x1 + PLATTE.x2) / 2, unten + 40);
+    schreibe(ctx, felder.B > 0 ? "Magnetfeld ⊗ hinein" : "Magnetfeld aus", PLATTE.x1, hoehe - 28, { ausrichtung: "left", groesse: 27, farbe: "#b8c0ff" });
+
+    // Quelle
+    ctx.fillStyle = "#3a4168";
+    rundRechteck(ctx, 0, MITTE_Y - 30, 40, 60, 8); ctx.fill();
+    schreibe(ctx, "Quelle", 4, MITTE_Y + 56, { ausrichtung: "left", groesse: 24, farbe: "#dfe4ff" });
+
+    // Blende mit Loch
+    ctx.fillStyle = "#9aa3c7";
+    ctx.fillRect(BLENDE_X, 40, 14, MITTE_Y - LOCH - 40);
+    ctx.fillRect(BLENDE_X, MITTE_Y + LOCH, 14, hoehe - 80 - MITTE_Y - LOCH);
+    schreibe(ctx, "Blende", BLENDE_X + 7, 22, { groesse: 24, farbe: "#dfe4ff" });
+
+    // Zähler rechts
+    ctx.fillStyle = "rgba(125,255,176,.12)";
+    rundRechteck(ctx, 740, 60, 150, 370, 14); ctx.fill();
+    schreibe(ctx, "Durch-", 815, 90, { groesse: 24, farbe: "#7dffb0" });
+    schreibe(ctx, "gekommen:", 815, 120, { groesse: 24, farbe: "#7dffb0" });
+    KLASSEN.forEach((k, i) => {
+      zeichneForm(780, 168 + i * 56, i, 36);
+      schreibe(ctx, String(zaehler.durch[i]), 845, 168 + i * 56, { groesse: 32 });
+    });
+
+    // Teilchen mit Spur und Kraftpfeilen
+    for (const t of teilchen) {
+      const x = t.x * PX, y = MITTE_Y - t.y * PX;
+      const blass = t.status === "platte" || t.status === "blende" ? Math.max(0, 1 - t.alter) : 1;
+      ctx.globalAlpha = 0.35 * blass;
+      ctx.strokeStyle = KLASSEN[t.k].farbe; ctx.lineWidth = 2;
+      ctx.beginPath();
+      t.spur.forEach(([sx, sy], i) => i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy));
+      ctx.stroke();
+      ctx.globalAlpha = blass;
+      if (inFeld(x) && t.status === "fliegt") {
+        const fe = E(), fm = Math.hypot(t.vx, t.vy) * felder.B;        // Kraft pro Ladung in V/m
+        const laenge = f => Math.min(70, 45 * f / 20000);
+        if (fe > 0) pfeil(ctx, x, y + 6, x, y + 6 + laenge(fe), "#ff6b6b", 3, 10);
+        if (fm > 0) pfeil(ctx, x, y - 6, x, y - 6 - laenge(fm), "#7fd4ff", 3, 10);
+      }
+      zeichneForm(x, y, t.k, 32);
+      if (t.status === "platte" || t.status === "blende") schreibe(ctx, "✖", x, y - 26, { groesse: 24, farbe: "#ff8a8a" });
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Bedienelemente
+  const geaendert = () => { zuruecksetzen(); };
+  const rU = erstelleRegler(st, { text: "Platten-Spannung", min: 0, max: 1500, schritt: 10, wert: 0, format: w => w + " V",
+    beiAenderung: w => { felder.U = w; geaendert(); } });
+  const rB = erstelleRegler(st, { text: "Magnetfeld", min: 0, max: 100, schritt: 1, wert: 0, format: w => w + " mT",
+    beiAenderung: w => { felder.B = w / 1000; geaendert(); } });
+
+  const levelAuswahl = erstelleAuswahl($("wien-level"), "Wähle eine Mission", LEVEL.map((l, i) => ({ text: l.text, wert: i })), 0, i => {
+    level = LEVEL[i];
+    $("wien-auftrag").innerHTML = "Lass <b>nur</b> die Teilchen " + KLASSEN[level.ziel].form + " (" + zahl(KLASSEN[level.ziel].v, 0) +
+      " m/s) durch das Loch. Alle anderen müssen hängen bleiben!";
+    zuruecksetzen();
+  });
+  levelAuswahl.setze(0);
+  $("wien-auftrag").innerHTML = "Lass <b>nur</b> die Teilchen ● (300.000 m/s) durch das Loch. Alle anderen müssen hängen bleiben!";
+
+  Sterne.meldeListeAn($("wien-missionen"), LEVEL.map(l => [l.id, "Nur " + KLASSEN[l.ziel].form + " (" + zahl(KLASSEN[l.ziel].v, 0) + " m/s) durchlassen"]));
+
+  meldeSimulationAn({ elemente: [canvas], aktualisiere, zeichne });
+  aktualisiere(0);   // Messwerte und Hinweis sofort anzeigen (sonst springt die Seite beim ersten Zeichnen)
+  return { rU, rB };
+}
+
+/* =====================================================================
+   TEIL 8: SIMULATION 4 – DAS DETEKTIV-LABOR (MASSENSPEKTROMETER)
+   Aufbau (von oben nach unten): Ionenquelle → Wien-Filter → Spalt →
+   Analysefeld (⊗ in den Bildschirm hinein) → Halbkreis → Fotoplatte.
+   Maßstab: 13 px = 1 cm. Alle Ionen sind einfach positiv geladen.
+   ===================================================================== */
+function starteMassenspektrometer() {
+  const canvas = $("spektro-canvas");
+  const { ctx, breite, hoehe } = bereiteCanvasVor(canvas);
+  const info = $("spektro-info");
+  const st = $("spektro-steuerung");
+  const messwerte = $("spektro-messwerte");
+  const frageBox = $("spektro-frage");
+
+  const PX = 1300;                         // Pixel pro Meter
+  const SPALT = { x: 110, y: 200 };        // Eintritt ins Analysefeld; Platte liegt bei y = 200
+  const PLATTE_LAENGE = 0.55;              // m
+  const FILTER_D = 0.02;                   // Plattenabstand im Filter (m)
+  const BIN = 0.0025;                      // Breite eines Zähl-Balkens: 2,5 mm
+  const TEMPO_PX = 300;                    // Zeitlupen-Tempo auf dem Bildschirm (px/s)
+
+  const PROBEN = {
+    neon: { name: "Neon", sorten: [
+      { name: "Neon-20", u: 19.992, anteil: 0.905 },
+      { name: "Neon-21", u: 20.994, anteil: 0.003 },
+      { name: "Neon-22", u: 21.991, anteil: 0.092 }] },
+    chlor: { name: "Chlor", sorten: [
+      { name: "Chlor-35", u: 34.969, anteil: 0.758 },
+      { name: "Chlor-37", u: 36.966, anteil: 0.242 }] },
+    raetsel: { name: "Rätselprobe X", sorten: [
+      { name: "Argon-40", u: 39.962, anteil: 1 }] }
+  };
+  const SCHAERFE = [
+    { text: "grob", streuung: 0.06 },
+    { text: "mittel", streuung: 0.02 },
+    { text: "fein", streuung: 0.006 }
+  ];
+
+  const e = { probe: "neon", UF: 100, BF: 0.10, BA: 0.10, schaerfe: 0 };
+  let ionen = [];
+  let treffer = new Map();      // Bin-Nummer → Anzahl (aktuelle Probe)
+  let geist = null;             // Treffer der vorherigen Probe (zum Vergleichen)
+  let geistName = "";
+  let gelandet = 0;
+  let bisNaechstes = 0;
+  let fest = null;
+  const zeigeFest = (text, sek = 5) => { fest = { text, bis: performance.now() + sek * 1000 }; setzeText(info, text); };
+
+  const EF = () => Physik.feldKondensator(e.UF, FILTER_D);
+  const vFilter = () => Physik.wienTempo(EF(), e.BF);
+  /** Aufschlag-Abstand vom Spalt (2r) in m */
+  const abstand = (u, faktor = 1) => 2 * Physik.radius(u * NATUR.u, NATUR.e, vFilter() * faktor, e.BA);
+
+  function leereTreffer(geistBehalten) {
+    if (geistBehalten && gelandet > 0) { geist = treffer; geistName = PROBEN[e.probe].name; }
+    else if (!geistBehalten) { geist = null; geistName = ""; }
+    treffer = new Map();
+    gelandet = 0;
+    ionen = [];
+  }
+
+  function neuesIon() {
+    const probe = PROBEN[e.probe];
+    let z = Math.random(), sorte = probe.sorten[0];
+    for (const s of probe.sorten) { if (z < s.anteil) { sorte = s; break; } z -= s.anteil; }
+    const streu = SCHAERFE[e.schaerfe].streuung;
+    const faktor = 1 + (Math.random() * 2 - 1) * streu;          // Tempo-Streuung durch das Filter
+    const r = abstand(sorte.u, faktor) / 2;
+    ionen.push({ sorte, r, rPx: r * PX, phase: "filter", y: 34, winkel: 0, x: SPALT.x });
+  }
+
+  function aktualisiere(dt) {
+    bisNaechstes -= dt;
+    if (bisNaechstes <= 0) { neuesIon(); bisNaechstes = 0.07; }
+    for (const ion of ionen) {
+      if (ion.phase === "filter") {
+        ion.y += TEMPO_PX * dt;
+        if (ion.y >= SPALT.y) { ion.phase = "bogen"; ion.winkel = 0; }
+      } else if (ion.phase === "bogen") {
+        ion.winkel += TEMPO_PX * dt / ion.rPx;       // gleiches Tempo für alle → schwere brauchen länger
+        const mx = SPALT.x + ion.rPx;
+        ion.x = mx - ion.rPx * Math.cos(ion.winkel);
+        ion.y = SPALT.y + ion.rPx * Math.sin(ion.winkel);
+        if (ion.winkel >= Math.PI) {
+          const d = 2 * ion.r;
+          if (d <= PLATTE_LAENGE) {
+            const bin = Math.floor(d / BIN);
+            treffer.set(bin, (treffer.get(bin) || 0) + 1);
+            gelandet++;
+            ion.phase = "fertig";
+          } else ion.phase = "vorbei";
+        }
+        if (ion.y > hoehe + 20) ion.phase = "fertig";
+      } else if (ion.phase === "vorbei") {
+        ion.y -= TEMPO_PX * dt;
+        if (ion.y < -20) ion.phase = "fertig";
+      }
+    }
+    ionen = ionen.filter(i => i.phase !== "fertig");
+    pruefeMissionen();
+  }
+
+  function pruefeMissionen() {
+    const probe = PROBEN[e.probe];
+    const d20 = abstand(19.992);
+    let html = "<span>Tempo nach dem Filter: <b>" + zahl(vFilter(), 0) + " m/s</b></span>" +
+      "<span>gelandet: <b>" + gelandet + "</b></span>";
+    setzeText(messwerte, html);
+
+    let text = "Ionen fliegen … Jeder Strich auf der Platte ist ein gelandetes Ion.";
+    if (e.probe === "neon" && gelandet >= 40) {
+      const d22 = abstand(21.991);
+      const s = SCHAERFE[e.schaerfe].streuung;
+      const getrennt = (d22 - d20) > 2.2 * s * d22 + BIN && d22 <= PLATTE_LAENGE;
+      if (getrennt) {
+        if (Sterne.vergeben("s1")) zeigeFest("🔍 <b>Getrennt!</b> Der große Balken ist Neon-20, der kleine weiter rechts Neon-22. " +
+          "Gleicher Stoff – aber unterschiedlich schwer. Ganz schwach siehst du vielleicht sogar Neon-21 dazwischen.", 7);
+      } else if (!Sterne.hat("s1")) text = "Die Balken verschwimmen ineinander. Stell den Filter <b>schärfer</b>!";
+      if (Math.abs(d20 - 0.30) <= 0.005 && Sterne.vergeben("s4")) {
+        zeigeFest("🎯 <b>Neon-20 landet genau bei 30 cm!</b> Du hast die Felder perfekt eingestellt.", 6);
+      }
+    }
+    if (fest && performance.now() < fest.bis) return;
+    fest = null;
+    if (probe.sorten.some(s => abstand(s.u) > PLATTE_LAENGE)) text = "⚠️ Manche Ionen fliegen über die Platte hinaus! Weniger Tempo oder ein stärkeres Analysefeld hilft.";
+    setzeText(info, text);
+  }
+
+  /** Frage-Kasten je nach Probe */
+  function zeigeFrage() {
+    frageBox.innerHTML = "";
+    const FRAGEN = {
+      neon: null,
+      chlor: { id: "s2", frage: "🕵️ Chlor besteht aus zwei Sorten. Welche Sorte ist <b>schwerer</b>?",
+        optionen: ["Die Sorte beim <b>linken</b> Balken (näher am Spalt)", "Die Sorte beim <b>rechten</b> Balken (weiter weg)", "Beide sind gleich schwer"], richtig: 1,
+        erkl: "Schwere Ionen lassen sich schlechter ablenken und fliegen den größeren Bogen. Rechts landet Chlor-37, links Chlor-35. " +
+              "Der linke Balken ist etwa dreimal so hoch: Chlor-35 gibt es viel häufiger." },
+      raetsel: { id: "s3", frage: "🕵️ Wie schwer ist die Rätselprobe X im Vergleich zu Neon-20? Tipp: Lass zuerst Neon fliegen, dann X – ohne die Regler zu verstellen. Der graue Schatten zeigt die vorige Probe.",
+        optionen: ["Etwa halb so schwer", "Gleich schwer", "Etwa doppelt so schwer", "Etwa dreimal so schwer"], richtig: 2,
+        erkl: "X landet etwa doppelt so weit weg wie Neon-20 – also ist es etwa doppelt so schwer, rund 40 Einheiten. Es ist <b>Argon-40</b>, ein Gas, das in unserer Luft steckt!" }
+    };
+    const f = FRAGEN[e.probe];
+    if (!f) {
+      frageBox.innerHTML = '<p class="sim-text-links" style="margin:0">🕵️ Neon: Kannst du die Sorten <b>sauber trennen</b>? Und schaffst du es, dass Neon-20 genau bei <b>30 cm</b> landet?</p>';
+      return;
+    }
+    const p = document.createElement("p");
+    p.className = "sim-text-links";
+    p.style.margin = "0 0 10px";
+    p.innerHTML = f.frage;
+    const optionen = document.createElement("div");
+    optionen.className = "sim-quiz-optionen";
+    frageBox.append(p, optionen);
+    f.optionen.forEach((text, j) => {
+      const k = erstelleKnopf(optionen, "", () => {
+        if (gelandet < 15) { zeigeFest("Warte, bis genug Ionen gelandet sind – dann kannst du besser vergleichen."); return; }
+        const knoepfe = [...optionen.querySelectorAll("button")];
+        knoepfe.forEach(b => b.classList.remove("sim-falsch"));
+        if (j === f.richtig) {
+          knoepfe.forEach(b => { b.disabled = true; });
+          k.classList.add("sim-richtig");
+          zeigeFest("✅ <b>Richtig!</b> " + f.erkl, 9);
+          Sterne.vergeben(f.id);
+        } else {
+          k.classList.add("sim-falsch");
+          zeigeFest("❌ Schau noch einmal genau auf die Platte und die Zentimeter-Skala.", 4);
+        }
+      });
+      k.innerHTML = text;
+    });
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, breite, hoehe);
+    const plEnde = SPALT.x + PLATTE_LAENGE * PX;
+
+    // Analysefeld
+    ctx.fillStyle = "rgba(60,70,140,.18)";
+    ctx.fillRect(SPALT.x - 40, SPALT.y + 12, breite - SPALT.x + 30, hoehe - SPALT.y - 12);
+    zeichneFeldSymbole(ctx, SPALT.x - 40, SPALT.y + 12, breite - SPALT.x + 30, hoehe - SPALT.y - 12, 56, -1, "rgba(140,150,210,.45)");
+    schreibe(ctx, "Analysefeld ⊗  B = " + zahl(e.BA, 3) + " T", breite - 20, hoehe - 22, { ausrichtung: "right", groesse: 26, farbe: "#b8c0ff" });
+
+    // Wien-Filter (senkrecht)
+    ctx.fillStyle = "rgba(60,70,140,.25)";
+    ctx.fillRect(SPALT.x - 26, 52, 52, 128);
+    zeichneFeldSymbole(ctx, SPALT.x - 26, 52, 52, 128, 26, -1, "rgba(140,150,210,.5)", 5);
+    zeichnePlatte(ctx, SPALT.x - 36, 52, 10, 128, -1, SPALT.x - 52, 116);
+    zeichnePlatte(ctx, SPALT.x + 26, 52, 10, 128, 1, SPALT.x + 54, 116);
+    schreibe(ctx, "Wien-Filter", SPALT.x + 74, 74, { ausrichtung: "left", groesse: 26, farbe: "#dfe4ff" });
+    schreibe(ctx, "Schärfe: " + SCHAERFE[e.schaerfe].text, SPALT.x + 74, 108, { ausrichtung: "left", groesse: 24, farbe: "#b8c0ff" });
+    // Quelle
+    ctx.fillStyle = "#3a4168";
+    rundRechteck(ctx, SPALT.x - 40, 8, 80, 34, 8); ctx.fill();
+    schreibe(ctx, "Probe: " + PROBEN[e.probe].name, SPALT.x + 50, 25, { ausrichtung: "left", groesse: 26, farbe: FARBE.positiv });
+
+    // Platte mit Skala
+    ctx.fillStyle = "#c9d1ee";
+    ctx.fillRect(SPALT.x + 8, SPALT.y, plEnde - SPALT.x - 8, 10);
+    ctx.fillStyle = "#c9d1ee";
+    ctx.fillRect(SPALT.x - 40, SPALT.y, 32, 10);
+    for (let cm = 0; cm <= PLATTE_LAENGE * 100 + 0.01; cm++) {
+      const x = SPALT.x + cm / 100 * PX;
+      const lang = cm % 5 === 0;
+      ctx.strokeStyle = "#c9d1ee"; ctx.lineWidth = lang ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(x, SPALT.y + 10); ctx.lineTo(x, SPALT.y + (lang ? 24 : 16)); ctx.stroke();
+      if (cm % 10 === 0) schreibe(ctx, cm + " cm", x, SPALT.y + 44, { groesse: 24, farbe: "#c9d1ee" });
+    }
+    schreibe(ctx, "Platte", plEnde + 6, SPALT.y + 5, { ausrichtung: "left", groesse: 22, farbe: "#c9d1ee" });
+
+    // Treffer-Balken (oberhalb der Platte), dazu der graue Schatten der vorigen Probe
+    const balken = (karte, farbe) => {
+      let max = 0;
+      karte.forEach(n => { max = Math.max(max, n); });
+      const skala = Math.min(6, 140 / Math.max(1, max));
+      karte.forEach((n, bin) => {
+        const x = SPALT.x + bin * BIN * PX;
+        ctx.fillStyle = farbe;
+        ctx.fillRect(x, SPALT.y - n * skala, Math.max(2, BIN * PX), n * skala);
+      });
+    };
+    if (geist) {
+      balken(geist, "rgba(170,170,190,.45)");
+      schreibe(ctx, "grau: " + geistName, plEnde - 4, 40, { ausrichtung: "right", groesse: 24, farbe: "#aaaabe" });
+    }
+    balken(treffer, FARBE.positiv);
+
+    // Ionen
+    for (const ion of ionen) {
+      leuchtpunkt(ctx, ion.x, ion.y, 4.5, FARBE.positiv, 0.9);
+    }
+  }
+
+  // Bedienelemente
+  const probenAuswahl = erstelleAuswahl($("spektro-proben"), "Probe laden", [
+    { text: "🟠 Neon", wert: "neon" }, { text: "🟢 Chlor", wert: "chlor" }, { text: "❓ Rätselprobe X", wert: "raetsel" }
+  ], "neon", w => { leereTreffer(true); e.probe = w; zeigeFrage(); });
+  probenAuswahl.setze("neon");
+
+  const einstellung = (feld, faktor = 1) => w => { e[feld] = w * faktor; leereTreffer(false); };
+  erstelleRegler(st, { text: "Filter: Platten-Spannung", min: 20, max: 400, schritt: 5, wert: e.UF, format: w => w + " V", beiAenderung: einstellung("UF") });
+  erstelleRegler(st, { text: "Filter: Magnetfeld", min: 0.02, max: 0.2, schritt: 0.005, wert: e.BF, format: w => zahl(w, 3) + " T", beiAenderung: einstellung("BF") });
+  erstelleRegler(st, { text: "Analysefeld", min: 0.05, max: 0.25, schritt: 0.005, wert: e.BA, format: w => zahl(w, 3) + " T", beiAenderung: einstellung("BA") });
+  erstelleAuswahl(st, "Filter-Schärfe", SCHAERFE.map((s, i) => ({ text: s.text, wert: i })), 0, w => { e.schaerfe = w; leereTreffer(false); });
+  const k = document.createElement("div");
+  k.className = "sim-gruppe";
+  st.append(k);
+  erstelleKnopf(k, "🧹 Platte leeren", () => leereTreffer(false));
+
+  Sterne.meldeListeAn($("spektro-missionen"), [
+    ["s1", "Neon: die Sorten sauber trennen"],
+    ["s2", "Chlor: herausfinden, welche Sorte schwerer ist"],
+    ["s3", "Rätselprobe X: herausfinden, wie schwer sie im Vergleich zu Neon-20 ist"],
+    ["s4", "Neon-20 genau bei 30 cm landen lassen"]
+  ]);
+
+  zeigeFrage();
+  meldeSimulationAn({ elemente: [canvas], aktualisiere, zeichne });
+  pruefeMissionen();   // Messwerte und Hinweis sofort anzeigen (sonst springt die Seite beim ersten Zeichnen)
+}
+
+/* =====================================================================
+   TEIL 9: ZYKLOTRON-BAUTEILE ZUORDNEN
+   Erst Namen antippen, dann Nummer in der Zeichnung.
+   ===================================================================== */
+function starteBauteile() {
+  const svg = $("bauteile-svg");
+  const info = $("bauteile-info");
+  const box = $("bauteile-namen");
+  const NS = "http://www.w3.org/2000/svg";
+
+  const TEILE = {
+    duant: { name: "Duant (hohle D-Dose)", kurz: "Duant", erkl: "In den hohlen Dosen fliegt das Teilchen Halbkreise." },
+    spalt: { name: "Spalt", kurz: "Spalt", erkl: "Nur hier wird das Teilchen angeschubst und schneller." },
+    quelle: { name: "Teilchenquelle", kurz: "Quelle", erkl: "Hier, genau in der Mitte, startet jedes Teilchen." },
+    wechsel: { name: "Wechselspannungs-Quelle", kurz: "Wechselspannung", erkl: "Sie polt die Duanten im richtigen Takt um." },
+    magnet: { name: "Magnetfeld (⊙ aus dem Bild)", kurz: "Magnetfeld", erkl: "Es zwingt das Teilchen auf eine Kreisbahn." },
+    ausgang: { name: "Ausgang mit Ablenkplatte", kurz: "Ausgang", erkl: "Am Rand wird das schnelle Teilchen hinausgelenkt." }
+  };
+  // Wo die Beschriftung nach der richtigen Zuordnung erscheint
+  const BESCHRIFTUNG = {
+    duant: [300, 330, "middle"], spalt: [540, 40, "start"], quelle: [580, 250, "start"],
+    wechsel: [810, 440, "middle"], magnet: [95, 320, "middle"], ausgang: [795, 185, "start"]
+  };
+
+  let gewaehlt = null;
+  let geschafft = 0;
+  const knoepfe = {};
+  const ANZAHL = Object.keys(TEILE).length;
+
+  // Namen in zufälliger Reihenfolge
+  const reihenfolge = Object.keys(TEILE).sort(() => Math.random() - 0.5);
+  reihenfolge.forEach(id => {
+    knoepfe[id] = erstelleKnopf(box, TEILE[id].name, () => {
+      gewaehlt = id;
+      Object.values(knoepfe).forEach(k => k.classList.remove("sim-aktiv"));
+      knoepfe[id].classList.add("sim-aktiv");
+      setzeText(info, "„" + TEILE[id].name + "“ – und jetzt tippe auf die passende Nummer.");
+    });
+  });
+
+  svg.querySelectorAll(".sim-zuordnen-nummer").forEach(gruppe => {
+    const kreis = gruppe.querySelector("circle");
+    const pruefe = () => {
+      const richtigesTeil = gruppe.dataset.teil;
+      if (gruppe.dataset.fertig) return;
+      if (!gewaehlt) { setzeText(info, "Tippe zuerst auf einen <b>Namen</b> unter der Zeichnung."); return; }
+      if (gewaehlt === richtigesTeil) {
+        gruppe.dataset.fertig = "ja";
+        kreis.setAttribute("fill", "#1f6b46");
+        const [x, y, anker] = BESCHRIFTUNG[richtigesTeil];
+        const text = document.createElementNS(NS, "text");
+        Object.entries({ x, y, "font-size": 26, "font-family": "Arial", "font-weight": "bold", fill: "#7dff9e", "text-anchor": anker,
+          stroke: "#070b1c", "stroke-width": 5, "paint-order": "stroke" })
+          .forEach(([k, v]) => text.setAttribute(k, v));
+        text.textContent = TEILE[richtigesTeil].kurz;
+        svg.append(text);
+        knoepfe[richtigesTeil].disabled = true;
+        knoepfe[richtigesTeil].classList.remove("sim-aktiv");
+        knoepfe[richtigesTeil].classList.add("sim-richtig");
+        geschafft++;
+        gewaehlt = null;
+        if (geschafft === ANZAHL) {
+          setzeText(info, "🏆 <b>Alles richtig!</b> Du kennst jetzt jedes Bauteil des Zyklotrons.");
+          Sterne.vergeben("bauteile");
+        } else {
+          setzeText(info, "✅ Richtig! " + TEILE[richtigesTeil].erkl + " Noch " + (ANZAHL - geschafft) + " übrig.");
+        }
+      } else {
+        kreis.setAttribute("fill", "#7a2323");
+        setTimeout(() => { if (!gruppe.dataset.fertig) kreis.setAttribute("fill", "#2a2a5a"); }, 600);
+        setzeText(info, "❌ Nicht ganz. Tipp: " + TEILE[gewaehlt].erkl + " Wo könnte das sitzen?");
+      }
+    };
+    gruppe.addEventListener("click", pruefe);
+    gruppe.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pruefe(); } });
+  });
+}
+
+/* =====================================================================
+   TEIL 10: SIMULATION 5 – DIE ZYKLOTRON-WERKSTATT
+   Draufsicht. Die Bewegung in den Duanten wird exakt als Kreisbogen
+   gerechnet (nur Magnetfeld). Der Spalt liegt bei x = 0; dort bekommt das
+   Teilchen den Schubs q·U(t) der Wechselspannung U(t) = U0·cos(2π·f·t).
+   Echte Einheiten, Duanten-Radius 30 cm, starke Zeitlupe.
+   ===================================================================== */
+function starteZyklotron() {
+  const canvas = $("zyklo-canvas");
+  const { ctx, breite, hoehe } = bereiteCanvasVor(canvas);
+  const info = $("zyklo-info");
+  const st = $("zyklo-steuerung");
+
+  const C = { x: 275, y: 270 };          // Mitte des Zyklotrons auf dem Bildschirm
+  const R = 0.30;                         // Radius der Duanten in m
+  const R_PX = 235;
+  const PX = R_PX / R;                    // Pixel pro Meter
+  const SPALT_PX = 14;                    // gezeichnete Spaltbreite
+
+  const TEILCHEN = {
+    p: { name: "Proton", m: NATUR.mProton, q: NATUR.e, text: "+" },
+    d: { name: "Deuteron", m: NATUR.mDeuteron, q: NATUR.e, text: "+" },
+    a: { name: "Alpha-Teilchen", m: NATUR.mAlpha, q: 2 * NATUR.e, text: "2+" }
+  };
+
+  const w = { art: "p", B: 0.6, U: 50000, f: 0, turbo: false };
+  let autoBenutzt = false;
+  let lauf = null;
+  let fest = null;
+  const zeigeFest = (text, sek = 5) => { fest = { text, bis: performance.now() + sek * 1000 }; setzeText(info, text); };
+
+  const tl = () => TEILCHEN[w.art];
+  const fPassend = () => Physik.frequenz(tl().m, tl().q, w.B);
+  const T = () => Physik.umlaufzeit(tl().m, tl().q, w.B);
+
+  function starte() {
+    const t = tl();
+    const E0 = Physik.spaltSchubs(t.q, w.U, w.f, 0, 1);       // erster Schubs beim Start (t = 0)
+    lauf = {
+      z: { x: 0, y: 0, vx: Physik.tempoAusEnergie(t.m, E0), vy: 0 },
+      t: 0, n: 1, E: E0, Emax: E0, nBeiEmax: 1, status: "laeuft",
+      spur: [[C.x, C.y]], schubse: [{ t: 0, wert: 1 }], rausZeit: 0, gebremstGemeldet: false
+    };
+    fest = null;
+    setzeText(info, "▶ Das " + t.name + " startet in der Mitte. Beobachte die Spirale!");
+  }
+
+  function beende(status, text) {
+    lauf.status = status;
+    zeigeFest(text, 12);
+  }
+
+  function aktualisiere(dt) {
+    if (!lauf || lauf.status === "fertig" || lauf.status === "gebremst" || lauf.status === "haengt") return;
+    const t = tl();
+    const Tc = T();
+    const tau = dt * Tc / (w.turbo ? 0.22 : 1.0);           // echte Zeit, die in diesem Bild vergeht
+    const z = lauf.z;
+
+    if (lauf.status === "raus") {                          // fliegt geradeaus aus dem Zyklotron
+      lauf.rausZeit += dt;
+      z.x += z.vx * tau; z.y += z.vy * tau;
+      lauf.spur.push([C.x + z.x * PX, C.y - z.y * PX]);
+      if (lauf.rausZeit > 1.2) lauf.status = "fertig";
+      return;
+    }
+
+    const teile = Math.max(1, Math.ceil(2 * Math.PI * tau / Tc / 0.03));
+    for (let i = 0; i < teile; i++) {
+      const xAlt = z.x;
+      Physik.schrittMagnet(z, t.q, t.m, w.B, tau / teile);
+      lauf.t += tau / teile;
+      // Spur: neuen Punkt nur speichern, wenn er sich sichtbar bewegt hat
+      const sx = C.x + z.x * PX, sy = C.y - z.y * PX, letzter = lauf.spur[lauf.spur.length - 1];
+      if (Math.hypot(sx - letzter[0], sy - letzter[1]) > 1.5) lauf.spur.push([sx, sy]);
+      // Durch den Spalt geflogen? → Schubs von der Wechselspannung
+      if (xAlt !== 0 && Math.sign(xAlt) !== Math.sign(z.x)) {
+        const richtung = Math.sign(z.vx);
+        const dE = Physik.spaltSchubs(t.q, w.U, w.f, lauf.t, richtung);
+        lauf.schubse.push({ t: lauf.t, wert: dE / (t.q * w.U) });
+        if (lauf.schubse.length > 40) lauf.schubse.shift();
+        lauf.n++;
+        if (dE < 0 && !lauf.gebremstGemeldet) {
+          lauf.gebremstGemeldet = true;
+          if (Sterne.vergeben("z2")) zeigeFest("🛑 <b>Gebremst!</b> Die Spannung zeigte gerade in die falsche Richtung. Der Takt passt nicht zum Teilchen.", 6);
+        }
+        const neu = lauf.E + dE;
+        if (neu <= 0.05 * t.q * w.U) {
+          lauf.E = 0;
+          beende("gebremst", "🛑 Das Teilchen wurde ganz ausgebremst und bleibt im Spalt stecken. Der Takt war falsch – probier einen anderen!");
+          break;
+        }
+        lauf.E = neu;
+        const v = Physik.tempoAusEnergie(t.m, neu), alt = Math.hypot(z.vx, z.vy);
+        z.vx *= v / alt; z.vy *= v / alt;
+        if (neu > lauf.Emax * 1.0001) { lauf.Emax = neu; lauf.nBeiEmax = lauf.n; }
+        if (lauf.n - lauf.nBeiEmax > 40) {
+          beende("haengt", "⏱️ Seit 20 Runden wird das Teilchen nicht mehr schneller. Der Takt passt nicht genau. Stell ihn feiner ein!");
+          break;
+        }
+      }
+      if (Math.hypot(z.vx, z.vy) > 0.1 * NATUR.c) {
+        beende("fertig", "⚡ Schneller als 10 % der Lichtgeschwindigkeit – ab hier käme ein einfaches Zyklotron aus dem Takt.");
+        break;
+      }
+      // Rand erreicht?
+      if (Math.hypot(z.x, z.y) >= R) {
+        lauf.status = "raus";
+        const runden = (lauf.n - 1) / 2;
+        let text = "🏁 <b>Geschafft!</b> Das " + t.name + " verlässt das Zyklotron nach " + zahl(runden, 1) + " Runden mit " +
+          zahl(Physik.inElektronvolt(lauf.E) / 1e6, 2) + " MeV.";
+        if (w.art === "p") Sterne.vergeben("z1");
+        if (w.art === "a" && !autoBenutzt) { if (Sterne.vergeben("z3")) text += " Den Takt fürs Alpha-Teilchen hast du selbst gefunden! 🏆"; }
+        if (runden >= 1 && runden < 5) { if (Sterne.vergeben("z4")) text += " Weniger als 5 Runden – Rekord! 🚀"; }
+        zeigeFest(text, 12);
+        break;
+      }
+    }
+    lauf.spur.push([C.x + z.x * PX, C.y - z.y * PX]);
+    if (lauf.spur.length > 20000) lauf.spur.shift();
+    if (lauf.status === "laeuft" && !(fest && performance.now() < fest.bis)) {
+      setzeText(info, "Runde " + Math.floor((lauf.n - 1) / 2 + 1) + " … " + (w.turbo ? "⏩ Turbo an." : "Tipp: Mit ⏩ Turbo geht es schneller."));
+    }
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, breite, hoehe);
+    const t = tl();
+    const zeit = lauf ? lauf.t : 0;
+    const spannung = Math.cos(2 * Math.PI * w.f * zeit);     // −1 … +1 (relativ zu U0)
+
+    // Duanten (eingefärbt nach ihrer Ladung: links + wenn spannung > 0)
+    const farbeDuant = vz => vz > 0 ? "rgba(255,107,107," + (0.12 + 0.3 * Math.abs(spannung)) + ")"
+                                    : "rgba(107,184,255," + (0.12 + 0.3 * Math.abs(spannung)) + ")";
+    [[-1, spannung], [1, -spannung]].forEach(([seite, vz]) => {
+      const x0 = C.x + seite * SPALT_PX / 2;
+      ctx.beginPath();
+      ctx.moveTo(x0, C.y - R_PX);
+      ctx.arc(x0, C.y, R_PX, -Math.PI / 2, Math.PI / 2, seite < 0);
+      ctx.closePath();
+      ctx.fillStyle = farbeDuant(vz);
+      ctx.fill();
+      ctx.strokeStyle = "#c9d1ee"; ctx.lineWidth = 4; ctx.stroke();
+      schreibe(ctx, vz > 0 ? "+" : "−", C.x + seite * R_PX * 0.62, C.y - R_PX * 0.55, { groesse: 44, farbe: vz > 0 ? FARBE.plus : FARBE.minus });
+    });
+    // Magnetfeld-Symbole
+    ctx.save();
+    ctx.beginPath(); ctx.arc(C.x, C.y, R_PX, 0, Math.PI * 2); ctx.clip();
+    zeichneFeldSymbole(ctx, C.x - R_PX, C.y - R_PX, 2 * R_PX, 2 * R_PX, 58, 1, "rgba(200,205,240,.28)", 6);
+    ctx.restore();
+    // Schubs-Richtung im Spalt (für positive Teilchen)
+    const pfeilLaenge = 26 * Math.abs(spannung);
+    if (pfeilLaenge > 4) {
+      const s = Math.sign(spannung);
+      [-150, 150].forEach(dy => pfeil(ctx, C.x - s * pfeilLaenge / 2, C.y + dy, C.x + s * pfeilLaenge / 2, C.y + dy, FARBE.gelb, 3, 10));
+    }
+    schreibe(ctx, "⊙ Magnetfeld " + zahl(w.B, 2) + " T", 12, 24, { ausrichtung: "left", groesse: 24, farbe: "#b8c0ff" });
+
+    // Spur
+    if (lauf && lauf.spur.length > 1) {
+      ctx.strokeStyle = "rgba(255,179,71,.85)";
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      lauf.spur.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.stroke();
+      const [px, py] = lauf.spur[lauf.spur.length - 1];
+      if (lauf.status !== "fertig") zeichneTeilchen(ctx, px, py, 11, 1, t.text);
+    }
+    // Quelle
+    ctx.fillStyle = "#ffd84a";
+    ctx.beginPath(); ctx.arc(C.x, C.y, 5, 0, Math.PI * 2); ctx.fill();
+
+    // ---------- Messwerte unter dem Bild ----------
+    const E = lauf ? lauf.E : 0;
+    const v = Physik.tempoAusEnergie(t.m, E);
+    const r = lauf ? Math.hypot(lauf.z.x, lauf.z.y) : 0;
+    setzeText($("zyklo-messwerte"),
+      "<span>Teilchen: <b>" + t.name + "</b></span>" +
+      "<span>Runden: <b>" + (lauf ? zahl((lauf.n - 1) / 2, 1) : "0") + "</b></span>" +
+      "<span>Energie: <b>" + zahl(Physik.inElektronvolt(E) / 1e6, 2) + " MeV</b></span>" +
+      "<span>Tempo: <b>" + zahl(v / NATUR.c * 100, 1) + " % der Lichtgeschwindigkeit</b></span>" +
+      "<span>Abstand zur Mitte: <b>" + zahl(Math.min(r, R) * 100, 1) + " cm</b></span>" +
+      "<span>Zeit pro Runde: <b>" + zahl(T() * 1e9, 0) + " ns</b> (milliardstel Sekunden)</span>" +
+      "<span>Takt: <b>" + zahl(w.f / 1e6, 2) + " MHz</b></span>");
+
+    // ---------- Anzeige rechts: Schubs und Wechselspannung ----------
+    const ax = 555, ay = 14, ab = 335;
+    ctx.fillStyle = "rgba(0,0,0,.5)";
+    rundRechteck(ctx, ax, ay, ab, hoehe - 28, 14); ctx.fill();
+
+    // Schubs-Anzeige
+    const by = ay + 50;
+    schreibe(ctx, "Letzter Schubs", ax + ab / 2, by - 14, { groesse: 26, farbe: "#c9d1ee" });
+    schreibe(ctx, "im Spalt:", ax + ab / 2, by + 18, { groesse: 26, farbe: "#c9d1ee" });
+    const bx = ax + 20, bb = ab - 40, bh = 34, bm = bx + bb / 2, bt = by + 44;
+    ctx.fillStyle = "#1c1c33"; ctx.fillRect(bx, bt, bb, bh);
+    const letzter = lauf && lauf.schubse.length ? lauf.schubse[lauf.schubse.length - 1].wert : 0;
+    ctx.fillStyle = letzter >= 0 ? "#3ccf7a" : "#ff6b6b";
+    ctx.fillRect(letzter >= 0 ? bm : bm + letzter * bb / 2, bt, Math.abs(letzter) * bb / 2, bh);
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bm, bt - 6); ctx.lineTo(bm, bt + bh + 6); ctx.stroke();
+    schreibe(ctx, "◀ bremst", bx, bt + bh + 26, { ausrichtung: "left", groesse: 22, farbe: "#ff8a8a" });
+    schreibe(ctx, "schiebt ▶", bx + bb, bt + bh + 26, { ausrichtung: "right", groesse: 22, farbe: "#7dff9e" });
+
+    // Mini-Diagramm der Wechselspannung mit den Schubs-Zeitpunkten
+    const gy = 390, gh = 110, gx = ax + 16, gb = ab - 32;
+    schreibe(ctx, "Wechselspannung", ax + ab / 2, 228, { groesse: 26, farbe: "#c9d1ee" });
+    schreibe(ctx, "(● = Schubs im Spalt)", ax + ab / 2, 260, { groesse: 21, fett: false, farbe: "#c9d1ee" });
+    ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + gb, gy); ctx.stroke();
+    const Tc = T(), t1 = zeit, t0 = t1 - 3 * Tc;
+    ctx.strokeStyle = "#ffd84a"; ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const tt = t0 + 3 * Tc * i / 120;
+      const y = gy - gh / 2 * Math.cos(2 * Math.PI * w.f * tt);
+      i ? ctx.lineTo(gx + gb * i / 120, y) : ctx.moveTo(gx, y);
+    }
+    ctx.stroke();
+    if (lauf) lauf.schubse.forEach(s => {
+      if (s.t < t0) return;
+      const x = gx + gb * (s.t - t0) / (3 * Tc);
+      ctx.fillStyle = s.wert >= 0 ? "#3ccf7a" : "#ff6b6b";
+      ctx.beginPath(); ctx.arc(x, gy - gh / 2 * Math.cos(2 * Math.PI * w.f * s.t), 9, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  // ---------- Bedienelemente ----------
+  const auswahl = erstelleAuswahl(st, "Teilchen", [
+    { text: "Proton", wert: "p" }, { text: "Deuteron", wert: "d" }, { text: "Alpha-Teilchen", wert: "a" }
+  ], w.art, art => {
+    w.art = art; autoBenutzt = false; lauf = null; fest = null;
+    setzeText(info, TEILCHEN[art].name + " gewählt. Passt der Takt noch? Drück auf ▶ Start!");
+  });
+  const rB = erstelleRegler(st, { text: "Magnetfeld", min: 0.2, max: 1.0, schritt: 0.05, wert: w.B, format: x => zahl(x, 2) + " T",
+    beiAenderung: x => { w.B = x; lauf = null; fest = null; setzeText(info, "Magnetfeld geändert. Drück auf ▶ Start!"); } });
+  const rU = erstelleRegler(st, { text: "Spannung im Spalt", min: 10, max: 100, schritt: 5, wert: w.U / 1000, format: x => x + " kV",
+    beiAenderung: x => { w.U = x * 1000; } });
+  const rF = erstelleRegler(st, { text: "Takt (Frequenz)", min: 1, max: 16, schritt: 0.05, wert: 9, format: x => zahl(x, 2) + " MHz",
+    beiAenderung: x => { w.f = x * 1e6; } });
+  const knoepfe = document.createElement("div");
+  knoepfe.className = "sim-gruppe";
+  st.append(knoepfe);
+  erstelleKnopf(knoepfe, "▶ Start", starte, "sim-gross");
+  erstelleKnopf(knoepfe, "🎯 Takt automatisch", () => {
+    w.f = fPassend();
+    rF.setze(Math.round(w.f / 1e6 / 0.05) * 0.05);
+    autoBenutzt = true;
+    zeigeFest("🎯 Der Takt passt jetzt genau: " + zahl(w.f / 1e6, 2) + " MHz für das " + tl().name + " bei " + zahl(w.B, 2) + " T.", 4);
+  });
+  const turbo = erstelleKnopf(knoepfe, "⏩ Turbo", () => {
+    w.turbo = !w.turbo;
+    turbo.classList.toggle("sim-aktiv", w.turbo);
+    turbo.setAttribute("aria-pressed", w.turbo ? "true" : "false");
+  });
+
+  Sterne.meldeListeAn($("zyklo-missionen"), [
+    ["z1", "Bring ein <b>Proton</b> bis zum Rand"],
+    ["z2", "Takt-Labor: Stell den Takt so falsch ein, dass das Teilchen <b>gebremst</b> wird"],
+    ["z3", "Bring ein <b>Alpha-Teilchen</b> zum Rand – <b>ohne</b> den Knopf „Takt automatisch“"],
+    ["z4", "Schaff es mit <b>weniger als 5 Runden</b> bis zum Rand (aber mindestens 1 ganze Runde)"]
+  ]);
+
+  // Start: Proton mit passendem Takt (zählt nicht als Hilfe für das Alpha-Teilchen)
+  w.f = fPassend();
+  rF.setze(Math.round(w.f / 1e6 / 0.05) * 0.05);
+  setzeText(info, "Drück auf ▶ Start! Der Takt ist schon passend für ein Proton eingestellt.");
+  meldeSimulationAn({ elemente: [canvas], aktualisiere, zeichne });
+  return { auswahl, rB, rU, rF };
+}
+
+/* =====================================================================
+   TEIL 11: ERST RATEN, DANN TESTEN
+   Ein zweites, eigenes Fadenstrahlrohr nur für die Vorhersagen.
+   ===================================================================== */
+function starteVorhersage() {
+  const frageEl = $("vorhersage-frage");
+  const optEl = $("vorhersage-optionen");
+  const info = $("vorhersage-info");
+  const st = $("vorhersage-steuerung");
+  const nummer = $("vorhersage-nummer");
+
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 600;
+  c.setAttribute("aria-label", "Fadenstrahlrohr für die Vorhersagen");
+  const status = document.createElement("p");
+  status.className = "sim-fortschritt";
+  frageEl.before(c, status);
+  const rohr = erstelleFadenrohr(c);
+  c.style.maxWidth = "640px";
+
+  const AN = { UH: 5, umgepolt: false };
+  const FRAGEN = [
+    { frage: "Der Spulenstrom wird von 1,0 A auf <b>2,0 A verdoppelt</b>. Was passiert mit dem Kreis?",
+      vorher: { ...AN, UB: 250, I: 1.0 }, nachher: { I: 2.0 },
+      optionen: ["Er wird doppelt so groß.", "Er wird halb so groß.", "Er bleibt gleich groß."], richtig: 1,
+      erkl: "Doppelter Strom macht ein doppelt so starkes Magnetfeld. Das lenkt doppelt so stark – der Kreis schrumpft auf die Hälfte." },
+    { frage: "Die Beschleunigungsspannung steigt von 70 V auf <b>280 V</b> – also aufs Vierfache. Wie groß wird der Kreis?",
+      vorher: { ...AN, UB: 70, I: 1.6 }, nachher: { UB: 280 },
+      optionen: ["Viermal so groß", "Doppelt so groß", "Halb so groß"], richtig: 1,
+      erkl: "Vierfache Spannung macht die Elektronen nur doppelt so schnell. Darum wird der Kreis doppelt so groß – nicht viermal." },
+    { frage: "Jetzt wird der Strom in den Spulen <b>ganz ausgeschaltet</b>. Was macht der Strahl?",
+      vorher: { ...AN, UB: 220, I: 1.4 }, nachher: { I: 0 },
+      optionen: ["Er fliegt geradeaus.", "Er verschwindet.", "Er fliegt einen noch kleineren Kreis."], richtig: 0,
+      erkl: "Ohne Spulenstrom gibt es kein Magnetfeld. Nichts lenkt die Elektronen ab – sie fliegen geradeaus bis ans Glas." },
+    { frage: "Der Strom fließt jetzt <b>andersherum</b> durch die Spulen (umgepolt). Was passiert?",
+      vorher: { ...AN, UB: 220, I: 1.4 }, nachher: { umgepolt: true },
+      optionen: ["Nichts ändert sich.", "Der Strahl biegt zur anderen Seite ab.", "Der Strahl wird heller."], richtig: 1,
+      erkl: "Das Magnetfeld zeigt nun in die andere Richtung. Darum schubst es die Elektronen zur anderen Seite – hier nach unten ans Glas." }
+  ];
+
+  let nr = 0;
+  let timer = null;
+
+  function zeigeStart() {
+    rohr.setze({ ...AN, UB: 220, I: 1.4 });
+    nummer.textContent = "";
+    status.textContent = "";
+    frageEl.innerHTML = "Bereit für 4 knifflige Vorhersagen?";
+    optEl.innerHTML = "";
+    setzeText(info, "Die Regler dieses Fadenstrahlrohrs werden automatisch eingestellt.");
+    st.innerHTML = "";
+    erstelleKnopf(st, "Los geht's ▶", () => zeigeFrage(0), "sim-gross");
+  }
+
+  function zeigeFrage(i) {
+    clearTimeout(timer);
+    nr = i;
+    const f = FRAGEN[i];
+    rohr.setze({ ...f.vorher });
+    nummer.textContent = "Vorhersage " + (i + 1) + " von " + FRAGEN.length;
+    status.innerHTML = "🔍 <b>Vorher</b> – so sieht es jetzt aus.";
+    frageEl.innerHTML = f.frage;
+    optEl.innerHTML = "";
+    st.innerHTML = "";
+    setzeText(info, "Was glaubst du? Wähle eine Antwort.");
+    f.optionen.forEach((text, j) => erstelleKnopf(optEl, text, () => antworte(j)));
+  }
+
+  function antworte(j) {
+    const f = FRAGEN[nr];
+    const knoepfe = [...optEl.querySelectorAll("button")];
+    knoepfe.forEach(k => { k.disabled = true; });
+    knoepfe[j].classList.add("sim-aktiv");
+    setzeText(info, "Deine Vermutung ist notiert. Jetzt testen wir … 🧪");
+    timer = setTimeout(() => {
+      rohr.setze(f.nachher);
+      status.innerHTML = "🧪 <b>Nachher</b> – das passiert wirklich!";
+      const richtig = j === f.richtig;
+      knoepfe[j].classList.remove("sim-aktiv");
+      knoepfe[f.richtig].classList.add("sim-richtig");
+      if (!richtig) knoepfe[j].classList.add("sim-falsch");
+      setzeText(info, (richtig ? "🎉 <b>Richtig vermutet!</b> " : "🤔 <b>Gute Idee, aber es kommt anders.</b> ") + f.erkl);
+      if (richtig) Sterne.vergeben("v" + (nr + 1));
+      st.innerHTML = "";
+      if (!richtig) erstelleKnopf(st, "↺ Nochmal versuchen", () => zeigeFrage(nr));
+      if (nr < FRAGEN.length - 1) erstelleKnopf(st, "Nächste Vorhersage ▶", () => zeigeFrage(nr + 1), "sim-gross");
+      else erstelleKnopf(st, "Von vorn ↺", zeigeStart, "sim-gross");
+    }, 1400);
+  }
+
+  zeigeStart();
+  meldeSimulationAn({ elemente: [c], aktualisiere: () => {}, zeichne: () => rohr.zeichne(1 / 60) });
+}
+
+
+/* =====================================================================
+   TEIL 12: JE–DESTO-BAUKASTEN
+   ===================================================================== */
+function starteJeDesto() {
+  const box = $("jedesto-saetze");
+  const info = $("jedesto-info");
+  const SAETZE = [
+    ["Je stärker das Magnetfeld, desto", ["größer", "kleiner"], 1, "wird der Kreis."],
+    ["Je schneller das Teilchen, desto", ["größer", "kleiner"], 0, "wird der Kreis."],
+    ["Je schwerer das Ion im Massenspektrometer, desto", ["näher", "weiter weg"], 1, "landet es auf der Platte."],
+    ["Je mehr Strom durch die Helmholtz-Spulen fließt, desto", ["größer", "kleiner"], 1, "wird der Elektronenkreis."],
+    ["Je öfter das Teilchen im Zyklotron durch den Spalt fliegt, desto", ["schneller", "langsamer"], 0, "wird es."]
+  ];
+  const auswahlen = SAETZE.map(([anfang, woerter, , ende], i) => {
+    const p = document.createElement("p");
+    p.className = "sim-satz";
+    const marke = document.createElement("span");
+    const sel = document.createElement("select");
+    sel.setAttribute("aria-label", "Lücke in Satz " + (i + 1));
+    sel.innerHTML = '<option value="">… ?</option>' + woerter.map((w, j) => '<option value="' + j + '">' + w + "</option>").join("");
+    p.append(marke, anfang + " ", sel, " " + ende);
+    box.append(p);
+    return { sel, marke };
+  });
+
+  $("jedesto-pruefen").addEventListener("click", () => {
+    let richtig = 0;
+    auswahlen.forEach(({ sel, marke }, i) => {
+      const ok = sel.value !== "" && Number(sel.value) === SAETZE[i][2];
+      marke.textContent = sel.value === "" ? "❔ " : ok ? "✅ " : "❌ ";
+      if (ok) richtig++;
+    });
+    if (richtig === SAETZE.length) {
+      setzeText(info, "🏆 <b>Alle " + richtig + " Sätze stimmen!</b> Damit hast du die wichtigsten Regeln der Kreisbahnen im Kopf.");
+      Sterne.vergeben("jedesto");
+    } else {
+      setzeText(info, richtig + " von " + SAETZE.length + " richtig. Schau dir die ❌ noch einmal an – die Simulationen helfen dir!");
+    }
+  });
+}
+
+
+/* =====================================================================
+   TEIL 13: QUIZ
+   ===================================================================== */
+function starteQuiz() {
+  const FRAGEN = [
+    { f: "Ein geladenes Teilchen liegt still in einem Magnetfeld. Was passiert?",
+      o: ["Es fängt an, im Kreis zu fliegen.", "Nichts – es spürt keinen Schubs.", "Es wird zum Nordpol gezogen."], r: 1,
+      e: "Das Magnetfeld schubst nur Ladungen, die sich bewegen. Ein stillstehendes Teilchen merkt nichts." },
+    { f: "In welche Richtung zeigt der Schubs des Magnetfelds auf ein fliegendes Teilchen?",
+      o: ["Immer nach vorn", "Immer nach hinten", "Immer quer zur Flugrichtung"], r: 2,
+      e: "Die Lorentzkraft steht immer quer zur Flugrichtung. Darum lenkt sie nur und bremst oder beschleunigt nicht." },
+    { f: "Warum wird ein Teilchen im Magnetfeld nicht schneller?",
+      o: ["Weil der Schubs immer zur Seite zeigt.", "Weil Magnetfelder Teilchen festhalten.", "Weil es im Vakuum fliegt."], r: 0,
+      e: "Ein Schubs zur Seite ändert nur die Richtung. Das Tempo bleibt gleich – deshalb wird die Bahn ein Kreis." },
+    { f: "Das Magnetfeld wird doppelt so stark. Der Kreis wird …",
+      o: ["… doppelt so groß.", "… halb so groß.", "… gleich groß."], r: 1,
+      e: "Ein stärkeres Feld lenkt stärker. Doppeltes Feld bedeutet halben Radius." },
+    { f: "Warum sieht man den Elektronenstrahl im Fadenstrahlrohr?",
+      o: ["Elektronen sind grün.", "Die Elektronen stoßen Gasteilchen an, und die leuchten.", "Die Glaskugel leuchtet von selbst."], r: 1,
+      e: "In der Kugel ist ein Hauch Gas. Wo die Elektronen Gasteilchen treffen, leuchten diese kurz auf." },
+    { f: "Welche Teilchen lässt ein Wien-Filter durch?",
+      o: ["Nur die schwersten", "Nur die mit einem ganz bestimmten Tempo", "Alle negativen"], r: 1,
+      e: "Nur bei einem Tempo sind elektrischer Schubs und Magnet-Schubs gleich stark. Nur diese Teilchen fliegen geradeaus durchs Loch." },
+    { f: "Zwei Ionen sind gleich schnell und gleich geladen. Das schwerere landet im Massenspektrometer …",
+      o: ["… weiter weg vom Spalt.", "… näher am Spalt.", "… genau an derselben Stelle."], r: 0,
+      e: "Schwere Ionen lassen sich schwerer ablenken. Sie fliegen einen größeren Halbkreis und landen weiter weg." },
+    { f: "Was sind Isotope?",
+      o: ["Atome, die elektrisch geladen sind", "Atome desselben Stoffs, die unterschiedlich schwer sind", "Teilchen aus dem Zyklotron"], r: 1,
+      e: "Isotope gehören zum selben Stoff, haben aber unterschiedlich viele Bausteine im Kern – zum Beispiel Neon-20 und Neon-22." },
+    { f: "Wo wird ein Teilchen im Zyklotron schneller?",
+      o: ["In den Duanten", "Im Spalt zwischen den Duanten", "Im Magneten"], r: 1,
+      e: "Nur im Spalt wirkt die Spannung und schubst an. In den Duanten lenkt nur der Magnet." },
+    { f: "Warum darf der Takt der Wechselspannung im Zyklotron immer gleich bleiben?",
+      o: ["Weil jede Runde gleich lange dauert, egal wie schnell das Teilchen ist.", "Weil das Teilchen immer gleich schnell bleibt.", "Weil der Spalt immer breiter wird."], r: 0,
+      e: "Schnellere Teilchen fliegen größere Kreise – und brauchen dafür genau gleich lange. Darum passt der Takt immer." }
+  ];
+
+  const frageEl = $("quiz-frage"), optEl = $("quiz-optionen"), info = $("quiz-info"),
+        st = $("quiz-steuerung"), fortschritt = $("quiz-fortschritt");
+  let nr = 0, punkte = 0;
+
+  function zeige() {
+    if (nr >= FRAGEN.length) return ende();
+    const q = FRAGEN[nr];
+    fortschritt.textContent = "Frage " + (nr + 1) + " von " + FRAGEN.length + " · Punkte: " + punkte;
+    frageEl.textContent = q.f;
+    optEl.innerHTML = "";
+    st.innerHTML = "";
+    setzeText(info, "");
+    q.o.forEach((text, j) => erstelleKnopf(optEl, text, () => antworte(j)));
+  }
+
+  function antworte(j) {
+    const q = FRAGEN[nr];
+    const knoepfe = [...optEl.querySelectorAll("button")];
+    knoepfe.forEach(k => { k.disabled = true; });
+    knoepfe[q.r].classList.add("sim-richtig");
+    const richtig = j === q.r;
+    if (richtig) punkte++;
+    else knoepfe[j].classList.add("sim-falsch");
+    fortschritt.textContent = "Frage " + (nr + 1) + " von " + FRAGEN.length + " · Punkte: " + punkte;
+    setzeText(info, (richtig ? "✅ <b>Richtig!</b> " : "❌ <b>Leider nicht.</b> ") + q.e);
+    erstelleKnopf(st, nr < FRAGEN.length - 1 ? "Weiter ▶" : "Ergebnis ansehen ▶", () => { nr++; zeige(); }, "sim-gross");
+  }
+
+  function ende() {
+    fortschritt.textContent = "Fertig!";
+    optEl.innerHTML = "";
+    let urteil = "Schau dir die Simulationen noch einmal an und versuch es nochmal!";
+    if (punkte >= 8) urteil = "Super! Du bist ein echter Kreisbahn-Profi! 🏆";
+    else if (punkte >= 5) urteil = "Gut gemacht! Mit ein bisschen Üben schaffst du alle.";
+    frageEl.innerHTML = "Du hast <b>" + punkte + " von " + FRAGEN.length + "</b> Punkten.";
+    setzeText(info, urteil);
+    if (punkte >= 8) Sterne.vergeben("quiz");
+    st.innerHTML = "";
+    erstelleKnopf(st, "↺ Nochmal spielen", () => { nr = 0; punkte = 0; zeige(); }, "sim-gross");
+  }
+
+  zeige();
+}
+/* =====================================================================
+   TEIL 14: NAVIGATION
+   Die Einträge in der Leiste oben sind <div>s. Hier bekommen sie ihr
+   Klick-Verhalten. Das Dropdown öffnet sich auch per Antippen.
+   ===================================================================== */
+function starteNavigation() {
+  const nav = document.querySelector("nav");
+  const karte = document.querySelector(".card");
+  const dropdown = $("nav-dropdown");
+  const inhalt = $("nav-dropdown-inhalt");
+
+  function springeZu(id) {
+    const ziel = $(id);
+    if (!ziel) return;
+    const y = ziel.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 12;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  }
+
+  const schliesse = () => { inhalt.style.display = ""; dropdown.setAttribute("aria-expanded", "false"); };
+
+  document.querySelectorAll("[data-ziel]").forEach(el => {
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      springeZu(el.dataset.ziel);
+      schliesse();
+    });
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+    });
+  });
+
+  // Dropdown per Klick/Tippen öffnen und schließen (für Tablets ohne Maus)
+  dropdown.addEventListener("click", e => {
+    e.stopPropagation();
+    const offen = inhalt.style.display === "block";
+    if (offen) schliesse();
+    else { inhalt.style.display = "block"; dropdown.setAttribute("aria-expanded", "true"); }
+  });
+  dropdown.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dropdown.click(); }
+    if (e.key === "Escape") schliesse();
+  });
+  document.addEventListener("click", schliesse);
+
+  // Die Leiste ist "fixed". Wird sie auf schmalen Bildschirmen zweizeilig,
+  // darf sie die Überschrift nicht verdecken.
+  function platzSchaffen() {
+    document.body.style.paddingTop = "";
+    const ueberlappung = nav.offsetHeight - karte.getBoundingClientRect().top - window.scrollY + 8;
+    if (ueberlappung > 0) document.body.style.paddingTop = ueberlappung + "px";
+  }
+  platzSchaffen();
+  window.addEventListener("resize", platzSchaffen);
+}
+
+
+
+
+/* =====================================================================
+   TEIL 15: START
+   ===================================================================== */
+function starteAlles() {
+  Sterne.laden();
+  starteNavigation();
+  starteMagnetLabor();
+  starteFadenstrahlrohr();
+  starteWienFilter();
+  starteMassenspektrometer();
+  starteBauteile();
+  starteZyklotron();
+  starteVorhersage();
+  starteJeDesto();
+  starteQuiz();
+  $("sterne-reset").addEventListener("click", () => {
+    if (Sterne.erreicht.size === 0) return;
+    Sterne.zuruecksetzen();
+    zeigeToast("Alle Sterne wurden zurückgesetzt.");
+  });
+  Sterne.anzeigen();
+  requestAnimationFrame(schleife);
+}
+
+starteAlles();
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,851 @@
+/* =========================================================
+   Ergänzungen für die Photoeffekt-Lernseite (9 Schritte)
+   Neue Klassen, im gleichen dunklen Stil wie test.css
+   Diese Datei setzt test.css voraus und wird zusätzlich
+   danach eingebunden:
+   <link rel="stylesheet" href="test.css">
+   <link rel="stylesheet" href="photoeffekt-erweiterung.css">
+   ========================================================= */
+
+/* Navigationsleiste am FUSS der Seite (überschreibt top:0 aus test.css) */
+nav {
+  top: auto;
+  bottom: 0;
+  overflow-x: auto;
+  z-index: 100;
+  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.6);
+}
+
+nav a.element {
+  display: block;
+  text-decoration: none;
+}
+
+nav .element {
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+nav .element.active-step {
+  background-color: #660066;
+  box-shadow: inset 0 0 15px #ff66ff;
+}
+
+body {
+  padding-bottom: 90px; /* Platz für die fixierte Leiste unten */
+}
+
+.eyebrow {
+  font-family: Arial;
+  font-size: 16px;
+  opacity: 0.6;
+  margin-bottom: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.tab-button {
+  background-color: #333344;
+  color: #ffffff;
+  border: 2px solid #666666;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 19px;
+  cursor: pointer;
+  font-family: Arial;
+}
+
+.tab-button:hover {
+  background-color: #444466;
+}
+
+.tab-button.active {
+  background-color: #660066;
+  border-color: #ff66ff;
+  box-shadow: 0 0 15px #ff66ff;
+}
+
+.tab-content {
+  display: none;
+  text-align: left;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.info-box {
+  font-size: 20px;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-top: 15px;
+  font-family: Arial;
+  text-align: left;
+  line-height: 1.5em;
+}
+
+.info-box.success {
+  background-color: rgba(74, 222, 128, 0.12);
+  border: 2px solid #4ade80;
+  color: #bdf3cf;
+}
+
+.info-box.danger {
+  background-color: rgba(248, 113, 113, 0.12);
+  border: 2px solid #f87171;
+  color: #f9c8c8;
+}
+
+.info-box.warning {
+  background-color: rgba(250, 204, 21, 0.12);
+  border: 2px solid #facc15;
+  color: #f7ecb5;
+}
+
+.compare-container {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: left;
+  margin-top: 20px;
+}
+
+.compare-box {
+  flex: 1;
+  min-width: 260px;
+  border-radius: 14px;
+  padding: 20px 24px;
+  font-family: Arial;
+  font-size: 19px;
+}
+
+.compare-box.danger {
+  background-color: rgba(248, 113, 113, 0.08);
+  border: 2px solid #f87171;
+}
+
+.compare-box.success {
+  background-color: rgba(74, 222, 128, 0.08);
+  border: 2px solid #4ade80;
+}
+
+.compare-box h3 {
+  margin-top: 0;
+  font-family: Arial;
+}
+
+.compare-box ul {
+  padding-left: 20px;
+  text-align: left;
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin: 20px 0;
+  font-family: Arial;
+}
+
+.slider-row label {
+  font-size: 19px;
+}
+
+.slider-row input[type="range"] {
+  width: 85%;
+  max-width: 480px;
+  accent-color: #ff66ff;
+}
+
+.value-readout {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffcc00;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-family: Arial;
+  margin: 4px;
+}
+
+.badge-uv {
+  background-color: #7c3aed;
+  color: white;
+}
+
+.badge-ir {
+  background-color: #888888;
+  color: white;
+}
+
+.sim-svg-container {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.sim-svg-container svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Arial;
+  font-size: 17px;
+  margin-top: 20px;
+}
+
+.data-table th, .data-table td {
+  border: 1px solid #666666;
+  padding: 10px;
+  text-align: center;
+}
+
+.data-table th {
+  background-color: #333344;
+  cursor: pointer;
+  user-select: none;
+}
+
+.data-table tbody tr:nth-child(even) {
+  background-color: rgba(255,255,255,0.05);
+}
+
+.checklist {
+  list-style: none;
+  padding: 0;
+  text-align: left;
+  font-family: Arial;
+  font-size: 21px;
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+.checklist li {
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  background-color: rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.checklist li.checked {
+  background-color: rgba(74, 222, 128, 0.12);
+  border-color: #4ade80;
+}
+
+.checklist input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.btn {
+  background-color: #660066;
+  color: white;
+  border: 2px solid #ff66ff;
+  border-radius: 10px;
+  padding: 13px 28px;
+  font-size: 20px;
+  cursor: pointer;
+  font-family: Arial;
+  margin: 8px;
+}
+
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background-color: #880088;
+  box-shadow: 0 0 15px #ff66ff;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 40px;
+  gap: 10px;
+}
+
+select {
+  font-size: 19px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #222233;
+  color: white;
+  border: 2px solid #666666;
+  font-family: Arial;
+}
+
+.material-info {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.material-stat {
+  background-color: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 14px;
+  padding: 18px 24px;
+  min-width: 170px;
+}
+
+.material-stat .label {
+  font-size: 15px;
+  opacity: 0.7;
+  font-family: Arial;
+}
+
+.material-stat .value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #ffcc00;
+}
+
+.timeline {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 30px;
+  text-align: left;
+  font-family: Arial;
+}
+
+.timeline-item {
+  flex: 1;
+  min-width: 220px;
+  border-left: 3px solid #ff66ff;
+  padding-left: 16px;
+}
+
+.timeline-year {
+  font-size: 22px;
+  font-weight: bold;
+  color: #ff66ff;
+}
+
+.electron-stage {
+  position: relative;
+  height: 160px;
+  background-color: #050505;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 20px;
+}
+
+.electron-plate {
+  position: absolute;
+  left: 30px;
+  top: 20px;
+  bottom: 20px;
+  width: 18px;
+  background-color: #999999;
+  border-radius: 3px;
+}
+
+.electron-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #ffe066;
+  box-shadow: 0 0 10px #ffe066;
+  top: 50%;
+  animation: flyAway 1.1s linear forwards;
+}
+
+@keyframes flyAway {
+  from { left: 55px; opacity: 1; transform: translateY(0); }
+  to   { left: 92%; opacity: 0; transform: translateY(var(--drift, 0px)); }
+}
+
+.light-label {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-family: Arial;
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.light-label.uv { background-color: #7c3aed; color: white; }
+.light-label.visible { background-color: #22c55e; color: black; }
+
+.results {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-family: Arial, sans-serif;
+  margin-top: 12px;
+  justify-content: center;
+}
+
+.group {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 14px;
+  border-radius: 14px;
+  min-width: 240px;
+  backdrop-filter: blur(6px);
+  text-align: left;
+}
+
+.group h4 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.group span {
+  display: block;
+  margin-bottom: 8px;
+  color: #f5f5f5;
+  font-size: 15px;
+}
+
+.total {
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.positive {
+  color: #4ade80 !important;
+}
+
+.negative {
+  color: #f87171 !important;
+}
+
+.tip-box {
+  font-family: Arial;
+  font-size: 17px;
+  background-color: rgba(255,255,255,0.06);
+  border-left: 3px solid #ffcc00;
+  padding: 12px 16px;
+  margin-top: 20px;
+  text-align: left;
+  border-radius: 0 8px 8px 0;
+}
+
+/* ---------- Quiz (Schritt 9) ---------- */
+.quiz-progress {
+  display: flex;
+  justify-content: space-between;
+  font-family: Arial;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.quiz-score {
+  color: #ffcc00;
+  font-weight: bold;
+}
+
+.quiz-bar {
+  height: 10px;
+  background-color: rgba(255,255,255,0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  padding: 0 !important;
+}
+
+.quiz-bar-fill {
+  height: 100%;
+  background-color: #ff66ff;
+  padding: 0 !important;
+  transition: width 0.3s;
+}
+
+.quiz-question {
+  font-size: 26px;
+  line-height: 1.4em;
+  margin: 24px 0 16px 0;
+  text-align: left;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 !important;
+}
+
+.quiz-option {
+  width: 100%;
+  text-align: left;
+  font-family: Arial;
+  font-size: 19px;
+  line-height: 1.4em;
+  color: #ffffff;
+  background-color: #333344;
+  border: 2px solid #666666;
+  border-radius: 10px;
+  padding: 14px 18px;
+  cursor: pointer;
+}
+
+.quiz-option:hover:not(:disabled) {
+  background-color: #444466;
+  border-color: #ff66ff;
+}
+
+.quiz-option:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.quiz-option.correct {
+  background-color: rgba(74, 222, 128, 0.18);
+  border-color: #4ade80;
+  opacity: 1;
+}
+
+.quiz-option.wrong {
+  background-color: rgba(248, 113, 113, 0.18);
+  border-color: #f87171;
+  opacity: 1;
+}
+
+.quiz-final {
+  font-size: 40px;
+  font-weight: bold;
+  color: #ffcc00;
+}
+
+.quiz-link {
+  display: inline-block;
+  margin: 8px 16px 0 0;
+  color: #ff99ff;
+}
+
+/* =========================================================
+   Gestaltungs-Bausteine (allgemein wiederverwendbar)
+   Kacheln, Schritt-Karten, Hinweis-Kästen, Chips,
+   Aufklapp-Abschnitte, Formel-Karten, fixierte Steuerleiste
+   ========================================================= */
+
+/* ---- Kacheln mit Symbol, Titel, Kurztext ---- */
+.card .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 16px 0 24px 0;
+  padding: 0;
+  text-align: left;
+}
+
+.card .feature-tile {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 18px 20px;
+  font-family: Arial;
+  line-height: 1.4em;
+}
+
+.feature-tile .icon {
+  font-size: 34px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+  color: #ff66ff;
+  font-weight: bold;
+}
+
+.feature-tile h4 {
+  margin: 0 0 6px 0;
+  font-size: 20px;
+  color: #ffcc00;
+  font-family: Arial;
+}
+
+.feature-tile p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5em;
+  opacity: 0.9;
+}
+
+/* ---- Nummerierte Schritt-Karten ---- */
+.card .step-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin: 16px 0 24px 0;
+  padding: 0;
+  text-align: left;
+}
+
+.card .flow-step {
+  position: relative;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 58px 18px 18px 18px;
+  font-family: Arial;
+  font-size: 17px;
+  line-height: 1.5em;
+}
+
+.flow-step .flow-num {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  width: 34px;
+  height: 34px;
+  line-height: 34px;
+  text-align: center;
+  border-radius: 50%;
+  background-color: #660066;
+  border: 2px solid #ff66ff;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+/* ---- Hinweis-Kästen mit Symbol ---- */
+.card .callout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 14px 0;
+  padding: 0;
+}
+
+.card .callout {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  text-align: left;
+  font-family: Arial;
+  font-size: 18px;
+  line-height: 1.5em;
+  padding: 16px 20px;
+  margin: 14px 0;
+  border-radius: 12px;
+  background-color: rgba(96, 165, 250, 0.08);
+  border-left: 5px solid #60a5fa;
+}
+
+.card .callout-grid .callout {
+  margin: 0;
+}
+
+.callout .callout-icon {
+  font-size: 28px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.card .callout .callout-text {
+  padding: 0;
+}
+
+.callout.warn { border-left-color: #facc15; background-color: rgba(250, 204, 21, 0.08); }
+.callout.key  { border-left-color: #ff66ff; background-color: rgba(255, 102, 255, 0.08); }
+.callout.ok   { border-left-color: #4ade80; background-color: rgba(74, 222, 128, 0.08); }
+
+.callout strong { color: #ffcc00; }
+
+/* ---- Chips (Anwendungen, Stichworte) ---- */
+.card .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  padding: 0;
+  margin: 12px 0;
+}
+
+.chip {
+  display: inline-block;
+  font-family: Arial;
+  font-size: 17px;
+  line-height: 1.2;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* ---- Aufklapp-Abschnitte ---- */
+details.fold {
+  text-align: left;
+  font-family: Arial;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-left: 5px solid #60a5fa;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+
+details.fold.rot   { border-left-color: #f87171; }
+details.fold.gruen { border-left-color: #4ade80; }
+details.fold.gelb  { border-left-color: #facc15; }
+details.fold.lila  { border-left-color: #ff66ff; }
+
+details.fold summary {
+  cursor: pointer;
+  padding: 14px 20px;
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1.4em;
+  list-style: none;
+}
+
+details.fold summary::-webkit-details-marker { display: none; }
+
+details.fold summary::after {
+  content: "＋";
+  float: right;
+  color: #ff66ff;
+}
+
+details.fold[open] summary::after { content: "−"; }
+
+details.fold[open] summary {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.card .fold-body {
+  padding: 6px 20px 16px 20px;
+}
+
+.fold-body p {
+  font-size: 18px;
+  line-height: 1.6em;
+  margin: 10px 0;
+}
+
+/* ---- Formel-Karte ---- */
+.card .formula-card {
+  text-align: center;
+  margin: 14px 0 20px 0;
+  padding: 0;
+}
+
+.formula-card .box {
+  font-size: 28px;
+}
+
+.formula-card .caption {
+  display: block;
+  margin-top: 14px;
+  font-family: Arial;
+  font-size: 17px;
+  line-height: 1.5em;
+  opacity: 0.85;
+}
+
+/* ---- Simulation mit fixierter Steuerleiste ---- */
+.card canvas.sim-canvas {
+  display: block;
+  margin: 12px auto 0 auto;
+}
+
+.card .sim-controls {
+  position: sticky;
+  bottom: calc(var(--nav-h, 70px) + 12px);
+  z-index: 50;
+  margin-top: 16px;
+  padding: 14px 18px;
+  background-color: rgba(17, 17, 34, 0.96);
+  border: 2px solid #ff66ff;
+  border-radius: 16px;
+  box-shadow: 0 0 22px rgba(0, 0, 0, 0.85);
+  text-align: left;
+  font-family: Arial;
+  line-height: 1.3em;
+}
+
+.sim-controls .ctrl-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px 20px;
+  padding: 0;
+}
+
+.card .sim-controls .ctrl {
+  padding: 0;
+  font-size: 15px;
+}
+
+.ctrl label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.ctrl input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: #ff66ff;
+}
+
+.card .sim-controls .ctrl-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0 0 0;
+}
+
+.card .sim-controls .ctrl-readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 15px;
+  padding: 0;
+}
+
+.ctrl-readouts .box {
+  font-size: 15px;
+  padding: 4px 8px;
+  box-shadow: 0 0 10px white;
+}
+
+.card .sim-controls .ctrl-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+}
+
+.ctrl-buttons .btn {
+  margin: 0;
+  padding: 9px 18px;
+  font-size: 16px;
+}
+
+@media (max-width: 800px) {
+  .card .sim-controls { position: static; }
+}

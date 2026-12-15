@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stehende Wellen und Resonanz</title>
+  <link rel="stylesheet" href="../../../resources/Vorlage_Standard/test.css">
+  <link rel="stylesheet" href="stehende_wellen.css">
+
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body>
+
+  <nav class="physite-nav" aria-label="Physite"></nav>
+
+<div class="card">
+  <h1>Stehende Wellen und Resonanz</h1>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       WIDGET 1: REFLEXION AM FESTEN UND LOSEN ENDE
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="widget">
+    <h2>Reflexion am festen und am losen Ende</h2>
+    <p>
+      Läuft eine Welle auf das Ende ihres Mediums zu, wird sie dort zurückgeworfen - sie wird <strong>reflektiert</strong>.
+      Was dabei passiert, hängt davon ab, ob das Ende <strong>fest</strong> (geschlossen) oder <strong>lose</strong> (offen) ist.
+    </p>
+
+    <canvas id="reflexionCanvas"></canvas>
+
+    <table border="1" cellspacing="0" cellpadding="5" align="center">
+      <thead>
+        <tr>
+          <th></th>
+          <th>festes Ende<br>(geschlossenes Ende)</th>
+          <th>loses Ende<br>(offenes Ende)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Beispiele</td>
+          <td>Seil an einer Wand befestigt<br>Rohr mit verschlossenem Ende</td>
+          <td>Seil mit frei beweglichem Ring<br>Rohr mit offenem Ende</td>
+        </tr>
+        <tr>
+          <td>Phasensprung</td>
+          <td>π - die Welle wird umgekehrt</td>
+          <td>keiner - die Welle wird nicht umgekehrt</td>
+        </tr>
+        <tr>
+          <td>Am Ende</td>
+          <td><strong>Knoten</strong>: Das Teilchen kann nicht schwingen, die Auslenkung ist immer 0.</td>
+          <td><strong>Bauch</strong>: Das Teilchen schwingt mit maximaler Amplitude.</td>
+        </tr>
+      </tbody>
+    </table>
+    <br>
+    <p>
+      Bei Luftsäulen (Pfeifen) bezieht sich das auf die Auslenkung der Luftteilchen: Am geschlossenen Ende können sie nicht ausweichen, am offenen Ende schwingen sie am stärksten.
+    </p>
+  </div><!-- /widget Reflexion -->
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       WIDGET 2: ÜBERLAGERUNG ZUR STEHENDEN WELLE
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="widget">
+    <h2>Überlagerung zur stehenden Welle</h2>
+    <p>
+      Die hinlaufende und die reflektierte Welle haben dieselbe Frequenz und Wellenlänge, laufen aber in entgegengesetzte Richtungen.
+      Sie überlagern sich: An jedem Ort addieren sich die Auslenkungen beider Wellen.
+      So entsteht eine <strong>stehende Welle</strong>. Sie läuft nicht mehr weiter, sondern schwingt an festen Orten - mit <strong>Knoten</strong> und <strong>Bäuchen</strong>.
+      <br>
+      <strong>Wichtig:</strong> Eine stehende Welle bildet sich nur, wenn die Länge L ein Vielfaches der halben Wellenlänge ist:
+      <br>
+      <strong>L = n · λ/2</strong> mit n = 1, 2, 3, …
+    </p>
+    <table border="1" cellspacing="0" cellpadding="5" align="center">
+      <thead>
+        <tr>
+          <th>Begriff</th>
+          <th>Bedeutung</th>
+          <th>Abstand</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Knoten</td>
+          <td>Stelle, an der die Auslenkung immer 0 ist</td>
+          <td>benachbarte Knoten: λ/2</td>
+        </tr>
+        <tr>
+          <td>Bauch</td>
+          <td>Stelle mit maximaler Schwingungsweite (2A)</td>
+          <td>benachbarte Bäuche: λ/2<br>Knoten zu Bauch: λ/4</td>
+        </tr>
+      </tbody>
+    </table>
+    <br>
+    <p>
+      Misst man den Abstand x vom reflektierenden Ende, ergibt sich:
+    </p>
+    <table border="1" cellspacing="0" cellpadding="5" align="center">
+      <thead>
+        <tr>
+          <th>Ende</th>
+          <th>Stehende Welle</th>
+          <th>Knoten bei</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>fest / geschlossen</td>
+          <td>y(x,t) = 2A · sin(2πx/λ) · cos(ωt)</td>
+          <td>x = 0, λ/2, λ, …</td>
+        </tr>
+        <tr>
+          <td>lose / offen</td>
+          <td>y(x,t) = 2A · cos(2πx/λ) · sin(ωt)</td>
+          <td>x = λ/4, 3λ/4, …</td>
+        </tr>
+      </tbody>
+    </table>
+    <br>
+    <p>
+      Der Ortsfaktor legt fest, wo die Knoten liegen. Der Zeitfaktor lässt alle Teilchen im Gleichtakt schwingen.
+    </p>
+  </div><!-- /widget Überlagerung -->
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       WIDGET 3: SIMULATION
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="widget" id="simWidget">
+    <h2>Simulation: Resonanz und stehende Welle</h2>
+    <p>
+      Links sitzt ein Erreger, der mit der eingestellten Frequenz schwingt. Rechts wird die Welle reflektiert.
+      Gewählt werden kann nur die Eigenschwingung n, also genau die Frequenzen, bei denen die Länge L zur Wellenlänge passt und eine stehende Welle entsteht.
+      ③ ist die Summe aus ① und ②, daher höchstens doppelt so hoch. Die Knoten und Bäuche liegen an festen Orten.
+    </p>
+
+    <canvas id="stehendCanvas"></canvas>
+
+    <div class="ctrl-bar glass">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Rechtes Ende</span>
+        <div class="seg" role="group" aria-label="Art des rechten Endes">
+          <button type="button" id="btnFest" aria-pressed="true">Fest / geschlossen</button>
+          <button type="button" id="btnLos" aria-pressed="false">Lose / offen</button>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Ansicht</span>
+        <div class="seg" role="group" aria-label="Darstellung">
+          <button type="button" id="btnGetrennt" aria-pressed="true">Getrennt</button>
+          <button type="button" id="btnUeber" aria-pressed="false">Übereinander</button>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <button type="button" class="pill-btn" id="btnPlay">Pause</button>
+      </div>
+    </div>
+
+    <div class="slider-full glass">
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span class="slider-name"><span class="slider-name-dot freq"></span>Eigenschwingung</span>
+          <span class="slider-value val-freq" id="freqValueS">n = 2</span>
+        </div>
+        <input type="range" id="freqSliderS" min="1" max="8" step="1" value="2" class="custom-slider slider-freq">
+        <div class="tick-row" id="tickRow" aria-label="Eigenschwingungen"></div>
+        <div class="tick-caption">Nur bei diesen Frequenzen entsteht eine stehende Welle. Mehr Knoten bedeuten höhere Frequenz.</div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat glass"><div class="stat-label">Frequenz</div><div class="stat-value" id="statF">1,00 Hz</div></div>
+      <div class="stat glass"><div class="stat-label">Wellenlänge</div><div class="stat-value" id="statLam">660 px</div></div>
+      <div class="stat glass"><div class="stat-label">Länge L</div><div class="stat-value" id="statL">2 · λ/2</div></div>
+    </div>
+
+    <div class="slider-row single">
+      <div class="slider-column">
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name"><span class="slider-name-dot speed-dot"></span>Geschwindigkeit</span>
+            <span class="slider-value val-speed"><span id="tempoValue">1,0</span></span>
+          </div>
+          <input type="range" id="tempoSlider" min="0.1" max="3" step="0.1" value="1" class="custom-slider slider-speed">
+          <div class="tick-caption">Abspielgeschwindigkeit der Animation</div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /widget Simulation -->
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       WIDGET 4: RESONANZBEDINGUNGEN
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="widget">
+    <h2>Wann tritt Resonanz auf?</h2>
+    <p>
+      Resonanz entsteht, wenn der Erreger genau im Takt einer Eigenschwingung des Systems anregt.
+      Die Welle muss dann nach jedem Hin- und Rückweg wieder passend zum Erreger ankommen. Nur dann entsteht eine saubere stehende Welle mit festen Knoten und Bäuchen.
+      Der Erreger selbst zählt dabei praktisch als festes Ende.
+    </p>
+    <table border="1" cellspacing="0" cellpadding="5" align="center">
+      <thead>
+        <tr>
+          <th>Enden</th>
+          <th>Bedingung</th>
+          <th>Resonanzfrequenzen</th>
+          <th>Beispiele</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>beide fest / geschlossen<br>(Knoten - Knoten)</td>
+          <td>L = n · λ/2</td>
+          <td>f<sub>n</sub> = n · c / (2L)<br>n = 1, 2, 3, …</td>
+          <td>Gitarrensaite, beidseitig geschlossenes Rohr</td>
+        </tr>
+        <tr>
+          <td>beide lose / offen<br>(Bauch - Bauch)</td>
+          <td>L = n · λ/2</td>
+          <td>f<sub>n</sub> = n · c / (2L)<br>n = 1, 2, 3, …</td>
+          <td>offene Orgelpfeife, Flöte</td>
+        </tr>
+        <tr>
+          <td>ein Ende fest, eins lose<br>(Knoten - Bauch)</td>
+          <td>L = (2n − 1) · λ/4</td>
+          <td>f<sub>n</sub> = (2n − 1) · c / (4L)<br>n = 1, 2, 3, …</td>
+          <td>gedackte Orgelpfeife</td>
+        </tr>
+      </tbody>
+    </table>
+    <br>
+    <p>
+      Merksatz: Am festen Ende liegt ein Knoten, am losen Ende ein Bauch. Resonanz gibt es genau dann, wenn beide Enden zu diesem Muster passen.
+      <br>
+      In der Simulation gilt c = 660 px/s und L = 660 px: Mit festem Ende liegen die Resonanzen bei 0,5 Hz, 1,0 Hz, 1,5 Hz …, mit losem Ende bei 0,25 Hz, 0,75 Hz, 1,25 Hz …
+    </p>
+    <p><a href="../Schwingungen_und_Wellen/Schwingungen_und_Wellen.html">Zurück zu Schwingungen und Wellen</a></p>
+  </div><!-- /widget Resonanzbedingungen -->
+
+</div><!-- /card -->
+
+<script src="stehende_wellen.js"></script>
+
+</body>
+</html>

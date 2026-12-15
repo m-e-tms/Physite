@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Induktion &amp; Wellen – Physik Sek II</title>
+<style>
+body {
+
+    margin: auto;
+    background-color: #15ff00;
+    background-attachment: fixed;
+}
+
+.card {
+
+    display: block;
+    padding: 5%;
+    margin: 5% 15%;
+    background-color: #7a2d2d;
+    background-image: repeating-radial-gradient(circle at -100px -100px, #000000, #222222 150px, #000000 300px);
+    font-size: 32px;
+    line-height: 2em;
+    color: #ffffff;
+
+    text-align: center;
+
+    border-style: solid;
+    border-width: 3px;
+    border-radius: 3vw;
+    border-color: #666666;
+
+
+    .widget {
+
+      display: block;
+      min-width: 40%;
+      padding: 40px;
+      background-color: #bd3e79;
+      background-image: linear-gradient(to bottom right, #440044, #000000, #000044);
+      margin: 5% 0;
+      border-style: solid;
+      border-width: inherit;
+      border-radius: inherit;
+      border-color: inherit;
+
+    }
+
+    span.box {
+
+      display: inline-block;
+      line-height: 1;
+      padding: 10px;
+      border-style: solid;
+      border-width: 2px;
+      border-radius: 10px;
+      border-color: #ffffff;
+      box-shadow: 0 0 25px white;
+
+    }
+
+canvas {
+  display: block;
+  background-color: #ffffff;
+  max-width: 100%;
+  height: auto;
+}
+
+
+
+    p, h1, h3 {
+
+        font-family: Arial;
+
+    }
+
+    p::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+
+    .left {
+      float: left;
+      margin: 20px 20px 20px 0;
+    }
+
+    .right {
+      float: right;
+      margin: 20px 0 20px 20px;
+    }
+
+    div {
+      padding: 10px;
+    }
+
+    * {
+      &:first-child {
+        margin-top: 0;
+      }
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+}
+
+/* ---- Ergänzungen für Interaktivität (fügen sich in die Bildsprache der Vorlage ein) ---- */
+
+.card h1 { font-size: 1.1em; }
+
+.card .subtitle {
+  font-size: 0.5em;
+  font-family: Arial;
+  color: #dddddd;
+  font-weight: normal;
+  margin-top: -1em;
+}
+
+.widget h3 { font-size: 0.6em; margin-bottom: 0.3em; }
+
+.controls {
+  font-family: Arial;
+  font-size: 0.45em;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.control-row label {
+  min-width: 210px;
+  text-align: left;
+}
+
+.control-row input[type="range"] {
+  flex: 1;
+  accent-color: #15ff00;
+}
+
+.control-row .value {
+  min-width: 90px;
+  text-align: right;
+  font-weight: bold;
+  color: #15ff00;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+button.action {
+  font-family: Arial;
+  font-size: 0.45em;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 2px solid #ffffff;
+  background-color: #222244;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+button.action:hover {
+  background-color: #333366;
+}
+
+button.action.active {
+  background-color: #060a06;
+  color: #000000;
+}
+
+.readout {
+  font-family: Arial;
+  font-size: 0.5em;
+  margin-top: 15px;
+  background: rgba(0,0,0,0.35);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.formula {
+  font-size: 1.3em;
+  font-family: Georgia, serif;
+}
+
+.quiz-question {
+  font-family: Arial;
+  font-size: 0.55em;
+  text-align: left;
+  margin-bottom: 10px;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: Arial;
+  font-size: 0.45em;
+}
+
+.quiz-options button {
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 2px solid #ffffff;
+  background: #333333;
+  color: white;
+  cursor: pointer;
+}
+
+.quiz-options button.correct { background: #1a7a1a; border-color: #15ff00; }
+.quiz-options button.wrong { background: #7a1a1a; border-color: #ff4444; }
+
+.quiz-feedback {
+  font-family: Arial;
+  font-size: 0.45em;
+  margin-top: 10px;
+  min-height: 1.4em;
+}
+
+.meter {
+  width: 100%;
+  height: 26px;
+  background: #111;
+  border-radius: 13px;
+  border: 2px solid #fff;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 50%;
+  background: linear-gradient(to right, #ff4444, #15ff00);
+  transform-origin: left;
+  transition: transform 0.1s linear;
+}
+
+@media (max-width: 900px) {
+  .card { margin: 25% 3%; padding: 8%; font-size: 22px; }
+}
+</style>
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+<div id="top" class="card">
+  <h1>Induktion und Wellen</h1>
+  <p class="subtitle">Eine interaktive Übersicht orientiert an den Fachanforderungen Physik Schleswig-Holstein (Sekundarstufe I/II)</p>
+  <p style="font-size:0.55em; font-family:Arial;">
+    Diese Seite behandelt drei zusammengehörige Themen: die <b>Induktionsgesetze</b> (elektromagnetische Induktion),
+    die <b>charakteristischen Größen von Wellen</b> sowie den Zusammenhang zwischen <b>Wellenlänge und Ausbreitungsgeschwindigkeit</b>.
+    In der Sekundarstufe I stehen qualitative Erklärungen von Phänomenen im Vordergrund; in der Sekundarstufe II
+    kommt die mathematische Beschreibung – insbesondere mit Differenzialrechnung – hinzu.
+  </p>
+</div>
+
+<!-- ===================== INDUKTION ===================== -->
+<div id="induktion" class="card">
+  <h1>1. Induktionsgesetze</h1>
+  <p style="font-size:0.55em; font-family:Arial; text-align:left;">
+    Bewegt sich ein Magnet relativ zu einer Leiterschleife, oder ändert sich ein Magnetfeld innerhalb einer Spule,
+    so entsteht darin eine <b>Induktionsspannung</b> U<sub>i</sub>. Ursache ist stets eine <b>Änderung des magnetischen
+    Flusses</b> Φ = B · A · cos(α) durch die Fläche der Spule.
+  </p>
+  <p><span class="box formula">U<sub>i</sub> = − N · dΦ/dt</span></p>
+  <p style="font-size:0.5em; font-family:Arial; text-align:left;">
+    Das Minuszeichen steht für die <b>Lenzsche Regel</b>: Der induzierte Strom ist stets so gerichtet, dass er seiner
+    Ursache (der Flussänderung) entgegenwirkt – ein Ausdruck der Energieerhaltung. In Klasse 13/Q2 wird diese
+    Differentialform behandelt; in der Sekundarstufe I genügt die qualitative Aussage „Bewegung bzw. Änderung
+    erzeugt Spannung".
+  </p>
+
+  <div class="widget">
+    <h3>Simulation: Magnet und Spule</h3>
+    <canvas id="inductionCanvas" width="760" height="260"></canvas>
+    <div class="controls">
+      <div class="control-row">
+        <label for="magVel">Geschwindigkeit des Magneten</label>
+        <input type="range" id="magVel" min="0" max="10" value="4" step="0.5">
+        <span class="value" id="magVelVal">4</span>
+      </div>
+      <div class="btn-row">
+        <button class="action active" id="dirIn">Magnet nähert sich →</button>
+        <button class="action" id="dirOut">Magnet entfernt sich →</button>
+        <button class="action" id="polFlip">Magnet umpolen (N/S)</button>
+      </div>
+    </div>
+    <div class="readout" id="inductionReadout">
+      Flussänderung dΦ/dt ≈ 0 &nbsp;→&nbsp; U<sub>i</sub> ≈ 0 V &nbsp;→&nbsp; kein Ausschlag
+    </div>
+    <div class="meter"><div class="meter-fill" id="galvoMeter"></div></div>
+    <p style="font-size:0.4em; font-family:Arial; margin-top:8px; text-align:left;">
+      Die Anzeige ist ein vereinfachtes Modell des Galvanometer-Ausschlags: Je schneller sich der Fluss ändert
+      (hohe Geschwindigkeit, nah an der Spule), desto größer ist U<sub>i</sub> und desto stärker der Ausschlag –
+      nach links oder rechts, je nach Richtung von Bewegung und Polung.
+    </p>
+  </div>
+</div>
+
+<!-- ===================== GRÖSSEN VON WELLEN ===================== -->
+<div id="groessen" class="card">
+  <h1>2. Charakteristische Größen von Wellen</h1>
+  <p style="font-size:0.55em; font-family:Arial; text-align:left;">
+    Eine Welle transportiert Energie und Information, ohne dass Materie mitwandert. Zur Beschreibung einer
+    harmonischen Welle benötigt man vier Grundgrößen:
+  </p>
+  <p style="font-size:0.5em; font-family:Arial; text-align:left;">
+    <b>Amplitude A</b> – die maximale Auslenkung aus der Ruhelage.<br>
+    <b>Wellenlänge λ</b> – der Abstand zwischen zwei Punkten gleicher Phase (z. B. zwei Wellenbergen).<br>
+    <b>Periodendauer T</b> – die Zeit für eine vollständige Schwingung an einem festen Ort.<br>
+    <b>Frequenz f = 1/T</b> – die Anzahl der Schwingungen pro Sekunde.
+  </p>
+  <p style="font-size:0.5em; font-family:Arial; text-align:left;">
+    Zusätzlich unterscheidet man nach der Schwingungsrichtung: Bei <b>Transversalwellen</b> (z. B. Seilwellen,
+    Licht) steht die Auslenkung senkrecht zur Ausbreitungsrichtung; bei <b>Longitudinalwellen</b> (z. B. Schall)
+    schwingt das Medium parallel zur Ausbreitungsrichtung.
+  </p>
+
+  <div class="widget">
+    <h3>Simulation: Eine harmonische Welle</h3>
+    <canvas id="waveCanvas" width="760" height="260"></canvas>
+    <div class="controls">
+      <div class="control-row">
+        <label for="ampSlider">Amplitude A</label>
+        <input type="range" id="ampSlider" min="10" max="100" value="60" step="5">
+        <span class="value" id="ampVal">60 px</span>
+      </div>
+      <div class="control-row">
+        <label for="lambdaSlider">Wellenlänge λ</label>
+        <input type="range" id="lambdaSlider" min="50" max="400" value="180" step="10">
+        <span class="value" id="lambdaVal">180 px</span>
+      </div>
+      <div class="control-row">
+        <label for="freqSlider">Frequenz f</label>
+        <input type="range" id="freqSlider" min="0.1" max="3" value="1" step="0.1">
+        <span class="value" id="freqVal">1.0 Hz</span>
+      </div>
+      <div class="btn-row">
+        <button class="action active" id="waveTypeTrans">Transversal</button>
+        <button class="action" id="waveTypeLong">Longitudinal</button>
+      </div>
+    </div>
+    <div class="readout" id="waveReadout">
+      T = 1,00 s &nbsp;|&nbsp; f = 1,00 Hz &nbsp;|&nbsp; λ (Bildschirm) = 180 px
+    </div>
+  </div>
+</div>
+
+<!-- ===================== WELLENLÄNGE & GESCHWINDIGKEIT ===================== -->
+<div id="wellenlaenge" class="card">
+  <h1>3. Wellenlänge und Ausbreitungsgeschwindigkeit</h1>
+  <p style="font-size:0.55em; font-family:Arial; text-align:left;">
+    Wellenlänge, Frequenz und Ausbreitungsgeschwindigkeit hängen über die <b>Wellengleichung</b> zusammen. Sie ist
+    eine der zentralen Basisgleichungen der Wellenlehre und gilt für mechanische Wellen ebenso wie für
+    elektromagnetische Wellen (Ausbreitungsgeschwindigkeit dann c):
+  </p>
+  <p><span class="box formula">v = λ · f</span></p>
+  <p style="font-size:0.5em; font-family:Arial; text-align:left;">
+    Kennt man zwei der drei Größen, lässt sich die dritte berechnen. Licht im Vakuum breitet sich mit
+    c ≈ 3 · 10<sup>8</sup> m/s aus, Schall in Luft mit v ≈ 343 m/s – deshalb sieht man einen Blitz, bevor man den
+    Donner hört.
+  </p>
+
+  <div class="widget">
+    <h3>Rechner: v = λ · f</h3>
+    <div class="btn-row">
+      <button class="action" id="presetSchall">Beispiel: Schall in Luft</button>
+      <button class="action" id="presetLicht">Beispiel: Licht im Vakuum</button>
+      <button class="action" id="presetWasser">Beispiel: Wasserwelle</button>
+    </div>
+    <div class="controls" style="margin-top:25px;">
+      <div class="control-row">
+        <label for="calcLambda">Wellenlänge λ (m)</label>
+        <input type="number" id="calcLambda" value="1.0" step="any" style="flex:1; font-size:1em; padding:4px;">
+      </div>
+      <div class="control-row">
+        <label for="calcFreq">Frequenz f (Hz)</label>
+        <input type="number" id="calcFreq" value="343" step="any" style="flex:1; font-size:1em; padding:4px;">
+      </div>
+      <div class="btn-row">
+        <button class="action" id="calcButton">v berechnen</button>
+      </div>
+    </div>
+    <div class="readout" id="calcReadout" style="font-size:0.6em;">
+      v = λ · f = 1,0 m · 343 Hz = <b>343 m/s</b>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== QUIZ ===================== -->
+<div id="quiz" class="card">
+  <h1>Selbstcheck</h1>
+  <div class="widget">
+    <div class="quiz-question" id="quizQuestionText">Frage 1 von 3</div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <div class="btn-row">
+      <button class="action" id="quizNext">Nächste Frage</button>
+      <button class="action" id="quizRestart">Neu starten</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== QUELLEN ===================== -->
+<div id="quellen" class="card" style="margin-bottom:15%;">
+  <h1>Quellen &amp; Einordnung</h1>
+  <p style="font-size:0.5em; font-family:Arial; text-align:left;">
+    Inhaltliche Orientierung: Fachanforderungen Physik, Ministerium für Bildung, Wissenschaft und Kultur des
+    Landes Schleswig-Holstein (2022), sowie der zugehörige Leitfaden zu den Fachanforderungen Physik. Diese Seite
+    ist ein selbst erstelltes Lernangebot und ersetzt nicht die verbindlichen Fachanforderungen unter
+    lehrplan.lernnetz.de.
+  </p>
+</div>
+
+<script>
+/* ================= INDUKTIONS-SIMULATION ================= */
+(function(){
+  const canvas = document.getElementById('inductionCanvas');
+  const ctx = canvas.getContext('2d');
+  const magVel = document.getElementById('magVel');
+  const magVelVal = document.getElementById('magVelVal');
+  const dirInBtn = document.getElementById('dirIn');
+  const dirOutBtn = document.getElementById('dirOut');
+  const polFlipBtn = document.getElementById('polFlip');
+  const readout = document.getElementById('inductionReadout');
+  const galvoMeter = document.getElementById('galvoMeter');
+
+  let direction = 1; // 1 = nähert sich, -1 = entfernt sich
+  let polarity = 1; // 1 = N links, -1 = S links
+  let magnetX = 60;
+  const coilX = 500;
+  const coilWidth = 90;
+
+  magVelVal.textContent = magVel.value;
+
+  dirInBtn.addEventListener('click', () => { direction = 1; dirInBtn.classList.add('active'); dirOutBtn.classList.remove('active'); magnetX = 60; });
+  dirOutBtn.addEventListener('click', () => { direction = -1; dirOutBtn.classList.add('active'); dirInBtn.classList.remove('active'); magnetX = coilX - 20; });
+  polFlipBtn.addEventListener('click', () => { polarity *= -1; });
+  magVel.addEventListener('input', () => { magVelVal.textContent = magVel.value; });
+
+  function distanceToFlux(dist){
+    // Näherungsweise Flussstärke, nimmt mit Abstand ab (wie ein Dipolfeld)
+    return 1 / (1 + Math.pow(dist / 60, 2));
+  }
+
+  let lastFlux = distanceToFlux(Math.abs(coilX - magnetX));
+
+  function drawScene(){
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+    // Spule
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 4;
+    for(let i=0;i<6;i++){
+      ctx.beginPath();
+      ctx.ellipse(coilX + i*14, 150, 16, 60, 0, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#333';
+    ctx.font = '16px Arial';
+    ctx.fillText('Spule', coilX + 10, 230);
+
+    // Magnet
+    const halfLen = 55;
+    const grad = ctx.createLinearGradient(magnetX - halfLen, 0, magnetX + halfLen, 0);
+    if(polarity === 1){
+      grad.addColorStop(0, '#cc2222');
+      grad.addColorStop(1, '#2255cc');
+    } else {
+      grad.addColorStop(0, '#2255cc');
+      grad.addColorStop(1, '#cc2222');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(magnetX - halfLen, 120, halfLen*2, 60);
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 18px Arial';
+    ctx.fillText(polarity===1 ? 'N' : 'S', magnetX - halfLen + 15, 155);
+    ctx.fillText(polarity===1 ? 'S' : 'N', magnetX + halfLen - 25, 155);
+
+    // Galvanometer-Symbol
+    ctx.strokeStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(680, 60, 30, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.fillStyle = 'white';
+    ctx.font = '14px Arial';
+    ctx.fillText('G', 674, 65);
+  }
+
+  function step(){
+    const v = parseFloat(magVel.value) * 0.6;
+    magnetX += direction * v;
+    if(magnetX > coilX + 250) magnetX = coilX + 250;
+    if(magnetX < -60) magnetX = -60;
+
+    const dist = Math.abs(coilX - magnetX);
+    const flux = distanceToFlux(dist) * polarity;
+    const dPhi = flux - lastFlux;
+    lastFlux = flux;
+
+    const Ui = -dPhi * 400; // Skalierung für Anschaulichkeit
+    const pct = Math.max(-1, Math.min(1, Ui * 3));
+    galvoMeter.style.transform = `scaleX(${0.5 + pct*0.5}) `;
+    galvoMeter.style.background = pct >= 0
+      ? 'linear-gradient(to right, #333, #15ff00)'
+      : 'linear-gradient(to right, #ff3333, #333)';
+
+    readout.innerHTML = `Flussänderung dΦ/dt ≈ ${dPhi.toFixed(3)} &nbsp;→&nbsp; U<sub>i</sub> ≈ ${Ui.toFixed(2)} V (Modellwert) &nbsp;→&nbsp; Ausschlag ${Math.abs(Ui) < 0.02 ? 'kein Ausschlag' : (Ui > 0 ? 'nach rechts' : 'nach links')}`;
+
+    drawScene();
+    requestAnimationFrame(step);
+  }
+  step();
+})();
+
+/* ================= WELLEN-SIMULATION ================= */
+(function(){
+  const canvas = document.getElementById('waveCanvas');
+  const ctx = canvas.getContext('2d');
+  const ampSlider = document.getElementById('ampSlider');
+  const lambdaSlider = document.getElementById('lambdaSlider');
+  const freqSlider = document.getElementById('freqSlider');
+  const ampVal = document.getElementById('ampVal');
+  const lambdaVal = document.getElementById('lambdaVal');
+  const freqVal = document.getElementById('freqVal');
+  const readout = document.getElementById('waveReadout');
+  const btnTrans = document.getElementById('waveTypeTrans');
+  const btnLong = document.getElementById('waveTypeLong');
+
+  let waveType = 'trans';
+  let t = 0;
+
+  btnTrans.addEventListener('click', () => { waveType = 'trans'; btnTrans.classList.add('active'); btnLong.classList.remove('active'); });
+  btnLong.addEventListener('click', () => { waveType = 'long'; btnLong.classList.add('active'); btnTrans.classList.remove('active'); });
+
+  function updateLabels(){
+    ampVal.textContent = ampSlider.value + ' px';
+    lambdaVal.textContent = lambdaSlider.value + ' px';
+    freqVal.textContent = parseFloat(freqSlider.value).toFixed(1) + ' Hz';
+    const f = parseFloat(freqSlider.value);
+    const T = 1/f;
+    readout.textContent = `T = ${T.toFixed(2)} s | f = ${f.toFixed(2)} Hz | λ (Bildschirm) = ${lambdaSlider.value} px`;
+  }
+  [ampSlider, lambdaSlider, freqSlider].forEach(s => s.addEventListener('input', updateLabels));
+  updateLabels();
+
+  function draw(){
+    const w = canvas.width, h = canvas.height, mid = h/2;
+    ctx.clearRect(0,0,w,h);
+
+    const A = parseFloat(ampSlider.value);
+    const lambda = parseFloat(lambdaSlider.value);
+    const f = parseFloat(freqSlider.value);
+    const k = 2*Math.PI/lambda;
+    const omega = 2*Math.PI*f;
+
+    // Mittellinie
+    ctx.strokeStyle = '#ccc';
+    ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+    ctx.setLineDash([]);
+
+    if(waveType === 'trans'){
+      ctx.strokeStyle = '#1155cc';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for(let x=0; x<=w; x++){
+        const y = mid + A * Math.sin(k*x - omega*t);
+        if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+
+      // Wellenlängen-Markierung
+      ctx.strokeStyle = '#cc2222';
+      ctx.beginPath();
+      ctx.moveTo(40, mid + A + 25); ctx.lineTo(40 + lambda, mid + A + 25);
+      ctx.stroke();
+      ctx.fillStyle = '#cc2222';
+      ctx.font = '16px Arial';
+      ctx.fillText('λ', 40 + lambda/2 - 5, mid + A + 45);
+
+      // Amplituden-Markierung
+      ctx.strokeStyle = '#009933';
+      ctx.beginPath();
+      ctx.moveTo(w-60, mid); ctx.lineTo(w-60, mid - A);
+      ctx.stroke();
+      ctx.fillStyle = '#009933';
+      ctx.fillText('A', w-50, mid - A/2);
+    } else {
+      // Longitudinalwelle: Punkte, die entlang x gestaucht/gedehnt werden
+      const n = 60;
+      const spacing = w/n;
+      ctx.fillStyle = '#333';
+      for(let i=0;i<n;i++){
+        const x0 = i*spacing;
+        const dx = A * 0.4 * Math.sin(k*x0 - omega*t);
+        ctx.beginPath();
+        ctx.arc(x0 + dx, mid, 6, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#555';
+      ctx.font = '16px Arial';
+      ctx.fillText('Verdichtungen und Verdünnungen entlang der Ausbreitungsrichtung', 20, 30);
+    }
+
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ================= RECHNER v = λ f ================= */
+(function(){
+  const lambdaInput = document.getElementById('calcLambda');
+  const freqInput = document.getElementById('calcFreq');
+  const calcButton = document.getElementById('calcButton');
+  const readout = document.getElementById('calcReadout');
+
+  function fmt(n){
+    if(Math.abs(n) >= 1e5 || (Math.abs(n) < 1e-3 && n !== 0)){
+      return n.toExponential(3);
+    }
+    return n.toLocaleString('de-DE', {maximumFractionDigits: 6});
+  }
+
+  function calc(){
+    const lambda = parseFloat(lambdaInput.value);
+    const f = parseFloat(freqInput.value);
+    if(isNaN(lambda) || isNaN(f)){
+      readout.textContent = 'Bitte gültige Zahlen für λ und f eingeben.';
+      return;
+    }
+    const v = lambda * f;
+    readout.innerHTML = `v = λ · f = ${fmt(lambda)} m · ${fmt(f)} Hz = <b>${fmt(v)} m/s</b>`;
+  }
+
+  calcButton.addEventListener('click', calc);
+
+  document.getElementById('presetSchall').addEventListener('click', () => {
+    lambdaInput.value = 1.0; freqInput.value = 343; calc();
+  });
+  document.getElementById('presetLicht').addEventListener('click', () => {
+    lambdaInput.value = 500e-9; freqInput.value = 6e14; calc();
+  });
+  document.getElementById('presetWasser').addEventListener('click', () => {
+    lambdaInput.value = 2.5; freqInput.value = 0.8; calc();
+  });
+
+  calc();
+})();
+
+/* ================= QUIZ ================= */
+(function(){
+  const questions = [
+    {
+      q: "Was besagt die Lenzsche Regel?",
+      options: [
+        "Der induzierte Strom wirkt seiner Ursache entgegen.",
+        "Der induzierte Strom verstärkt immer seine Ursache.",
+        "Es fließt nur dann ein Strom, wenn sich der Magnet nicht bewegt.",
+        "Die Induktionsspannung ist immer konstant."
+      ],
+      correct: 0
+    },
+    {
+      q: "Welche Größe beschreibt den Abstand zwischen zwei Wellenbergen?",
+      options: ["Amplitude", "Periodendauer", "Wellenlänge", "Frequenz"],
+      correct: 2
+    },
+    {
+      q: "Wie lautet die Grundgleichung, die Wellenlänge, Frequenz und Ausbreitungsgeschwindigkeit verbindet?",
+      options: ["v = λ / f", "v = λ · f", "λ = v · f", "f = v · λ"],
+      correct: 1
+    }
+  ];
+
+  let current = 0;
+  const qText = document.getElementById('quizQuestionText');
+  const optionsDiv = document.getElementById('quizOptions');
+  const feedback = document.getElementById('quizFeedback');
+
+  function render(){
+    const item = questions[current];
+    qText.textContent = `Frage ${current+1} von ${questions.length}: ${item.q}`;
+    optionsDiv.innerHTML = '';
+    feedback.textContent = '';
+    item.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        const buttons = optionsDiv.querySelectorAll('button');
+        buttons.forEach(b => b.disabled = true);
+        if(idx === item.correct){
+          btn.classList.add('correct');
+          feedback.textContent = 'Richtig!';
+        } else {
+          btn.classList.add('wrong');
+          buttons[item.correct].classList.add('correct');
+          feedback.textContent = 'Leider nicht – die richtige Antwort ist markiert.';
+        }
+      });
+      optionsDiv.appendChild(btn);
+    });
+  }
+
+  document.getElementById('quizNext').addEventListener('click', () => {
+    current = (current + 1) % questions.length;
+    render();
+  });
+  document.getElementById('quizRestart').addEventListener('click', () => {
+    current = 0;
+    render();
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>

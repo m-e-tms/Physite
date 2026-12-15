@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q2 · Energieabsorption und Emission von Atomen</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="extra.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body id="top">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<nav>
+  <a class="element" href="#top">Start</a>
+  <div class="element dropdown">Themen ▾
+    <div class="dropdown-content">
+      <button onclick="go('fh')">Franck-Hertz-Versuch</button>
+      <button onclick="go('h')">Wasserstoffatom</button>
+      <button onclick="go('ls')">Linienspektren</button>
+      <button onclick="go('mi')">Interferometer</button>
+      <button onclick="go('rx')">Röntgenstrahlung &amp; Moseley</button>
+    </div>
+  </div>
+  <a class="element no-border" href="#fm">Formelsammlung</a>
+</nav>
+
+<div class="card">
+  <h1>Q2 · Energieabsorption und Emission von Atomen</h1>
+  <p>Atome nehmen Energie nur in <b>ganz bestimmten Portionen</b> auf und geben sie ebenso ab. Das ist der rote Faden dieses Kapitels: Der Franck-Hertz-Versuch beweist diskrete Energieniveaus, das Wasserstoffatom liefert das einfachste Modell dazu, Linienspektren sind der sichtbare „Fingerabdruck“ der Niveaus, das Interferometer misst Wellenlängen sehr genau, und Röntgenstrahlung zeigt die Niveaus der inneren Schalen.</p>
+  <div class="formel">Photonenenergie: E = h·f = h·c/λ &nbsp;|&nbsp; h = 6,626·10<sup>−34</sup> J·s &nbsp;|&nbsp; h·c ≈ 1240 eV·nm &nbsp;|&nbsp; 1 eV = 1,602·10<sup>−19</sup> J</div>
+</div>
+
+<!-- ============ FRANCK-HERTZ ============ -->
+<div class="card" id="fh">
+  <h1>1 · Franck-Hertz-Versuch</h1>
+  <p>1914 untersuchten James Franck und Gustav Hertz, wie Elektronen beim Durchgang durch Quecksilberdampf Energie verlieren. Ihr Ergebnis bestätigte die Bohr'sche Idee diskreter Energiezustände direkt durch Stoßexperimente (Nobelpreis 1925).</p>
+  <h3>Aufbau</h3>
+  <svg viewBox="0 0 600 240" class="skizze">
+    <rect x="60" y="50" width="480" height="120" rx="40" fill="#112" stroke="#8cf" stroke-width="2"/>
+    <circle cx="100" cy="110" r="10" fill="#f84"/><text x="100" y="40" text-anchor="middle">Glühkathode K</text>
+    <line x1="330" y1="55" x2="330" y2="165" stroke="#fc6" stroke-width="3" stroke-dasharray="4 4"/><text x="330" y="40" text-anchor="middle">Gitter G</text>
+    <line x1="480" y1="70" x2="480" y2="150" stroke="#6f6" stroke-width="5"/><text x="480" y="40" text-anchor="middle">Auffänger A</text>
+    <circle cx="190" cy="100" r="3" fill="#ccc"/><circle cx="250" cy="130" r="3" fill="#ccc"/><circle cx="400" cy="95" r="3" fill="#ccc"/><circle cx="430" cy="135" r="3" fill="#ccc"/>
+    <text x="300" y="150" text-anchor="middle" fill="#aaa" font-size="12">Hg-Dampf (Atome)</text>
+    <path d="M100 195 H330" stroke="#fc6" marker-end="url(#a)"/><text x="215" y="215" text-anchor="middle">U_B (beschleunigend)</text>
+    <path d="M480 195 H330" stroke="#f66"/><text x="405" y="215" text-anchor="middle">U_G ≈ 1,5 V (bremsend)</text>
+    <circle cx="540" cy="110" r="18" fill="none" stroke="#fff"/><text x="540" y="115" text-anchor="middle">I_A</text>
+    <line x1="480" y1="110" x2="522" y2="110" stroke="#fff"/>
+  </svg>
+  <p>In einer evakuierten Röhre mit Quecksilberdampf (niedriger Druck, ca. 180 °C) werden Elektronen aus der Glühkathode K von der Spannung U<sub>B</sub> zum Gitter G beschleunigt: E<sub>kin</sub> = e·U<sub>B</sub>. Zwischen G und dem Auffänger A liegt eine kleine <b>Gegenspannung</b> U<sub>G</sub>. Nur Elektronen mit genügend Restenergie erreichen A und tragen zum Strom I<sub>A</sub> bei.</p>
+  <h3>Beobachtung und Deutung</h3>
+  <ul>
+    <li><b>U<sub>B</sub> klein:</b> Nur <b>elastische Stöße</b>. Wegen m<sub>e</sub>/m<sub>Hg</sub> ≈ 1/370 000 verlieren die Elektronen praktisch keine Energie, I<sub>A</sub> steigt mit U<sub>B</sub>.</li>
+    <li><b>e·U<sub>B</sub> ≥ 4,9 eV:</b> Ein Elektron kann ein Hg-Atom <b>unelastisch</b> anregen und gibt dabei genau ΔE = 4,9 eV ab. Es kann die Gegenspannung dann nicht mehr überwinden, <b>I<sub>A</sub> bricht ein</b>.</li>
+    <li><b>Weiter steigende U<sub>B</sub>:</b> Das Elektron erreicht die 4,9 eV schon früher, regt an und wird danach erneut beschleunigt. I<sub>A</sub> steigt wieder. Bei <b>2·4,9 V, 3·4,9 V, …</b> sind zwei, drei, … Anregungen möglich, es entstehen weitere Einbrüche.</li>
+    <li>Der <b>Abstand der Maxima</b> ist konstant 4,9 V. Er entspricht der Anregungsenergie. Das erste Maximum liegt wegen der Kontaktspannung zwischen K und G etwas verschoben, deshalb wertet man Abstände aus.</li>
+    <li>Die angeregten Atome fallen nach ca. 10<sup>−8</sup> s zurück und senden UV-Licht aus: λ = h·c/ΔE = 1240 eV·nm / 4,9 eV ≈ <b>253 nm</b> (gemessen 253,7 nm).</li>
+    <li><b>Neon-Röhre:</b> ΔE ≈ 18,7 eV (Abstand der Maxima ca. 19 V). Die Anregung ist als orange-rotes Leuchten in <b>Schichten</b> sichtbar, die mit steigender U<sub>B</sub> zur Kathode wandern.</li>
+  </ul>
+  <div class="widget">
+    <h3>Interaktiv: Franck-Hertz-Kurve (Modell)</h3>
+    <label>Gas: <select id="fhs"><option value="4.9">Quecksilber (4,9 eV)</option><option value="18.7">Neon (18,7 eV)</option></select></label>
+    <label>&nbsp; U<sub>B</sub>: <input id="fhu" type="range" min="1" max="100" value="55"></label><br>
+    <canvas id="fhc" width="700" height="340"></canvas><br>
+    <span class="box" id="fho"></span>
+  </div>
+  <div class="formel">e·U<sub>B</sub> = ΔE = E<sub>2</sub> − E<sub>1</sub> &nbsp;|&nbsp; Maxima im Abstand ΔE/e &nbsp;|&nbsp; λ = h·c/ΔE</div>
+  <p><b>Merke:</b> Das Ergebnis zeigt, dass die Energieabgabe der Elektronen <b>gequantelt</b> ist. Die Atome nehmen nur genau ΔE auf, nicht beliebig kleine Beträge. Die emittierte Linie bestätigt zusätzlich ΔE = h·f.</p>
+  <details><summary>Aufgabe mit Lösung</summary>
+    Bis zu welcher Spannung U<sub>B</sub> = 30 V treten bei Hg wie viele Einbrüche auf, und welche Wellenlänge hat das emittierte Licht?<br>
+    <b>Lösung:</b> 30 V / 4,9 V ≈ 6,1, also Einbrüche bei ca. 4,9; 9,8; 14,7; 19,6; 24,5; 29,4 V (6 Stück). λ = 1240 eV·nm / 4,9 eV ≈ 253 nm (UV, nicht sichtbar).
+  </details>
+</div>
+
+<!-- ============ WASSERSTOFF ============ -->
+<div class="card" id="h">
+  <h1>2 · Energieniveaus und Atomradius des Wasserstoffatoms</h1>
+  <p>Das <b>Bohr'sche Atommodell</b> (1913) erklärt die Spektrallinien des Wasserstoffs mit drei Annahmen:</p>
+  <ul>
+    <li>Das Elektron kreist <b>strahlungsfrei</b> auf bestimmten Bahnen um den Kern (Coulomb-Kraft = Zentripetalkraft).</li>
+    <li>Erlaubt sind nur Bahnen mit quantisiertem Drehimpuls: <b>L = m<sub>e</sub>·v·r = n·ħ</b> (n = 1, 2, 3, … Hauptquantenzahl, ħ = h/2π).</li>
+    <li>Beim Wechsel zwischen zwei Bahnen wird ein Photon mit <b>h·f = |E<sub>m</sub> − E<sub>n</sub>|</b> emittiert oder absorbiert.</li>
+  </ul>
+  <h3>Herleitung der Ergebnisse (Kurzform)</h3>
+  <p>Aus e²/(4πε<sub>0</sub>r²) = m·v²/r und m·v·r = n·ħ folgt für Radius und Geschwindigkeit:</p>
+  <div class="formel">r<sub>n</sub> = n²·a<sub>0</sub> mit a<sub>0</sub> = 4πε<sub>0</sub>ħ²/(m<sub>e</sub>e²) = 52,9 pm &nbsp;|&nbsp; v<sub>n</sub> = 2,19·10<sup>6</sup> m/s / n</div>
+  <p>Die Gesamtenergie (kinetisch + potentiell) ist negativ, das Elektron ist gebunden:</p>
+  <div class="formel">E<sub>n</sub> = −13,6 eV / n² = −2,18·10<sup>−18</sup> J / n²</div>
+  <ul>
+    <li><b>Grundzustand</b> n = 1: E = −13,6 eV, r = 52,9 pm. Der Atomdurchmesser liegt bei ca. 10<sup>−10</sup> m.</li>
+    <li><b>Ionisierungsenergie</b> 13,6 eV: Energie, um das Elektron aus dem Grundzustand ganz zu entfernen (E = 0, n → ∞).</li>
+    <li><b>Absorption</b> klappt nur, wenn h·f <i>genau</i> einer Differenz E<sub>m</sub> − E<sub>n</sub> entspricht. Für Energien oberhalb 13,6 eV (Ionisation) ist jeder Wert erlaubt, das Kontinuum.</li>
+    <li>Ein angeregtes Atom (n ≥ 2) fällt nach kurzer Zeit (ca. 10<sup>−8</sup> s) unter Emission von Photonen zurück.</li>
+  </ul>
+  <div class="formel">Übergang m → n (m &gt; n): &nbsp; 1/λ = R<sub>H</sub>·(1/n² − 1/m²) &nbsp;|&nbsp; R<sub>H</sub> = 1,097·10<sup>7</sup> m<sup>−1</sup></div>
+  <table>
+    <tr><th>Serie</th><th>Endniveau n</th><th>Bereich</th><th>Wellenlängen</th></tr>
+    <tr><td>Lyman</td><td>1</td><td>UV</td><td>91 – 122 nm</td></tr>
+    <tr><td>Balmer</td><td>2</td><td>sichtbar (+ nahes UV)</td><td>365 – 656 nm</td></tr>
+    <tr><td>Paschen</td><td>3</td><td>Infrarot</td><td>820 – 1875 nm</td></tr>
+  </table>
+  <div class="widget">
+    <h3>Interaktiv: Energieniveaus, Übergänge und Bahnradien</h3>
+    <label>Start n: <select id="hn1"></select></label> <label>&nbsp; Ende n: <select id="hn2"></select></label><br>
+    <canvas id="hyc" width="700" height="380"></canvas><br>
+    <span class="box" id="hyo"></span>
+  </div>
+  <p><b>Beispiel (H<sub>α</sub>):</b> n = 3 → 2: ΔE = 13,6 eV·(1/4 − 1/9) = 1,89 eV, λ = 1240 eV·nm / 1,89 eV ≈ 656 nm (rot).</p>
+  <p><b>Grenzen des Modells:</b> Es funktioniert nur für Ein-Elektron-Systeme (H, He<sup>+</sup>, …). Die Quantenmechanik ersetzt Bahnen durch <b>Orbitale</b> (Aufenthaltswahrscheinlichkeiten). a<sub>0</sub> ist dann der wahrscheinlichste Abstand im Grundzustand.</p>
+  <details><summary>Aufgabe mit Lösung</summary>
+    Wie viel Energie braucht man, um ein H-Atom im Zustand n = 2 zu ionisieren, und welche maximale Wellenlänge hat das Photon?<br>
+    <b>Lösung:</b> E = 0 − (−13,6/4) eV = 3,4 eV; λ<sub>max</sub> = 1240 eV·nm / 3,4 eV ≈ 365 nm (Balmer-Grenze, UV).
+  </details>
+</div>
+
+<!-- ============ LINIENSPEKTREN ============ -->
+<div class="card" id="ls">
+  <h1>3 · Linienspektren</h1>
+  <p>Ein <b>Spektrum</b> zeigt, welche Wellenlängen in einem Licht enthalten sind. Man erzeugt es mit einem Prisma (Dispersion) oder einem Gitter (d·sin α = k·λ).</p>
+  <ul>
+    <li><b>Kontinuierliches Spektrum:</b> Glühende Festkörper, Flüssigkeiten und dichte Gase (Glühlampe, Sonnenoberfläche) senden alle Wellenlängen aus.</li>
+    <li><b>Emissionsspektrum (Linienspektrum):</b> Heiße, verdünnte Gase senden nur diskrete Wellenlängen aus. Die angeregten Atome fallen zwischen Niveaus zurück, jede Linie entspricht h·f = E<sub>m</sub> − E<sub>n</sub>. Jedes Element hat seinen eigenen „Fingerabdruck“.</li>
+    <li><b>Absorptionsspektrum:</b> Durchquert weißes Licht ein kühles Gas, fehlen genau die Wellenlängen, die das Gas auch emittieren würde. Die Atome absorbieren diese Photonen (<b>Resonanzabsorption</b>) und strahlen sie in alle Richtungen wieder ab, im Strahl fehlen sie als dunkle Linien (Kirchhoff).</li>
+  </ul>
+  <div class="widget">
+    <h3>Interaktiv: Spektren ausgewählter Elemente</h3>
+    <label>Element: <select id="spe"><option value="H">Wasserstoff</option><option value="He">Helium</option><option value="Na">Natrium</option><option value="Hg">Quecksilber</option></select></label>
+    <label>&nbsp; Art: <select id="spm"><option value="em">Emission</option><option value="abs">Absorption</option><option value="kon">kontinuierlich</option></select></label><br>
+    <canvas id="spc" width="700" height="150"></canvas><br>
+    <span class="box" id="spo"></span>
+  </div>
+  <h3>Anwendungen</h3>
+  <ul>
+    <li><b>Spektralanalyse:</b> Zusammensetzung von Stoffen, z. B. Flammenfärbung (Natrium: gelb, 589 nm).</li>
+    <li><b>Astrophysik:</b> Die dunklen <b>Fraunhofer-Linien</b> im Sonnenlicht verraten die Elemente der Sonnenatmosphäre. Helium wurde 1868 zuerst in der Sonne entdeckt (griech. helios).</li>
+    <li>Rot- oder Blauverschiebung der Linien (Doppler-Effekt) zeigt Bewegung von Sternen und Galaxien.</li>
+  </ul>
+  <div class="formel">Gitter: d·sin α<sub>k</sub> = k·λ &nbsp;|&nbsp; Linienenergie: E = h·c/λ = E<sub>m</sub> − E<sub>n</sub></div>
+  <details><summary>Aufgabe mit Lösung</summary>
+    Ein Gitter hat 600 Striche pro mm. Unter welchem Winkel erscheint H<sub>α</sub> (656 nm) in 1. Ordnung?<br>
+    <b>Lösung:</b> d = 1/600 mm = 1,667 µm; sin α = 0,656 µm / 1,667 µm = 0,394, also α ≈ 23,2°.
+  </details>
+</div>
+
+<!-- ============ INTERFEROMETER ============ -->
+<div class="card" id="mi">
+  <h1>4 · Aufbau und Funktionsweise eines Interferometers</h1>
+  <p>Ein Interferometer überlagert zwei Teilstrahlen eines Lichtbündels und macht kleinste Wegunterschiede sichtbar. Das klassische Beispiel ist das <b>Michelson-Interferometer</b> (1881).</p>
+  <svg viewBox="0 0 500 300" class="skizze">
+    <rect x="10" y="125" width="60" height="30" fill="#334" stroke="#fff"/><text x="40" y="145" text-anchor="middle">Laser</text>
+    <line x1="70" y1="140" x2="250" y2="140" stroke="#f66" stroke-width="2"/>
+    <line x1="250" y1="140" x2="250" y2="45" stroke="#fc6" stroke-width="2"/>
+    <line x1="250" y1="140" x2="420" y2="140" stroke="#f66" stroke-width="2"/>
+    <line x1="250" y1="140" x2="250" y2="255" stroke="#ff9" stroke-width="3" stroke-dasharray="6 3"/>
+    <line x1="228" y1="168" x2="272" y2="112" stroke="#8cf" stroke-width="5"/><text x="285" y="165">Strahlteiler</text>
+    <line x1="215" y1="40" x2="285" y2="40" stroke="#fff" stroke-width="5"/><text x="295" y="45">M₂ (fest)</text>
+    <line x1="420" y1="105" x2="420" y2="175" stroke="#fff" stroke-width="5"/><text x="380" y="195">M₁ (verschiebbar) ↔</text>
+    <line x1="215" y1="262" x2="285" y2="262" stroke="#6f6" stroke-width="5"/><text x="295" y="267">Schirm</text>
+    <text x="260" y="95" font-size="12">L₂</text><text x="330" y="132" font-size="12">L₁</text>
+  </svg>
+  <h3>Funktion</h3>
+  <ul>
+    <li>Der <b>Strahlteiler</b> (halbdurchlässiger Spiegel) teilt das kohärente Licht (Laser) in zwei Teilstrahlen. Sie werden an den Spiegeln M<sub>1</sub> und M<sub>2</sub> reflektiert, laufen zurück und überlagern sich auf dem Schirm.</li>
+    <li>Der <b>Gangunterschied</b> beträgt wegen Hin- und Rückweg <b>Δs = 2·(L<sub>1</sub> − L<sub>2</sub>)</b>.</li>
+    <li><b>Konstruktive Interferenz</b> (hell): Δs = m·λ. <b>Destruktive Interferenz</b> (dunkel): Δs = (m + ½)·λ.</li>
+    <li>Stehen die Spiegel exakt senkrecht, entstehen <b>Kreisringe</b>, denn Strahlen unter dem Winkel θ haben Δs = 2d·cos θ. Bei gekippten Spiegeln entstehen gerade Streifen.</li>
+    <li>Verschiebt man M<sub>1</sub> um Δd, wandern <b>Δm = 2Δd/λ</b> Ringe durch die Mitte, jeder Ring entspricht einer Verschiebung um λ/2.</li>
+  </ul>
+  <div class="widget">
+    <h3>Interaktiv: Ringmuster</h3>
+    <label>Spiegelabstand d: <input id="mid" type="range" min="0" max="30" step="0.01" value="5"></label><br>
+    <label>Wellenlänge λ: <input id="mil" type="range" min="400" max="700" value="633"></label><br>
+    <canvas id="mic" width="320" height="320"></canvas><br>
+    <span class="box" id="mio"></span>
+  </div>
+  <div class="formel">Δd = N·λ/2 &nbsp;|&nbsp; λ = 2Δd/N &nbsp;|&nbsp; Gasküvette (Länge ℓ): N = 2ℓ·(n − 1)/λ</div>
+  <p><i>Hinweis:</i> In der Simulation ist bei Δs = m·λ die Mitte hell. Real kann ein zusätzlicher Phasensprung von λ/2 bei der Reflexion Hell und Dunkel vertauschen.</p>
+  <h3>Kohärenz und Anwendungen</h3>
+  <ul>
+    <li>Interferenz erfordert <b>kohärentes</b> Licht. Bei weißem Licht sind nur bei Δs ≈ 0 Streifen zu sehen (kurze Kohärenzlänge).</li>
+    <li>Genaue <b>Längen- und Wellenlängenmessung</b>, Messung der <b>Brechzahl</b> von Gasen, Fourier-Spektrometer.</li>
+    <li><b>Michelson-Morley-Versuch</b> (1887): keine Lichtgeschwindigkeitsunterschiede, kein „Äther“. <b>LIGO</b> misst mit km-langen Armen Gravitationswellen (Längenänderungen ≈ 10<sup>−18</sup> m).</li>
+  </ul>
+  <details><summary>Aufgabe mit Lösung</summary>
+    Beim Verschieben eines Spiegels wandern 100 Maxima durch den Mittelpunkt (λ = 633 nm). Wie weit wurde er verschoben?<br>
+    <b>Lösung:</b> Δd = N·λ/2 = 100·633 nm / 2 = 31,65 µm.
+  </details>
+</div>
+
+<!-- ============ RÖNTGEN ============ -->
+<div class="card" id="rx">
+  <h1>5 · Charakteristische Röntgenstrahlung und Moseley'sches Gesetz</h1>
+  <p>In der <b>Röntgenröhre</b> werden Elektronen aus einer Glühkathode mit der Spannung U (10 – 100 kV) auf eine Anode (z. B. Cu, Mo, W) beschleunigt. Dort entstehen Röntgenphotonen, allerdings werden über 99 % der Energie nur in Wärme umgesetzt (Kühlung nötig). Das Spektrum hat zwei Anteile:</p>
+  <h3>1. Bremsstrahlung (kontinuierlich)</h3>
+  <p>Elektronen werden im Anodenmaterial abgebremst und geben Energie als Photonen ab. Die maximale Photonenenergie ist e·U (ein Elektron gibt seine gesamte Energie an <i>ein</i> Photon ab). Daraus folgt die <b>kurzwellige Grenze</b> (Duane-Hunt-Gesetz), unabhängig vom Anodenmaterial:</p>
+  <div class="formel">e·U = h·c/λ<sub>min</sub> &nbsp;⇒&nbsp; λ<sub>min</sub> = h·c/(e·U) ≈ 1240 pm·kV / U &nbsp;(z. B. 30 kV → 41 pm)</div>
+  <h3>2. Charakteristische Strahlung (Linien)</h3>
+  <ul>
+    <li>Ein schnelles Elektron schlägt ein Elektron aus einer <b>inneren Schale</b> (z. B. K-Schale) heraus. Das geht nur, wenn e·U größer ist als die Bindungsenergie (<b>K-Kante</b>).</li>
+    <li>Die Lücke wird von außen aufgefüllt: <b>K<sub>α</sub></b> (L → K, n = 2 → 1), <b>K<sub>β</sub></b> (M → K, n = 3 → 1). Die Energiedifferenz wird als Photon abgegeben.</li>
+    <li>Die Linien liegen <b>auf</b> dem Bremsspektrum. Ihre Lage hängt nur vom <b>Anodenmaterial</b> ab, nicht von U (solange e·U &gt; E<sub>K</sub>). Mit steigender Spannung werden sie intensiver.</li>
+  </ul>
+  <div class="widget">
+    <h3>Interaktiv: Röntgenspektrum</h3>
+    <label>Anode: <select id="rxe"><option value="Cu">Kupfer (Z = 29)</option><option value="Mo">Molybdän (Z = 42)</option><option value="Ag">Silber (Z = 47)</option></select></label>
+    <label>&nbsp; U: <input id="rxu" type="range" min="10" max="50" value="35"></label><br>
+    <canvas id="rxc" width="700" height="340"></canvas><br>
+    <span class="box" id="rxo"></span>
+  </div>
+  <h3>Moseley'sches Gesetz (1913)</h3>
+  <p>Henry Moseley fand: Die Wurzel der K<sub>α</sub>-Frequenz wächst <b>linear mit der Ordnungszahl Z</b>. Erklärung: Ein Elektron der K-Schale schirmt die Kernladung teilweise ab, das L-Elektron „sieht“ nur Z<sub>eff</sub> = Z − 1. Mit dem Bohr-Modell (n = 2 → 1) folgt:</p>
+  <div class="formel">f<sub>Kα</sub> = (3/4)·R·c·(Z − 1)² ≈ 2,47·10<sup>15</sup> Hz·(Z − 1)² &nbsp;|&nbsp; √f<sub>Kα</sub> = a·(Z − 1)<br>E<sub>Kα</sub> ≈ 10,2 eV·(Z − 1)²</div>
+  <p>Allgemein gilt für eine Linie: f = R·c·(Z − σ)²·(1/n² − 1/m²) mit der Abschirmzahl σ (σ ≈ 1 für K<sub>α</sub>). Wichtig war: Die Elemente sind nach der <b>Kernladungszahl</b> geordnet (nicht nach Masse). Lücken im Periodensystem (z. B. Tc, Pm) konnten so vorhergesagt werden.</p>
+  <div class="widget">
+    <h3>Interaktiv: Moseley-Diagramm</h3>
+    <label>Ordnungszahl Z: <input id="mz" type="range" min="15" max="50" value="29"></label><br>
+    <canvas id="mosc" width="700" height="300"></canvas><br>
+    <span class="box" id="moo"></span>
+  </div>
+  <p><b>Anwendungen:</b> medizinische Bildgebung, Materialprüfung, Röntgenfluoreszenzanalyse (Elementbestimmung über charakteristische Linien), Kristallstruktur (Beugung).</p>
+  <details><summary>Aufgabe mit Lösung</summary>
+    Berechne die K<sub>α</sub>-Energie und Wellenlänge von Kupfer (Z = 29) nach Moseley. Welche Mindestspannung ist nötig?<br>
+    <b>Lösung:</b> E = 10,2 eV·28² ≈ 8,0 keV; λ = 1240 eV·nm / 8000 eV ≈ 0,155 nm. Die Linien erscheinen nur für e·U &gt; E<sub>K</sub> (K-Kante ca. 9,0 keV), also U &gt; ca. 9 kV.
+  </details>
+</div>
+
+<!-- ============ FORMELN ============ -->
+<div class="card" id="fm">
+  <h1>Formelsammlung</h1>
+  <table>
+    <tr><th>Größe</th><th>Formel</th></tr>
+    <tr><td>Photonenenergie</td><td>E = h·f = h·c/λ, h·c ≈ 1240 eV·nm</td></tr>
+    <tr><td>Franck-Hertz</td><td>e·U<sub>B</sub> = ΔE, Maxima im Abstand ΔE/e (Hg: 4,9 V)</td></tr>
+    <tr><td>Bohr-Radius</td><td>r<sub>n</sub> = n²·52,9 pm</td></tr>
+    <tr><td>Energieniveaus H</td><td>E<sub>n</sub> = −13,6 eV/n²</td></tr>
+    <tr><td>Wasserstoffserien</td><td>1/λ = R<sub>H</sub>(1/n² − 1/m²), R<sub>H</sub> = 1,097·10<sup>7</sup> m<sup>−1</sup></td></tr>
+    <tr><td>Gitter</td><td>d·sin α<sub>k</sub> = k·λ</td></tr>
+    <tr><td>Michelson</td><td>Δs = 2d (bzw. 2d·cos θ), Δd = N·λ/2</td></tr>
+    <tr><td>Bremsstrahlung</td><td>λ<sub>min</sub> = h·c/(e·U)</td></tr>
+    <tr><td>Moseley (K<sub>α</sub>)</td><td>f = 2,47·10<sup>15</sup> Hz·(Z − 1)², E ≈ 10,2 eV·(Z − 1)²</td></tr>
+  </table>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

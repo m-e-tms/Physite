@@ -41,8 +41,11 @@
             margin: 20px 0;
         }
     </style>
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js" defer data-physite-nav></script>
 </head>
 <body>
+<nav class="physite-nav" aria-label="Physite"></nav>
     <h1>Würfel</h1>
     <p class="subtitle">In der folgenden Anwendung würfelst du mit einem Würfel.
     <br></br>Dies ein Laplace Experiment, d.h., dass alle möglichen Ergebnisse die gleiche Wahrscheinlichkeit besitzen.
@@ -152,7 +155,7 @@
         $result = rand(1, 6);
         
         // speichern
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) session_start();
         $_SESSION['wuerfel_result'] = $result;
         
         // animations-würfel mit bewegungslinien
@@ -164,7 +167,7 @@
     }
     
     if ($step == 1) {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) session_start();
         $result = $_SESSION['wuerfel_result'];
         
         echo '<h2>Würfel rollt...</h2>';
@@ -177,7 +180,7 @@
         
     } elseif ($step == 2) {
         // step 2
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) session_start();
         $result = $_SESSION['wuerfel_result'];
         
         echo '<h2>Ergebnis: ' . $result . '</h2>';

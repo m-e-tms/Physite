@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Das homogene Magnetfeld</title>
+  <link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body>
+
+  <nav id="navigation">
+    <a href="#home" data-ziel="home">Start</a>
+    <a href="#grundlagen" data-ziel="grundlagen">Grundlagen</a>
+    <a href="#lorentz" data-ziel="lorentz">Kräfte</a>
+    <a href="#kreisbahn" data-ziel="kreisbahn">Kreisbahn</a>
+    <a href="#anwendungen" data-ziel="anwendungen">Anwendungen</a>
+    <a href="#simulation" data-ziel="simulation">Simulation</a>
+  </nav>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+
+  <div class="card" id="home">
+
+    <h1>Das homogene Magnetfeld</h1>
+    <p>Eigenschaften, Erzeugung und die Bewegung geladener Teilchen – lesen, verstehen und selbst simulieren.</p>
+
+    <div class="widget" id="grundlagen">
+      <h3>1. Was bedeutet „homogen“?</h3>
+      <p>
+        <span class="box right">1 T = 1 N / (A · m)</span>
+        Ein Magnetfeld ist <b>homogen</b>, wenn die magnetische Flussdichte <b>B</b> überall denselben Betrag und dieselbe Richtung hat.
+        Die Feldlinien verlaufen parallel und in gleichen Abständen. Senkrecht zur Zeichenebene bedeutet <b>⊙</b> „aus der Ebene heraus“
+        und <b>⊗</b> „in die Ebene hinein“.
+      </p>
+      <p><b>So erzeugt man es (näherungsweise):</b></p>
+      <ul>
+        <li>zwischen den Schenkeln eines Hufeisenmagneten</li>
+        <li>im Inneren einer langen Spule, abseits der Enden</li>
+        <li>in der Mitte eines Helmholtz-Spulenpaars (Abstand = Radius R)</li>
+      </ul>
+      <p>
+        <span class="box left">Spule: B = μ₀ · μ<sub>r</sub> · N · I / l</span>
+        <span class="box right">Helmholtz: B = (4/5)<sup>3/2</sup> · μ₀ · N · I / R</span>
+        N ist die Windungszahl (beim Helmholtz-Paar je Spule), I die Stromstärke, l die Spulenlänge und μ₀ ≈ 1,257 · 10⁻⁶ T·m/A.
+      </p>
+    </div>
+
+    <!-- 2. Kräfte -->
+    <div class="widget" id="lorentz">
+      <h3>2. Kräfte im Magnetfeld</h3>
+      <p>
+        <span class="box left">F<sub>L</sub> = q · v · B · sin(α)</span>
+        Ein Teilchen mit der Ladung <b>q</b>, das sich mit der Geschwindigkeit <b>v</b> durch ein Magnetfeld der Flussdichte <b>B</b> bewegt,
+        erfährt die Lorentz-Kraft. Der Winkel <b>α</b> ist der Winkel zwischen der Bewegungsrichtung und den Feldlinien.
+      </p>
+      <p>
+        Für α = 0° (Bewegung entlang der Feldlinien) ist F<sub>L</sub> = 0. Für α = 90° ist die Kraft maximal: F<sub>L</sub> = q · v · B.
+        Die Kraft steht immer senkrecht auf der Geschwindigkeit <b>und</b> senkrecht auf dem Magnetfeld. Ihre Richtung ergibt sich
+        mit der Drei-Finger-Regel (für positive Ladungen die rechte Hand, für negative die linke Hand). Die Einheit der Flussdichte ist
+        1 Tesla = 1 N / (A · m).
+      </p>
+      <p>
+        <span class="box right">F = B · I · l · sin(α)</span>
+        Auch auf einen <b>stromdurchflossenen Leiter</b> der Länge l wirkt eine Kraft. α ist hier der Winkel zwischen Strom und Feld.
+      </p>
+    </div>
+
+    <!-- 2. Kreisbahn -->
+    <div class="widget" id="kreisbahn">
+      <h3>3. Kreisbahn und Radius</h3>
+      <p>
+        <span class="box left">r = m · v / (q · B)</span>
+        <span class="box right">T = 2π · m / (q · B)</span>
+        Steht das Magnetfeld senkrecht zur Bewegungsrichtung (α = 90°), wirkt die Lorentz-Kraft als Zentripetalkraft.
+        Das Teilchen bewegt sich dann auf einer Kreisbahn.
+      </p>
+      <p>
+        Aus F<sub>Z</sub> = F<sub>L</sub> folgt m · v² / r = q · v · B. Umgestellt nach r ergibt sich der Bahnradius.
+        Mit der Umlaufzeit T = 2π · r / v folgt, dass T <b>nicht</b> von der Geschwindigkeit abhängt.
+        Je größer die Masse, desto größer der Radius; je größer Ladung und Flussdichte, desto enger die Kurve.
+        Tritt das Teilchen schräg zum Feld ein, entsteht eine <b>Schraubenbahn</b>.
+      </p>
+    </div>
+
+    <!-- 3. Anwendungen -->
+    <div class="widget" id="anwendungen">
+      <h3>4. Anwendungen</h3>
+      <p>
+        <b>Massenspektrometer:</b> Ionen durchlaufen zuerst einen Geschwindigkeitsfilter aus elektrischem und magnetischem Feld,
+        in dem nur Teilchen mit v = E / B geradeaus fliegen. Im anschließenden Magnetfeld werden sie auf Halbkreise gelenkt.
+        Aus dem Radius r folgt die Masse: m = q · B · r / v. So lassen sich Isotope trennen und Stoffe identifizieren.
+      </p>
+      <p>
+        <b>Braun'sche Röhre:</b> Ein Elektronenstrahl wird durch Ablenkspulen magnetisch abgelenkt und trifft an verschiedenen Stellen
+        auf den Leuchtschirm. Die Ablenkung hängt von der Stärke des Magnetfelds ab.
+      </p>
+      <p>
+        <b>Zyklotron:</b> Geladene Teilchen laufen auf Kreisbahnen und werden bei jedem Umlauf elektrisch beschleunigt – das nutzt die konstante Umlaufzeit.
+      </p>
+      <p><b>Fadenstrahlrohr:</b> Aus der Kreisbahn von Elektronen im Helmholtz-Feld bestimmt man die spezifische Ladung e/m.</p>
+      <p><b>MRT:</b> Ein starkes, sehr gleichmäßiges Feld richtet Kernspins aus.</p>
+    </div>
+
+    <!-- Simulation -->
+    <div class="widget" id="simulation">
+      <h3>Simulation: Teilchen im homogenen Magnetfeld</h3>
+      <p>Wähle die Feldrichtung, verändere die Parameter auch während der Bewegung und beobachte Bahnkurve und Radius.</p>
+
+      <canvas id="meinCanvas" width="880" height="600" style="width:880px; max-width:100%; height:auto;"></canvas>
+
+      <p>Feldrichtung:
+        <select id="reglerD"><option value="1">⊗ in die Ebene</option><option value="-1">⊙ aus der Ebene</option></select></p>
+      <p>Masse m: <span id="wertM"></span><br>
+        <input type="range" id="reglerM" min="1" max="10" step="1" value="2"></p>
+      <p>Ladung q: <span id="wertQ"></span><br>
+        <input type="range" id="reglerQ" min="-3" max="3" step="1" value="1"></p>
+      <p>Geschwindigkeit v: <span id="wertV"></span><br>
+        <input type="range" id="reglerV" min="2" max="10" step="1" value="5"></p>
+      <p>Magnetische Flussdichte B: <span id="wertB"></span><br>
+        <input type="range" id="reglerB" min="0.2" max="1" step="0.1" value="0.5"></p>
+
+      <p>
+        <button id="btnStart">Start</button>
+        <button id="btnStop">Stop</button>
+        <button id="btnReset">Zurücksetzen</button>
+        <button id="btnWeiter">Weiter</button>
+      </p>
+
+      <p id="ausgabe"></p>
+    </div>
+
+    <!-- Erklärung -->
+    <div class="widget" id="erklaerung">
+      <h3>Was zeigt die Simulation?</h3>
+      <p>
+        <b>Konstanter Betrag der Geschwindigkeit:</b> Die Lorentz-Kraft steht stets senkrecht zur Bewegungsrichtung. Sie verrichtet daher
+        keine Arbeit und ändert nur die Richtung von v, nicht den Betrag. Die kinetische Energie bleibt erhalten.
+      </p>
+      <p>
+        <b>Radius:</b> Aus m · v² / r = q · v · B folgt r = m · v / (q · B). Verdoppelst du v, verdoppelt sich r. Eine größere Masse
+        vergrößert den Radius, eine größere Ladung oder Flussdichte verkleinert ihn.
+      </p>
+      <p>
+        <b>Umlaufzeit unabhängig von v:</b> Ein schnelleres Teilchen fährt zwar einen größeren Kreis, legt aber proportional mehr Weg
+        pro Zeit zurück. Deshalb gilt T = 2π · m / (q · B) für alle Geschwindigkeiten. Die Frequenz f = q · B / (2π · m) heißt Zyklotronfrequenz.
+        Stelle v im laufenden Betrieb um: Der Kreis wird größer oder kleiner, die Umlaufdauer bleibt gleich.
+      </p>
+      <p>
+        <b>Vorzeichen der Ladung:</b> Positive und negative Ladungen laufen in entgegengesetztem Sinn um. Für q = 0 wirkt keine Kraft,
+        das Teilchen fliegt geradeaus. Auch ein Wechsel der Feldrichtung dreht den Umlaufsinn um.
+      </p>
+      <p><b>Probiere aus:</b></p>
+      <ul>
+        <li>Verdopple B: Radius und Umlaufzeit halbieren sich.</li>
+        <li>Verdopple v: Der Radius verdoppelt sich, die Umlaufzeit bleibt gleich.</li>
+      </ul>
+      <p>
+        <b>Hinweis zur Darstellung:</b> m in atomaren Masseneinheiten (u), q in Elementarladungen (e), v in 10⁵ m/s, B in Tesla.
+        Maßstab: 5 Pixel entsprechen 1 mm. Die Zeit ist stark verlangsamt (1 s Echtzeit entspricht 100 ns).
+      </p>
+    </div>
+
+  </div>
+
+  <script>
+    class MagnetfeldSimulation {
+      static E = 1.602176634e-19;     // Elementarladung in C
+      static U = 1.66053906660e-27;   // atomare Masseneinheit in kg
+      static ZEITFAKTOR = 1e-7;       // simulierte Sekunden pro Echtzeit-Sekunde
+      static PX_PRO_M = 5000;         // 5 px = 1 mm
+      static START_X = 180;
+      static START_Y = 300;
+
+      constructor(canvas, regler, anzeige) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.regler = regler;
+        this.anzeige = anzeige;
+        this.laeuft = false;
+        this.letzterTakt = 0;
+        this.tick = (ts) => this.schleife(ts);
+        this.parameterLesen();
+        this.zuruecksetzen();
+      }
+
+      parameterLesen() {
+        const R = this.regler, K = MagnetfeldSimulation;
+        const mu = parseFloat(R.m.value);
+        const qe = parseInt(R.q.value, 10);
+        const vs = parseFloat(R.v.value);
+        const B = parseFloat(R.B.value);
+
+        this.m = mu * K.U;
+        this.q = qe * K.E;
+        this.v = vs * 1e5;
+        this.B = B;
+        this.d = Number(R.d.value);                        // 1: ⊗, -1: ⊙
+        this.omega = this.d * this.q * this.B / this.m;    // rad/s, vorzeichenbehaftet
+        this.r = this.omega !== 0 ? this.v / Math.abs(this.omega) : Infinity;
+        this.T = this.omega !== 0 ? 2 * Math.PI / Math.abs(this.omega) : Infinity;
+
+        this.anzeige.m.textContent = mu + " u";
+        this.anzeige.q.textContent = (qe > 0 ? "+" : "") + qe + " e";
+        this.anzeige.v.textContent = vs + " · 10⁵ m/s";
+        this.anzeige.B.textContent = B.toFixed(1) + " T";
+
+        if (this.omega === 0) {
+          this.anzeige.text.textContent = "q = 0: keine Lorentz-Kraft, das Teilchen fliegt geradlinig. F_L = 0 N";
+        } else {
+          const F = Math.abs(this.q) * this.v * this.B;
+          const sinn = this.omega > 0 ? "gegen den Uhrzeigersinn" : "im Uhrzeigersinn";
+          this.anzeige.text.textContent =
+            "r = " + (this.r * 1000).toFixed(2) + " mm | T = " + (this.T * 1e9).toFixed(1) + " ns | f = " +
+            (1 / this.T / 1e6).toFixed(2) + " MHz | F_L = " + F.toExponential(2) + " N | Umlauf: " + sinn;
+        }
+      }
+
+      zuruecksetzen() {
+        this.stop();
+        this.x = 0;
+        this.y = 0;
+        this.psi = 0;           // Richtung der Geschwindigkeit (Mathe-Koordinaten, y nach oben)
+        this.spur = [];
+        this.spurHinzufuegen();
+        this.zeichnen();
+      }
+
+      start() {
+        if (this.laeuft) return;
+        this.laeuft = true;
+        this.letzterTakt = performance.now();
+        requestAnimationFrame(this.tick);
+      }
+
+      stop() {
+        this.laeuft = false;
+      }
+
+      weiter() {
+        this.stop();
+        const dt = this.omega !== 0 ? this.T / 36 : 0.2 * MagnetfeldSimulation.ZEITFAKTOR;
+        this.fortschreiten(dt);
+        this.zeichnen();
+      }
+
+      schleife(ts) {
+        if (!this.laeuft) return;
+        const dtEcht = Math.min((ts - this.letzterTakt) / 1000, 0.05);
+        this.letzterTakt = ts;
+        this.fortschreiten(dtEcht * MagnetfeldSimulation.ZEITFAKTOR);
+        this.zeichnen();
+        requestAnimationFrame(this.tick);
+      }
+
+      // Exakte Kreisbewegung in kleinen Teilschritten
+      fortschreiten(dt) {
+        if (this.omega === 0) {
+          this.x += this.v * Math.cos(this.psi) * dt;
+          this.y += this.v * Math.sin(this.psi) * dt;
+          this.spurHinzufuegen();
+          return;
+        }
+        const n = Math.max(1, Math.ceil(Math.abs(this.omega * dt) / 0.05));
+        const h = dt / n;
+        const rad = this.v / this.omega;
+        for (let i = 0; i < n; i++) {
+          const psi1 = this.psi + this.omega * h;
+          this.x += rad * (Math.sin(psi1) - Math.sin(this.psi));
+          this.y -= rad * (Math.cos(psi1) - Math.cos(this.psi));
+          this.psi = psi1;
+          this.spurHinzufuegen();
+        }
+      }
+
+      pixel(x, y) {
+        const K = MagnetfeldSimulation;
+        return { x: K.START_X + x * K.PX_PRO_M, y: K.START_Y - y * K.PX_PRO_M };
+      }
+
+      spurHinzufuegen() {
+        this.spur.push(this.pixel(this.x, this.y));
+        if (this.spur.length > 6000) this.spur.splice(0, 1000);
+      }
+
+      pfeil(x1, y1, x2, y2, farbe, text) {
+        const c = this.ctx;
+        const w = Math.atan2(y2 - y1, x2 - x1);
+        c.strokeStyle = farbe;
+        c.fillStyle = farbe;
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(x1, y1);
+        c.lineTo(x2, y2);
+        c.stroke();
+        c.beginPath();
+        c.moveTo(x2, y2);
+        c.lineTo(x2 - 12 * Math.cos(w - 0.4), y2 - 12 * Math.sin(w - 0.4));
+        c.lineTo(x2 - 12 * Math.cos(w + 0.4), y2 - 12 * Math.sin(w + 0.4));
+        c.closePath();
+        c.fill();
+        c.font = "bold 18px Arial";
+        c.fillText(text, x2 + 8 * Math.cos(w) + 4, y2 + 8 * Math.sin(w) + 6);
+      }
+
+      feldZeichnen() {
+        const c = this.ctx;
+        c.strokeStyle = "rgba(0,0,0,0.35)";
+        c.lineWidth = 1.5;
+        for (let gx = 40; gx < this.canvas.width; gx += 80) {
+          for (let gy = 40; gy < this.canvas.height; gy += 80) {
+            c.beginPath();
+            c.arc(gx, gy, 9, 0, 2 * Math.PI);
+            if (this.d > 0) {
+              c.moveTo(gx - 6, gy - 6); c.lineTo(gx + 6, gy + 6);
+              c.moveTo(gx + 6, gy - 6); c.lineTo(gx - 6, gy + 6);
+              c.stroke();
+            } else {
+              c.stroke();
+              c.fillStyle = "rgba(0,0,0,0.35)";
+              c.beginPath();
+              c.arc(gx, gy, 3, 0, 2 * Math.PI);
+              c.fill();
+            }
+          }
+        }
+        c.fillStyle = "#000000";
+        c.font = "bold 16px Arial";
+        c.fillText(this.d > 0 ? "B (in die Zeichenebene)" : "B (aus der Zeichenebene)", 12, 590);
+        // Maßstab: 20 mm = 100 px
+        c.fillRect(690, 560, 100, 3);
+        c.fillRect(690, 553, 2, 17);
+        c.fillRect(788, 553, 2, 17);
+        c.fillText("20 mm", 715, 548);
+      }
+
+      zeichnen() {
+        const c = this.ctx;
+        c.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.feldZeichnen();
+
+        const p = this.pixel(this.x, this.y);
+        const rPx = this.r * MagnetfeldSimulation.PX_PRO_M;
+
+        // Bahnspur
+        c.strokeStyle = "#ffe066";
+        c.lineWidth = 3;
+        c.beginPath();
+        this.spur.forEach((s, i) => (i === 0 ? c.moveTo(s.x, s.y) : c.lineTo(s.x, s.y)));
+        c.stroke();
+
+        let mx = null, my = null;
+        if (this.omega !== 0) {
+          const rm = this.v / this.omega;
+          const cx = this.x - rm * Math.sin(this.psi);
+          const cy = this.y + rm * Math.cos(this.psi);
+          const m = this.pixel(cx, cy);
+          mx = m.x; my = m.y;
+
+          // gestrichelte Kreisbahn
+          c.setLineDash([8, 6]);
+          c.strokeStyle = "#ffffff";
+          c.lineWidth = 1.5;
+          c.beginPath();
+          c.arc(mx, my, rPx, 0, 2 * Math.PI);
+          c.stroke();
+          c.setLineDash([]);
+
+          // Radius und Mittelpunkt
+          if (rPx < 3000) {
+            c.strokeStyle = "#000000";
+            c.lineWidth = 2;
+            c.beginPath();
+            c.moveTo(mx, my);
+            c.lineTo(p.x, p.y);
+            c.stroke();
+            c.fillStyle = "#000000";
+            c.beginPath();
+            c.arc(mx, my, 4, 0, 2 * Math.PI);
+            c.fill();
+            c.font = "bold 18px Arial";
+            c.fillText("r = " + (this.r * 1000).toFixed(1) + " mm", (mx + p.x) / 2 + 8, (my + p.y) / 2 - 8);
+          }
+        }
+
+        // Teilchen
+        const farbe = this.q > 0 ? "#ff3b30" : this.q < 0 ? "#2f80ff" : "#dddddd";
+        c.fillStyle = farbe;
+        c.strokeStyle = "#ffffff";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(p.x, p.y, 9, 0, 2 * Math.PI);
+        c.fill();
+        c.stroke();
+
+        // Geschwindigkeits- und Kraftpfeil
+        this.pfeil(p.x, p.y, p.x + 55 * Math.cos(this.psi), p.y - 55 * Math.sin(this.psi), "#ffffff", "v");
+        if (mx !== null) {
+          const dx = mx - p.x, dy = my - p.y;
+          const l = Math.hypot(dx, dy) || 1;
+          this.pfeil(p.x, p.y, p.x + 55 * dx / l, p.y + 55 * dy / l, "#00cc66", "F");
+        }
+      }
+    }
+
+    const sim = new MagnetfeldSimulation(
+      document.getElementById("meinCanvas"),
+      {
+        m: document.getElementById("reglerM"),
+        q: document.getElementById("reglerQ"),
+        v: document.getElementById("reglerV"),
+        B: document.getElementById("reglerB"),
+        d: document.getElementById("reglerD")
+      },
+      {
+        m: document.getElementById("wertM"),
+        q: document.getElementById("wertQ"),
+        v: document.getElementById("wertV"),
+        B: document.getElementById("wertB"),
+        text: document.getElementById("ausgabe")
+      }
+    );
+
+    ["reglerM", "reglerQ", "reglerV", "reglerB", "reglerD"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        sim.parameterLesen();
+        sim.zeichnen();
+      });
+    });
+
+    document.getElementById("btnStart").addEventListener("click", () => sim.start());
+    document.getElementById("btnStop").addEventListener("click", () => sim.stop());
+    document.getElementById("btnReset").addEventListener("click", () => sim.zuruecksetzen());
+    document.getElementById("btnWeiter").addEventListener("click", () => sim.weiter());
+
+    // Navigation: sanft zum Ziel scrollen, ohne von der festen Leiste verdeckt zu werden
+    const nav = document.getElementById("navigation");
+    document.querySelectorAll("[data-ziel]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        const ziel = document.getElementById(el.dataset.ziel);
+        if (!ziel) return;
+        const oben = el.dataset.ziel === "home"
+          ? 0
+          : ziel.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 10;
+        window.scrollTo({ top: oben, behavior: "smooth" });
+      });
+    });
+  </script>
+
+</body>
+</html>

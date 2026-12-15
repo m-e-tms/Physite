@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einsteins Lösung – Der Photoeffekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body data-step="4">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="step-4">
+  <div class="card">
+    <p class="eyebrow">Schritt 4 von 9</p>
+    <h1>Einsteins Lösung: Lichtquanten</h1>
+    <p>Einsteins Idee: Licht besteht nicht aus einer stetigen Welle, sondern aus einzelnen
+    Energiepaketen – den <strong>Photonen</strong>. Jedes Photon trägt eine feste Energie, die
+    nur von der Frequenz abhängt, nicht von der Intensität:</p>
+
+    <div class="widget">
+      <span class="box" style="font-size:28px;">E = h · f</span>
+    </div>
+
+    <p>Trifft ein Photon auf ein Elektron im Metall, kann es dieses nur dann herauslösen, wenn
+    seine Energie größer ist als die <strong>Austrittsarbeit</strong> W<sub>A</sub> (die
+    Bindungsenergie im Metall). Der Rest der Energie wird zur Bewegungsenergie des Elektrons:</p>
+
+    <div class="widget">
+      <span class="box" style="font-size:28px;">E<sub>kin</sub> = h · f − W<sub>A</sub></span>
+    </div>
+
+    <div class="widget">
+      <h3>Probier es aus: Frequenz variieren</h3>
+      <div class="sim-svg-container">
+        <svg id="einstein-svg" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+          <rect x="380" y="20" width="30" height="180" fill="#999999"/>
+          <text x="395" y="215" fill="white" font-size="14" text-anchor="middle" font-family="Arial">Metall</text>
+          <circle id="einstein-photon" cx="80" cy="110" r="12" fill="#7c3aed"/>
+          <line id="einstein-photon-tail" x1="20" y1="110" x2="65" y2="110" stroke="#7c3aed" stroke-width="3"/>
+          <circle id="einstein-electron" cx="395" cy="110" r="8" fill="#ffe066" opacity="0"/>
+          <text id="einstein-label" x="300" y="35" fill="#ffcc00" font-size="16" text-anchor="middle" font-family="Arial"></text>
+        </svg>
+      </div>
+
+      <div class="slider-row">
+        <label for="einstein-lambda">Wellenlänge λ: <span class="value-readout" id="einstein-lambda-val">300 nm</span></label>
+        <input type="range" id="einstein-lambda" min="150" max="700" step="1" value="300" oninput="updateEinstein()">
+      </div>
+
+      <div class="results">
+        <div class="group">
+          <h4>Photon</h4>
+          <span>Frequenz f: <span id="einstein-freq">–</span></span>
+          <span>Energie h·f: <span id="einstein-energy">–</span></span>
+        </div>
+        <div class="group">
+          <h4>Austrittsarbeit (Zink)</h4>
+          <span class="total">W<sub>A</sub> = 3,6 eV</span>
+        </div>
+      </div>
+
+      <div class="info-box" id="einstein-verdict"></div>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="schritt-3-raetsel.html">← Zurück</a>
+    <a class="btn" href="schritt-5-rechner.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="photoeffekt-common.js"></script>
+<script>
+const WA_ZINK = 3.6; // eV
+
+function updateEinstein() {
+  const lambda = parseFloat(document.getElementById("einstein-lambda").value);
+  document.getElementById("einstein-lambda-val").textContent = lambda + " nm";
+  const freq = freqFromLambda(lambda);
+  const energy = photonEnergyEV(lambda);
+  document.getElementById("einstein-freq").textContent = (freq / 1e14).toFixed(2) + " × 10¹⁴ Hz";
+  document.getElementById("einstein-energy").textContent = fmtEnergy(energy);
+
+  const color = wavelengthColor(lambda);
+  document.getElementById("einstein-photon").setAttribute("fill", color);
+  document.getElementById("einstein-photon-tail").setAttribute("stroke", color);
+
+  const electron = document.getElementById("einstein-electron");
+  const label = document.getElementById("einstein-label");
+  const verdict = document.getElementById("einstein-verdict");
+
+  if (energy > WA_ZINK) {
+    const ekin = energy - WA_ZINK;
+    electron.setAttribute("opacity", "1");
+    electron.setAttribute("cx", "500");
+    label.textContent = "E_kin = " + ekin.toFixed(2) + " eV";
+    verdict.className = "info-box success";
+    verdict.textContent = "✅ h·f (" + energy.toFixed(2) + " eV) > W_A (3,6 eV): Das Elektron verlässt das Metall mit E_kin = " + ekin.toFixed(2) + " eV.";
+  } else {
+    electron.setAttribute("opacity", "0");
+    label.textContent = "";
+    verdict.className = "info-box danger";
+    verdict.textContent = "❌ h·f (" + energy.toFixed(2) + " eV) < W_A (3,6 eV): Die Photonenenergie reicht nicht aus. Kein Elektron wird freigesetzt.";
+  }
+}
+
+
+updateEinstein();
+</script>
+</body>
+</html>

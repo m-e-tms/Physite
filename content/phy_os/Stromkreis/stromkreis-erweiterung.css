@@ -1,0 +1,23 @@
+/* =========================================================
+   stromkreis-erweiterung.css  – nur für die Stromkreis-Seiten
+   Reihenfolge im <head>:
+   test.css -> photoeffekt-erweiterung.css -> stromkreis-erweiterung.css
+   ========================================================= */
+.sk-svg { width: 100%; max-width: 900px; height: auto; background: radial-gradient(ellipse at center, #1b1b2a 0%, #0c0c14 100%); border-radius: 14px; }
+.wire { stroke: #555; stroke-width: 4; fill: none; stroke-linecap: round; }
+.lbl  { fill: #ddd; font: 14px Arial; text-anchor: middle; }
+.lbl2 { fill: #ffcc00; font: 12px Arial; text-anchor: middle; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 26px; justify-content: center; font-family: Arial; font-size: 16px; padding: 0 !important; }
+.legend span { display: inline-flex; gap: 8px; align-items: center; padding: 0 !important; }
+.lg-pf { display: inline-block; width: 0; height: 0; border-left: 14px solid #ffcc00; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.lg-el { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #60a5fa; border: 1px solid #fff; }
+.blk { border: 1px solid rgba(255,255,255,.18); border-radius: 12px; margin: 10px 0; padding: 8px 14px !important; text-align: left; font-family: Arial; font-size: 17px; line-height: 1.5em; background: rgba(255,255,255,.03); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 4px 0 !important; }
+.row input[type=range] { width: 150px; accent-color: #ff66ff; }
+.mini { font-size: 16px; padding: 8px 14px; margin: 4px; }
+.ex input.number-input { width: 130px; }
+.number-input { font-size: 20px; padding: 10px 14px; width: 160px; border-radius: 8px; background-color: #222233; color: white; border: 2px solid #666666; font-family: Arial; text-align: center; }
+.source-note { font-family: Arial; font-size: 15px; opacity: .65; margin-top: 20px; }
+.big-formula { font-size: 28px; }
+.status { font-family: Arial; font-size: 19px; text-align: left; padding: 10px 16px !important; border-radius: 10px; margin: 8px 0; background: rgba(255,255,255,.05); border: 2px solid #666; }
+.status.ok { border-color: #4ade80; background: rgba(74,222,128,.12); }

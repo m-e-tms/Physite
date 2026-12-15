@@ -60,8 +60,12 @@ foreach ($extraNumbers as $n) {
     <title>Registrierungsseite</title>
     <link rel="stylesheet" href="../../resources/test.css">
     <link rel="stylesheet" href="Registrierung.css">
+<link rel="stylesheet" href="../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
 </head>
 <body>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
 <canvas id="space-canvas"></canvas>
 <main class="stage">
     <h1>Registrieren</h1>

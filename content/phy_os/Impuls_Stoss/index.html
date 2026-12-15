@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grundlagen – Impuls und Stoß</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="impuls-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body data-step="1">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="step-1">
+<div class="card">
+    <p class="eyebrow">Schritt 1 von 4</p>
+    <h1>Impuls und Stoß</h1>
+    <p>Wenn zwei Körper zusammenstoßen, ändern sich ihre Geschwindigkeiten. Mit dem Impuls
+    lässt sich genau berechnen, wie.</p>
+
+    <div class="widget">
+      <h3>Der Impuls</h3>
+      <div class="formula-card">
+        <span class="box">p = m · v</span>
+        <span class="caption">Masse mal Geschwindigkeit, Einheit kg·m/s. Der Impuls hat eine Richtung:
+        Positive Geschwindigkeit bedeutet Bewegung nach rechts, negative nach links.</span>
+      </div>
+
+      <div class="slider-row">
+        <label for="p1-m">Masse m: <span class="value-readout" id="p1-m-val"></span></label>
+        <input type="range" id="p1-m" min="1" max="20" step="1" value="5" oninput="rechneImpuls()">
+      </div>
+      <div class="slider-row">
+        <label for="p1-v">Geschwindigkeit v: <span class="value-readout" id="p1-v-val"></span></label>
+        <input type="range" id="p1-v" min="-10" max="10" step="1" value="4" oninput="rechneImpuls()">
+      </div>
+      <div class="results">
+        <div class="group">
+          <h4>Impuls</h4>
+          <span class="total" id="p1-p">–</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Impulserhaltung</h3>
+      <div class="formula-card">
+        <span class="box">m₁·v₁ + m₂·v₂ = m₁·v₁′ + m₂·v₂′</span>
+        <span class="caption">Links steht der Gesamtimpuls vor dem Stoß, rechts nach dem Stoß.
+        Die Striche (′) kennzeichnen die Werte nachher.</span>
+      </div>
+      <div class="callout key">
+        <span class="callout-icon">⚖️</span>
+        <div class="callout-text">Der Gesamtimpuls bleibt bei <strong>jedem</strong> Stoß gleich, solange keine äußeren Kräfte wirken.</div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Zwei Arten von Stößen</h3>
+      <p style="font-size:20px;">Der Impuls bleibt immer erhalten. Der Unterschied liegt bei der
+      <strong>kinetischen Energie</strong> E<sub>kin</sub> = ½ · m · v²:</p>
+      <div class="compare-container">
+        <div class="compare-box success">
+          <h3>✅ Elastischer Stoß</h3>
+          <ul>
+            <li>Die Körper prallen ab.</li>
+            <li>E<sub>kin</sub> bleibt erhalten.</li>
+            <li>Beispiel: Billardkugeln</li>
+          </ul>
+        </div>
+        <div class="compare-box danger">
+          <h3>⚠️ Unelastischer Stoß</h3>
+          <ul>
+            <li>Die Körper bleiben aneinander haften.</li>
+            <li>E<sub>kin</sub> nimmt ab (Verformung, Wärme, Schall).</li>
+            <li>Beispiel: Zugwagen koppeln an</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons" style="justify-content:flex-end;">
+    <a class="btn" href="impuls-2-unelastisch.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="impuls-common.js"></script>
+<script>
+function rechneImpuls() {
+  const m = parseFloat(document.getElementById("p1-m").value);
+  const v = parseFloat(document.getElementById("p1-v").value);
+  document.getElementById("p1-m-val").textContent = zahl(m, 0) + " kg";
+  document.getElementById("p1-v-val").textContent = zahl(v, 0) + " m/s";
+  document.getElementById("p1-p").textContent =
+    "p = " + zahl(m, 0) + " kg · " + zahl(v, 0) + " m/s = " + zahl(m * v, 0) + " kg·m/s";
+}
+rechneImpuls();
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallsonde – Der Hall-Effekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="halleffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="7">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+<section id="step-7">
+<div class="card">
+    <p class="eyebrow">Schritt 7 von 9</p>
+    <h1>Die Hallsonde</h1>
+    <p>Weil U<sub>H</sub> proportional zu B ist, kann man Magnetfelder messen: Eine
+    <strong>Hallsonde</strong> wird von einem konstanten Querstrom durchflossen und zuvor
+    kalibriert. Dafür nimmt man Halbleiter, denn dort ist die Hallspannung viel größer als in Metallen.</p>
+    <div class="material-info">
+      <div class="material-stat"><div class="label">Hall-Konstante R<sub>H</sub></div><div class="value">4,0 · 10⁻⁴ m³/C</div></div>
+      <div class="material-stat"><div class="label">Dicke d</div><div class="value">0,5 mm</div></div>
+      <div class="material-stat"><div class="label">Steuerstrom I</div><div class="value">10 mA</div></div>
+      <div class="material-stat"><div class="label">Kalibrierung</div><div class="value">U<sub>H</sub> = 8 mV/T · B</div></div>
+    </div>
+
+    <div class="widget">
+      <h3>Miss ein unbekanntes Magnetfeld</h3>
+      <div class="sim-svg-container"><svg id="p7-svg" class="hall-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+      <div class="results">
+        <div class="group">
+          <h4>Sonde zeigt</h4>
+          <span class="total" id="p7-u">–</span>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <label for="p7-guess" style="font-family:Arial; font-size:19px;">Dein B (in mT): </label>
+        <input type="number" id="p7-guess" class="number-input" min="0" max="2000" step="1">
+        <br>
+        <button class="btn" onclick="pruefen()">Prüfen</button>
+        <button class="btn" onclick="loesung()">Lösung zeigen</button>
+        <button class="btn" onclick="neuesFeld()">Neues Magnetfeld</button>
+      </div>
+      <div class="info-box" id="p7-info">Lies am Diagramm ab, welche Flussdichte zur angezeigten Spannung gehört.</div>
+      <p id="p7-stand" style="font-size:18px;"></p>
+    </div>
+
+    <div class="widget" id="aufbau">
+      <h3>Aufbau der Hallsonde</h3>
+      <div class="feature-grid">
+        <div class="feature-tile"><div class="icon">🔬</div><h4>Halbleiter-Plättchen</h4><p>Sehr dünn, zum Beispiel aus Indiumarsenid, Germanium oder Silicium.</p></div>
+        <div class="feature-tile"><div class="icon">📉</div><h4>Kleine Dichte n</h4><p>Wegen <i>U</i><sub>H</sub> ~ 1/<i>n</i> ist die Hall-Spannung um Größenordnungen größer: mV statt µV.</p></div>
+        <div class="feature-tile"><div class="icon">📏</div><h4>Kleine Dicke d</h4><p>Ein dünnes Plättchen erhöht die Empfindlichkeit zusätzlich.</p></div>
+      </div>
+
+      <h3>Ablauf einer Messung</h3>
+      <div class="step-flow">
+        <div class="flow-step"><span class="flow-num">1</span>Durch das Plättchen wird ein konstanter Steuerstrom <i>I</i> geschickt.</div>
+        <div class="flow-step"><span class="flow-num">2</span>Die Sonde wird so ausgerichtet, dass die Feldlinien das Plättchen senkrecht durchsetzen.</div>
+        <div class="flow-step"><span class="flow-num">3</span>An den seitlichen Hall-Kontakten wird die Spannung <i>U</i><sub>H</sub> abgegriffen und verstärkt.</div>
+        <div class="flow-step"><span class="flow-num">4</span>Ein Anzeigegerät rechnet die Spannung über die Kalibrierung in <i>B</i> (mT oder T) um.</div>
+      </div>
+
+      <h3>Gut zu wissen</h3>
+      <div class="callout-grid">
+        <div class="callout warn">
+          <span class="callout-icon">🔄</span>
+          <div class="callout-text"><strong>Sonde um 180° drehen:</strong> Das Vorzeichen von <i>U</i><sub>H</sub> kehrt sich um. So lässt sich die Polung des Feldes bestimmen.</div>
+        </div>
+        <div class="callout key">
+          <span class="callout-icon">🧭</span>
+          <div class="callout-text"><strong>Plättchen parallel zu den Feldlinien:</strong> <i>U</i><sub>H</sub> = 0. Das Maximum der Anzeige liefert die Feldrichtung.</div>
+        </div>
+      </div>
+
+      <h3>Wo Hallsonden eingesetzt werden</h3>
+      <div class="chip-row">
+        <span class="chip">🧲 Teslameter</span>
+        <span class="chip">⚙️ Drehzahlsensoren</span>
+        <span class="chip">📍 Positionsgeber</span>
+        <span class="chip">📱 Smartphone-Kompass</span>
+        <span class="chip">🔌 Strommessung</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="halleffekt-6-messreihe.html">← Zurück</a>
+    <a class="btn" href="halleffekt-8-durchfluss.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="halleffekt-common.js"></script>
+<script>
+const K_SONDE = 4.0e-4 * 0.010 / 0.5e-3 * 1e3;   // mV/T = 8
+let bWahr = 0, uMess = 0, gezeigt = false, richtig = 0, versuche = 0, beantwortet = false;
+
+function neuesFeld() {
+  bWahr = Math.round((0.1 + Math.random() * 1.2) * 100) / 100;
+  uMess = K_SONDE * bWahr * (1 + (Math.random() - 0.5) * 0.02);
+  gezeigt = false; beantwortet = false;
+  document.getElementById("p7-guess").value = "";
+  const info = document.getElementById("p7-info");
+  info.className = "info-box";
+  info.textContent = "Lies am Diagramm ab, welche Flussdichte zur angezeigten Spannung gehört.";
+  zeige();
+}
+
+function zeige() {
+  document.getElementById("p7-u").textContent = "U_H = " + komma(uMess, 2) + " mV";
+  const extra = gezeigt ? (sx, sy) =>
+    `<line x1="${sx(0)}" y1="${sy(uMess)}" x2="${sx(bWahr)}" y2="${sy(uMess)}" stroke="#ffcc00" stroke-dasharray="6 4"/>` +
+    `<line x1="${sx(bWahr)}" y1="${sy(uMess)}" x2="${sx(bWahr)}" y2="${sy(0)}" stroke="#ffcc00" stroke-dasharray="6 4"/>` +
+    `<circle cx="${sx(bWahr)}" cy="${sy(uMess)}" r="6" fill="#ffcc00"/>` : null;
+  zeichneStreu(document.getElementById("p7-svg"), {
+    pts: [], slope: K_SONDE, xMax: 1.4, yMax: 12, xTicks: 7, yTicks: 6, xDec: 1, yDec: 0,
+    xLabel: "Flussdichte B (T)", yLabel: "Kalibrierkurve: U_H (mV)", extra: extra
+  });
+  document.getElementById("p7-stand").textContent = versuche ? "Richtig gelesen: " + richtig + " von " + versuche : "";
+}
+
+function pruefen() {
+  const g = parseFloat(document.getElementById("p7-guess").value);
+  const info = document.getElementById("p7-info");
+  if (isNaN(g)) { info.className = "info-box warning"; info.textContent = "Gib zuerst einen Wert in mT ein."; return; }
+  if (beantwortet) return;
+  beantwortet = true; versuche++;
+  const soll = bWahr * 1000;
+  if (Math.abs(g - soll) <= soll * 0.08) {
+    richtig++;
+    info.className = "info-box success";
+    info.textContent = "✅ Passt! Das Feld hatte " + komma(soll, 0) + " mT.";
+  } else {
+    info.className = "info-box danger";
+    info.textContent = "❌ Nicht ganz – richtig wären " + komma(soll, 0) + " mT gewesen (B = U_H / 8 mV/T).";
+  }
+  gezeigt = true; zeige();
+}
+
+function loesung() {
+  gezeigt = true;
+  const info = document.getElementById("p7-info");
+  info.className = "info-box warning";
+  info.textContent = "Lösung: B = U_H / (8 mV/T) = " + komma(bWahr * 1000, 0) + " mT. Gestrichelt siehst du, wie man es im Diagramm abliest.";
+  zeige();
+}
+
+neuesFeld();
+</script>
+</body>
+</html>

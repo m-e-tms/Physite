@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elektrische Schaltkreise</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="halleffekt-erweiterung.css">
+<style>
+body{padding-bottom:30px}
+.wire{stroke:#555;stroke-width:3;fill:none;stroke-linecap:round}
+.flow{stroke:#ffcc00;stroke-width:5;stroke-dasharray:0.1 14;stroke-linecap:round;fill:none;animation:fl linear infinite}
+.elek .flow{stroke:#60a5fa;animation-direction:reverse}
+@keyframes fl{to{stroke-dashoffset:-14.1}}
+.lbl{fill:#ddd;font:13px Arial;text-anchor:middle}
+.lbl2{fill:#ffcc00;font:12px Arial;text-anchor:middle}
+.blk{border:1px solid rgba(255,255,255,.18);border-radius:12px;margin:10px 0;padding:8px 14px!important;text-align:left;font-family:Arial;font-size:16px;line-height:1.4em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:4px 0!important}
+.row input[type=range]{width:140px;accent-color:#ff66ff}
+.mini{font-size:15px;padding:6px 12px;margin:3px}
+.ex{text-align:left;font-family:Arial;font-size:19px;line-height:1.5em}
+.ex input{width:120px}
+.bar{display:inline-block;padding:0 6px!important}
+</style>
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+<section>
+<div class="card">
+  <p class="eyebrow">Elektrizitätslehre</p>
+  <h1>Elektrische Schaltkreise</h1>
+  <p>Baue Stromkreise aus Widerständen und Lampen, schalte sie in Reihe oder parallel und sieh live,
+  wie sich Spannung, Stromstärke und Leistung verteilen.</p>
+
+  <div class="widget">
+    <h3>Grundwissen</h3>
+    <div class="feature-grid">
+      <div class="feature-tile"><div class="icon">⚡</div><h4>Stromstärke I</h4><p>Wie viel Ladung pro Zeit durch den Leiter fließt. Einheit: Ampere (A).</p></div>
+      <div class="feature-tile"><div class="icon">🔋</div><h4>Spannung U</h4><p>Antrieb des Stroms; die Quelle „pumpt“ Ladungen an. Einheit: Volt (V).</p></div>
+      <div class="feature-tile"><div class="icon">🚧</div><h4>Widerstand R</h4><p>Wie stark ein Bauteil den Strom hemmt. Einheit: Ohm (Ω).</p></div>
+      <div class="feature-tile"><div class="icon">💡</div><h4>Leistung P</h4><p>Umgesetzte Energie pro Zeit: P = U · I, Einheit Watt (W).</p></div>
+    </div>
+    <div class="formula-card"><span class="box">U = R · I</span><span class="caption">Ohmsches Gesetz (für ohmsche Bauteile wie unsere Widerstände)</span></div>
+
+    <div class="callout key"><span class="callout-icon">➡️</span><div class="callout-text"><strong>Stromrichtung:</strong>
+    Die <em>technische Stromrichtung</em> zeigt außen vom Pluspol zum Minuspol der Quelle. In Metallen wandern aber
+    die <em>Elektronen</em> in Wirklichkeit vom Minus- zum Pluspol, also genau entgegengesetzt. Im Simulator kannst du zwischen beiden Sichtweisen umschalten.</div></div>
+    <div class="callout"><span class="callout-icon">🚰</span><div class="callout-text"><strong>Wassermodell:</strong> Quelle = Pumpe, Strom = Wasserstrom, Spannung = Druckunterschied, Widerstand = enges Rohr. Strom fließt nur in einem <strong>geschlossenen</strong> Kreis.</div></div>
+
+    <div class="compare-container">
+      <div class="compare-box success"><h3>Reihenschaltung</h3><ul>
+        <li>Ein Weg, <strong>überall gleicher Strom</strong>: I = I₁ = I₂</li>
+        <li>Spannungen addieren sich: U = U₁ + U₂</li>
+        <li>Widerstände addieren sich: R = R₁ + R₂</li>
+        <li>Fällt ein Bauteil aus, ist der ganze Kreis unterbrochen.</li></ul></div>
+      <div class="compare-box danger"><h3>Parallelschaltung</h3><ul>
+        <li><strong>Gleiche Spannung</strong> an allen Zweigen: U = U₁ = U₂</li>
+        <li>Ströme addieren sich: I = I₁ + I₂</li>
+        <li>1/R = 1/R₁ + 1/R₂ – der Ersatzwiderstand ist <em>kleiner</em> als jeder Einzelwiderstand.</li>
+        <li>Fällt ein Zweig aus, laufen die anderen weiter (Haushalt!).</li></ul></div>
+    </div>
+
+    <details class="fold lila"><summary>Kirchhoffsche Gesetze</summary><div class="fold-body">
+      <p><strong>Knotenregel:</strong> In einem Verzweigungspunkt ist die Summe der zufließenden Ströme gleich der Summe der abfließenden. Ladung geht nicht verloren.</p>
+      <p><strong>Maschenregel:</strong> In jeder geschlossenen Schleife ist die Summe aller Teilspannungen gleich der Quellenspannung.</p>
+    </div></details>
+    <details class="fold gelb"><summary>Wie rechnet man gemischte Schaltungen?</summary><div class="fold-body">
+      <p>1) Parallelblöcke zu einem Ersatzwiderstand zusammenfassen. 2) Alle Blöcke in Reihe addieren → R<sub>ges</sub>. 3) I = U / R<sub>ges</sub>. 4) Rückwärts: U<sub>Block</sub> = I · R<sub>Block</sub>, dann I<sub>Zweig</sub> = U<sub>Block</sub> / R<sub>Zweig</sub>.</p>
+    </div></details>
+  </div>
+
+  <div class="widget">
+    <h3>Schaltkreis-Baukasten</h3>
+    <p style="font-size:18px">Jedes <strong>Reihenglied</strong> ist ein Bauteil oder mehrere parallele Bauteile. Füge Glieder hinzu, ändere Werte, öffne den Schalter.</p>
+    <div class="tabs">
+      <button class="tab-button" onclick="preset(0)">Reihe</button>
+      <button class="tab-button" onclick="preset(1)">Parallel</button>
+      <button class="tab-button" onclick="preset(2)">Gemischt</button>
+    </div>
+    <div class="sim-svg-container"><svg id="sv" class="hall-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+    <div class="slider-row"><label>Quellenspannung U: <span class="value-readout" id="uv"></span></label>
+      <input type="range" id="us" min="1" max="24" step="1" value="6" oninput="U=+this.value;update()"></div>
+    <div style="text-align:center">
+      <button class="btn mini" id="bsw" onclick="zu=!zu;update()">Schalter</button>
+      <button class="btn mini" id="bdir" onclick="elek=!elek;update()">Richtung</button>
+      <button class="btn mini" onclick="addSerie()">＋ Glied in Reihe</button>
+    </div>
+    <div id="ctl"></div>
+
+    <table class="data-table"><thead><tr><th>Bauteil</th><th>R</th><th>U</th><th>I</th><th>P</th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="results"><div class="group"><h4>Gesamtschaltung</h4><span id="tot1"></span><span id="tot2"></span><span id="tot3"></span></div></div>
+  </div>
+
+  <div class="widget">
+    <h3>Übungen</h3>
+    <div id="ex"></div>
+    <div style="text-align:center"><button class="btn" onclick="genEx()">Neue Zahlen</button></div>
+    <div class="ex" style="margin-top:24px"><strong>🛠 Bauaufgabe:</strong> Stelle <span id="chT"></span> Baue sie im Baukasten.
+      <div class="info-box" id="chF"></div></div>
+  </div>
+
+  <p class="source-note">Inhaltlich orientiert an den Themen „Einfache Stromkreise“, „Elektrische Grundgrößen“ und „Komplexere Schaltkreise“
+  von LEIFIphysik (leifiphysik.de); Texte und Simulation sind eigenständig formuliert.</p>
+</div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const k = (x, d) => x.toFixed(d).replace(".", ",");
+const fi = i => i < 1 ? k(i * 1000, i * 1000 < 10 ? 1 : 0) + " mA" : k(i, 2) + " A";
+const fp = p => p < 1 ? k(p * 1000, p * 1000 < 10 ? 1 : 0) + " mW" : k(p, 2) + " W";
+let U = 6, zu = true, elek = false;
+let bl = [[{t: "R", r: 100}], [{t: "L", r: 50}]];
+const PRESETS = [[[{t:"R",r:100}],[{t:"L",r:50}]], [[{t:"L",r:60},{t:"L",r:60}]], [[{t:"R",r:50}],[{t:"L",r:60},{t:"L",r:30}]]];
+
+function preset(i) { bl = JSON.parse(JSON.stringify(PRESETS[i])); ctl(); update(); }
+function load(b) { bl = JSON.parse(JSON.stringify(b)); ctl(); update(); window.scrollTo({top: $("sv").getBoundingClientRect().top + scrollY - 80, behavior: "smooth"}); }
+function addSerie() { if (bl.length < 5) { bl.push([{t: "R", r: 100}]); ctl(); update(); } }
+function addPar(b) { if (bl[b].length < 4) { bl[b].push({t: "R", r: 100}); ctl(); update(); } }
+function del(b, j) { bl[b].splice(j, 1); if (!bl[b].length) bl.splice(b, 1); ctl(); update(); }
+function total() { return bl.reduce((s, b) => s + b.length, 0); }
+
+function names() { const c = {R: 0, L: 0}; bl.forEach(b => b.forEach(x => x.n = x.t + (++c[x.t]))); }
+
+function calc() {
+  let rg = 0;
+  bl.forEach(b => { b.rb = 1 / b.reduce((s, x) => s + 1 / x.r, 0); rg += b.rb; });
+  const I = zu ? U / rg : 0;
+  bl.forEach(b => { b.ub = I * b.rb; b.forEach(x => { x.u = b.ub; x.i = b.ub / x.r; x.p = x.u * x.i; }); });
+  return {rg, I};
+}
+
+function wire(x1, y1, x2, y2, i) {
+  if (x1 === x2 && y1 === y2) return "";
+  let s = `<line class="wire" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  if (i > 1e-9) s += `<line class="flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="animation-duration:${(3 / (1 + i * 10)).toFixed(2)}s"/>`;
+  return s;
+}
+
+function draw(c) {
+  const sp = 72, bw = 150, L = 140, n = bl.length, mk = Math.max(...bl.map(b => b.length));
+  const cy = 45 + (mk - 1) * sp / 2, yb = cy + (mk - 1) * sp / 2 + 85, W = L + n * bw + 50, H = yb + 30, I = c.I, ym = (cy + yb) / 2;
+  let s = "";
+  s += wire(W - 30, yb, 45, yb, I) + wire(45, yb, 45, ym + 8, I) + wire(45, ym - 8, 45, cy, I) + wire(45, cy, 75, cy, I) + wire(115, cy, L, cy, I);
+  s += `<line x1="28" y1="${ym - 8}" x2="62" y2="${ym - 8}" stroke="#f87171" stroke-width="4"/><line x1="35" y1="${ym + 8}" x2="55" y2="${ym + 8}" stroke="#60a5fa" stroke-width="4"/>`;
+  s += `<text x="70" y="${ym - 3}" fill="#f87171" font-size="16" font-family="Arial">+</text><text x="70" y="${ym + 20}" fill="#60a5fa" font-size="16" font-family="Arial">−</text>`;
+  s += `<text class="lbl" x="45" y="${ym + 42}">${U} V</text>`;
+  s += zu ? `<line class="wire" x1="75" y1="${cy}" x2="115" y2="${cy}"/>` + (I > 0 ? `<line class="flow" x1="75" y1="${cy}" x2="115" y2="${cy}" style="animation-duration:${(3 / (1 + I * 10)).toFixed(2)}s"/>` : "")
+          : `<line class="wire" x1="75" y1="${cy}" x2="108" y2="${cy - 24}"/>`;
+  s += `<circle cx="75" cy="${cy}" r="4" fill="#ddd"/><circle cx="115" cy="${cy}" r="4" fill="#ddd"/><text class="lbl" x="95" y="${cy - 30}">${zu ? "Schalter zu" : "Schalter offen"}</text>`;
+  bl.forEach((b, bi) => {
+    const x0 = L + bi * bw, x1 = x0 + bw, cx = x0 + bw / 2, kk = b.length;
+    b.forEach((x, j) => {
+      const by = cy + (j - (kk - 1) / 2) * sp;
+      if (kk > 1) s += wire(x0, cy, x0, by, x.i) + wire(x1, by, x1, cy, x.i);
+      s += wire(x0, by, cx - 38, by, x.i) + wire(cx + 38, by, x1, by, x.i);
+      if (x.t === "R") s += `<rect x="${cx - 38}" y="${by - 14}" width="76" height="28" rx="3" fill="#2b2b3a" stroke="#ccc" stroke-width="2"/>`;
+      else {
+        const br = Math.min(1, x.p / 1.5);
+        s += `<circle cx="${cx}" cy="${by}" r="${16 + br * 5}" fill="#ffcc00" opacity="${(br * .6).toFixed(2)}"/><circle cx="${cx}" cy="${by}" r="16" fill="#2b2b3a" stroke="#ccc" stroke-width="2"/>` +
+             `<path d="M${cx - 11} ${by - 11}L${cx + 11} ${by + 11}M${cx + 11} ${by - 11}L${cx - 11} ${by + 11}" stroke="#ccc" stroke-width="2"/>`;
+      }
+      s += `<text class="lbl" x="${cx}" y="${by - 22}">${x.n}</text><text class="lbl2" x="${cx}" y="${by + 32}">${x.r} Ω · ${fi(x.i)}</text>`;
+    });
+    if (kk > 1) s += `<circle cx="${x0}" cy="${cy}" r="4" fill="#ddd"/><circle cx="${x1}" cy="${cy}" r="4" fill="#ddd"/>`;
+  });
+  const xe = L + n * bw;
+  s += wire(xe, cy, W - 30, cy, I) + wire(W - 30, cy, W - 30, yb, I);
+  $("sv").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  $("sv").setAttribute("class", "hall-svg" + (elek ? " elek" : ""));
+  $("sv").innerHTML = s;
+}
+
+function ctl() {
+  names();
+  let h = "";
+  bl.forEach((b, bi) => {
+    h += `<div class="blk"><strong>Reihenglied ${bi + 1}</strong> ${b.length > 1 ? "(parallel)" : ""}`;
+    b.forEach((x, j) => {
+      h += `<div class="row"><span style="min-width:34px">${x.n}</span>
+        <select onchange="bl[${bi}][${j}].t=this.value;ctl();update()"><option value="R"${x.t === "R" ? " selected" : ""}>Widerstand</option><option value="L"${x.t === "L" ? " selected" : ""}>Lampe</option></select>
+        <input type="range" min="10" max="200" step="10" value="${x.r}" oninput="bl[${bi}][${j}].r=+this.value;this.nextElementSibling.textContent=this.value+' Ω';update()"><span>${x.r} Ω</span>
+        <button class="btn mini" onclick="del(${bi},${j})"${total() < 2 ? " disabled" : ""}>🗑</button></div>`;
+    });
+    h += `<button class="btn mini" onclick="addPar(${bi})">＋ parallel dazu</button></div>`;
+  });
+  $("ctl").innerHTML = h;
+}
+
+function update() {
+  names();
+  const c = calc();
+  draw(c);
+  $("uv").textContent = U + " V";
+  $("bsw").textContent = zu ? "Schalter öffnen" : "Schalter schließen";
+  $("bdir").textContent = elek ? "Zeige: technische Stromrichtung" : "Zeige: Elektronenfluss";
+  let t = "";
+  bl.forEach(b => b.forEach(x => t += `<tr><td>${x.n}</td><td>${x.r} Ω</td><td>${k(x.u, 2)} V</td><td>${fi(x.i)}</td><td>${fp(x.p)}</td></tr>`));
+  $("tb").innerHTML = t;
+  $("tot1").textContent = "R_ges = " + k(c.rg, 1) + " Ω";
+  $("tot2").textContent = "I_ges = " + fi(c.I) + (zu ? "" : " (Kreis offen!)");
+  $("tot3").textContent = "P_ges = " + fp(U * c.I);
+  const ok = zu && Math.abs(c.rg - target) < 0.5 && total() >= 3;
+  $("chF").className = "info-box " + (ok ? "success" : "warning");
+  $("chF").textContent = ok ? "✅ Geschafft! R_ges = " + k(c.rg, 1) + " Ω mit " + total() + " Bauteilen." : "Aktuell: R_ges = " + k(c.rg, 1) + " Ω, " + total() + " Bauteile.";
+}
+
+/* ---------- Übungen ---------- */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+let target = 40, tasks = [];
+function genEx() {
+  const V = pick([6, 9, 12]), P = [10, 20, 30, 40, 60, 100], a = pick(P), b = pick(P), c = pick(P);
+  const par = (x, y) => x * y / (x + y);
+  tasks = [
+    {q: `Reihenschaltung: R₁ = ${a} Ω und R₂ = ${b} Ω an ${V} V. Welche Stromstärke fließt? (in mA)`, ans: V / (a + b) * 1000, ex: `R_ges = ${a + b} Ω, I = U/R = ${V} V / ${a + b} Ω`, b: [[{t:"R",r:a}],[{t:"R",r:b}]], V},
+    {q: `Parallelschaltung: R₁ = ${a} Ω und R₂ = ${b} Ω. Wie groß ist der Ersatzwiderstand? (in Ω)`, ans: par(a, b), ex: `1/R = 1/${a} + 1/${b}, also R = ${k(par(a, b), 1)} Ω – kleiner als jeder Einzelwiderstand.`, b: [[{t:"R",r:a},{t:"R",r:b}]], V},
+    {q: `Dieselben zwei Widerstände (${a} Ω und ${b} Ω) parallel an ${V} V. Wie groß ist der Gesamtstrom? (in mA)`, ans: (V / a + V / b) * 1000, ex: `Jeder Zweig hat ${V} V: I₁ = ${k(V / a * 1000, 1)} mA, I₂ = ${k(V / b * 1000, 1)} mA, Summe nach der Knotenregel.`, b: [[{t:"R",r:a},{t:"R",r:b}]], V},
+    {q: `Gemischt: R₁ = ${a} Ω in Reihe mit der Parallelschaltung R₂ = ${b} Ω ∥ R₃ = ${c} Ω. Wie groß ist R_ges? (in Ω)`, ans: a + par(b, c), ex: `Parallelblock: ${k(par(b, c), 1)} Ω, dazu R₁ in Reihe: ${k(a + par(b, c), 1)} Ω.`, b: [[{t:"R",r:a}],[{t:"R",r:b},{t:"R",r:c}]], V}
+  ];
+  $("ex").innerHTML = tasks.map((t, i) => `<div class="ex blk"><p style="font-size:19px;margin:6px 0">${i + 1}) ${t.q}</p>
+    <input class="number-input" id="a${i}" type="text" inputmode="decimal"> <button class="btn mini" onclick="chk(${i})">Prüfen</button>
+    <button class="btn mini" onclick='load(tasks[${i}].b);U=tasks[${i}].V;$("us").value=U;update()'>In Simulation laden</button>
+    <div class="info-box" id="f${i}" style="display:none"></div></div>`).join("");
+  target = pick([25, 40, 75, 150]);
+  $("chT").innerHTML = `<strong>R<sub>ges</sub> = ${target} Ω</strong> mit mindestens 3 Bauteilen bei geschlossenem Schalter.`;
+  update();
+}
+function chk(i) {
+  const v = parseFloat($("a" + i).value.replace(",", ".")), f = $("f" + i), t = tasks[i];
+  f.style.display = "block";
+  if (isNaN(v)) { f.className = "info-box warning"; f.textContent = "Gib eine Zahl ein."; return; }
+  const ok = Math.abs(v - t.ans) <= Math.max(0.02 * t.ans, 0.06);
+  f.className = "info-box " + (ok ? "success" : "danger");
+  f.textContent = (ok ? "✅ Richtig! " : "❌ Nicht ganz. ") + t.ex + " → " + k(t.ans, 1);
+}
+
+ctl(); genEx();
+</script>
+</body>
+</html>

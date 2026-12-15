@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="test.css">
+
+<style>
+  /* Nur Erg&auml;nzungen &ndash; test.css bleibt unver&auml;ndert */
+  body { padding-top: 4.5em; }
+  .ctl { margin: 14px 0; font-family: Arial; font-size: 22px; line-height: 1.4; }
+  .ctl button {
+    font-family: Arial; font-size: 20px; color: #fff; background: #222; cursor: pointer;
+    border: 2px solid #666; border-radius: 10px; padding: 8px 16px; margin: 4px;
+  }
+  .ctl button:hover { background: #333; }
+  .ctl button.on { background: #440044; border-color: #fff; }
+  .ctl input[type=range] { width: 70%; }
+  #out { font-family: Arial; font-size: 24px; }
+  #deutung, #guessmsg { font-family: Arial; font-size: 22px; line-height: 1.5; min-height: 3em; }
+  #guess { display: none; }
+  .nav-dd button { font-family: Arial; font-size: 18px; cursor: pointer; }
+</style>
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+<div class="card" id="grundlagen">
+  <h1>Influenz, Polarisation und elektrische Ladung</h1>
+
+  <div class="widget">
+    <h3>Elektrische Ladung</h3>
+    <p>Es gibt positive und negative Ladung. Elektronen sind negativ geladen, die Atomr&uuml;mpfe positiv. Ein K&ouml;rper ist neutral, wenn beide Ladungen gleich gro&szlig; sind. Gleichnamige Ladungen sto&szlig;en sich ab, ungleichnamige ziehen sich an. Ladung wird weder erzeugt noch vernichtet, sondern nur verschoben (Ladungserhaltung). In Festk&ouml;rpern bewegen sich nur die Elektronen: In Leitern sind sie frei beweglich, in Isolatoren nicht.</p>
+  </div>
+
+  <div class="widget">
+    <h3>Influenz</h3>
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 500 500" width="500" height="500" role="img" aria-label="Influenz: Ein negativ geladener Stab n&auml;hert sich einer Metallkugel, die Elektronen wandern auf die abgewandte Seite">
+  <defs>
+    <clipPath id="blob">
+      <path id="shape" d="M250 25 C360 20 460 90 472 210 C484 330 420 450 290 475 C170 498 40 430 28 300 C16 170 90 30 250 25 Z"/>
+    </clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a2150"/>
+      <stop offset="1" stop-color="#0f1226"/>
+    </linearGradient>
+    <radialGradient id="metal" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#e9eef7"/>
+      <stop offset=".6" stop-color="#9aa6bd"/>
+      <stop offset="1" stop-color="#5c6784"/>
+    </radialGradient>
+    <linearGradient id="rod" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a3a8a"/>
+      <stop offset="1" stop-color="#241c4d"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- Ladungssymbole -->
+    <g id="minus"><circle r="11" fill="#0f1226" stroke="#4de1ff" stroke-width="2.5"/><path d="M-6 0H6" stroke="#4de1ff" stroke-width="4" stroke-linecap="round"/></g>
+    <g id="plus"><circle r="11" fill="#0f1226" stroke="#ff6b8a" stroke-width="2.5"/><path d="M-6 0H6M0 -6V6" stroke="#ff6b8a" stroke-width="4" stroke-linecap="round"/></g>
+  </defs>
+
+  <!-- Figur ohne Hintergrund drumherum -->
+  <use href="#shape" fill="url(#bg)"/>
+  <use href="#shape" fill="none" stroke="#b57bff" stroke-width="5" stroke-linejoin="round"/>
+
+  <g clip-path="url(#blob)">
+    <!-- Metallkugel -->
+    <circle cx="335" cy="250" r="100" fill="url(#metal)" stroke="#ffffff" stroke-opacity=".6" stroke-width="4"/>
+
+    <!-- Feste positive Atomr&uuml;mpfe -->
+    <g>
+      <use href="#plus" x="295" y="205"/><use href="#plus" x="295" y="250"/><use href="#plus" x="295" y="295"/>
+      <use href="#plus" x="370" y="205"/><use href="#plus" x="370" y="250"/><use href="#plus" x="370" y="295"/>
+    </g>
+
+    <!-- Bewegliche Elektronen: wandern von der Ann&auml;herung weg -->
+    <g>
+      <animateTransform attributeName="transform" type="translate"
+        values="0 0;0 0;34 0;34 0;0 0;0 0" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <use href="#minus" x="318" y="205"/><use href="#minus" x="318" y="250"/><use href="#minus" x="318" y="295"/>
+      <use href="#minus" x="348" y="227"/><use href="#minus" x="348" y="272"/><use href="#minus" x="348" y="182"/>
+    </g>
+
+    <!-- Negativ geladener Stab n&auml;hert sich (ohne Ber&uuml;hrung) -->
+    <g>
+      <animateTransform attributeName="transform" type="translate"
+        values="0 0;0 0;50 0;50 0;0 0;0 0" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <rect x="50" y="222" width="120" height="56" rx="28" fill="url(#rod)" stroke="#4de1ff" stroke-width="3.5" filter="url(#glow)"/>
+      <use href="#minus" x="85" y="250"/><use href="#minus" x="125" y="250"/>
+      <!-- Absto&szlig;ungs-Pfeile -->
+      <g stroke="#4de1ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2;0.4;0.8;0.9;1" dur="6s" repeatCount="indefinite"/>
+        <path d="M185 250H215M205 240L215 250L205 260"/>
+      </g>
+    </g>
+  </g>
+</svg>
+
+    <p>In einem <b>Leiter</b> sind Elektronen frei beweglich. N&auml;hert man einen geladenen K&ouml;rper, ohne ihn zu ber&uuml;hren, verschieben sich die Elektronen: Ein negativer K&ouml;rper st&ouml;&szlig;t sie ab, ein positiver zieht sie an. Die positiven Atomr&uuml;mpfe bleiben an ihrem Platz. So entstehen Bereiche mit Elektronen&uuml;berschuss und Elektronenmangel, der Leiter bleibt aber insgesamt neutral. Entfernt man den K&ouml;rper wieder, verteilen sich die Elektronen gleichm&auml;&szlig;ig und die Ladungstrennung verschwindet.</p>
+  </div>
+  <div class="widget">
+    <h3>Polarisation</h3>
+
+
+         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500" role="img" aria-label="Polarisation: In einem Isolator richten sich Dipole im Feld des negativen Stabs aus: die positiven Enden zeigen zum Stab">
+  <defs>
+    <clipPath id="blob2"><path id="shape2" d="M250 25 C360 20 460 90 472 210 C484 330 420 450 290 475 C170 498 40 430 28 300 C16 170 90 30 250 25 Z"/></clipPath>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2150"/><stop offset="1" stop-color="#0f1226"/></linearGradient>
+    <linearGradient id="metal2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f9"/><stop offset=".5" stop-color="#a3aec4"/><stop offset="1" stop-color="#5c6784"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fe9ff" stop-opacity=".35"/><stop offset="1" stop-color="#b57bff" stop-opacity=".25"/></linearGradient>
+    <linearGradient id="rod2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a3a8a"/><stop offset="1" stop-color="#241c4d"/></linearGradient>
+    <filter id="glow2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <g id="minus2"><circle r="10" fill="#0f1226" stroke="#4de1ff" stroke-width="2.5"/><path d="M-5.5 0H5.5" stroke="#4de1ff" stroke-width="3.5" stroke-linecap="round"/></g>
+    <g id="plus2"><circle r="10" fill="#0f1226" stroke="#ff6b8a" stroke-width="2.5"/><path d="M-5.5 0H5.5M0 -5.5V5.5" stroke="#ff6b8a" stroke-width="3.5" stroke-linecap="round"/></g>
+  </defs>
+  <use href="#shape2" fill="url(#bg2)"/>
+  <use href="#shape2" fill="none" stroke="#b57bff" stroke-width="5" stroke-linejoin="round"/>
+  <g clip-path="url(#blob2)">
+    <rect x="190" y="155" width="250" height="190" rx="26" fill="url(#glass)" stroke="#fff" stroke-opacity=".7" stroke-width="4"/>
+    <g transform="translate(250,205)"><g>
+      <animateTransform attributeName="transform" type="rotate" values="40;40;0;0;40;40" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <path d="M-13 0H13" stroke="#cfd6e6" stroke-width="5" stroke-linecap="round"/>
+      <use href="#plus2" x="-14" y="0"/><use href="#minus2" x="14" y="0"/>
+    </g></g>
+    <g transform="translate(315,205)"><g>
+      <animateTransform attributeName="transform" type="rotate" values="-150;-150;0;0;-150;-150" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <path d="M-13 0H13" stroke="#cfd6e6" stroke-width="5" stroke-linecap="round"/>
+      <use href="#plus2" x="-14" y="0"/><use href="#minus2" x="14" y="0"/>
+    </g></g>
+    <g transform="translate(380,205)"><g>
+      <animateTransform attributeName="transform" type="rotate" values="110;110;0;0;110;110" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <path d="M-13 0H13" stroke="#cfd6e6" stroke-width="5" stroke-linecap="round"/>
+      <use href="#plus2" x="-14" y="0"/><use href="#minus2" x="14" y="0"/>
+    </g></g>
+    <g transform="translate(250,250)"><g>
+      <animateTransform attributeName="transform" type="rotate" values="-70;-70;0;0;-70;-70" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <path d="M-13 0H13" stroke="#cfd6e6" stroke-width="5" stroke-linecap="round"/>
+      <use href="#plus2" x="-14" y="0"/><use href="#minus2" x="14" y="0"/>
+    </g></g>
+    <g transform="translate(315,250)"><g>
+      <animateTransform attributeName="transform" type="rotate" values="160;160;0;0;160;160" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <path d="M-13 0H13" stroke="#cfd6e6" stroke-width="5" stroke-linecap="round"/>
+      <use href="#plus2" x="-14" y="0"/><use href="#minus2" x="14" y="0"/>
+    </g></g>
+    <g transform="translate(380,250)"><g>
+      <animateTransform attributeName="transform" type="rotate" values="-20;-20;0;0;-20;-20" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <path d="M-13 0H13" stroke="#cfd6e6" stroke-width="5" stroke-linecap="round"/>
+      <use href="#plus2" x="-14" y="0"/><use href="#minus2" x="14" y="0"/>
+    </g></g>
+    <g transform="translate(250,295)"><g>
+      <animateTransform attributeName="transform" type="rotate" values="90;90;0;0;90;90" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <path d="M-13 0H13" stroke="#cfd6e6" stroke-width="5" stroke-linecap="round"/>
+      <use href="#plus2" x="-14" y="0"/><use href="#minus2" x="14" y="0"/>
+    </g></g>
+    <g transform="translate(315,295)"><g>
+      <animateTransform attributeName="transform" type="rotate" values="-120;-120;0;0;-120;-120" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <path d="M-13 0H13" stroke="#cfd6e6" stroke-width="5" stroke-linecap="round"/>
+      <use href="#plus2" x="-14" y="0"/><use href="#minus2" x="14" y="0"/>
+    </g></g>
+    <g transform="translate(380,295)"><g>
+      <animateTransform attributeName="transform" type="rotate" values="60;60;0;0;60;60" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <path d="M-13 0H13" stroke="#cfd6e6" stroke-width="5" stroke-linecap="round"/>
+      <use href="#plus2" x="-14" y="0"/><use href="#minus2" x="14" y="0"/>
+    </g></g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 0;40 0;40 0;0 0;0 0" keyTimes="0;0.1;0.4;0.8;0.95;1" dur="6s" repeatCount="indefinite"/>
+      <rect x="55" y="140" width="46" height="220" rx="23" fill="url(#rod2)" stroke="#4de1ff" stroke-width="3.5" filter="url(#glow2)"/>
+      <use href="#minus2" x="78" y="190"/><use href="#minus2" x="78" y="250"/><use href="#minus2" x="78" y="310"/>
+    </g>
+  </g>
+</svg>
+    <p>In einem <b>Isolator</b> sind die Ladungen nicht frei beweglich. Unter dem Einfluss eines geladenen K&ouml;rpers werden sie aber leicht verschoben (unpolare Atome und Molek&uuml;le) oder bereits vorhandene Dipole richten sich aus (polare Molek&uuml;le wie Wasser). Im Inneren heben sich die Ladungen weiterhin auf, an den Enden des K&ouml;rpers bleiben jedoch gebundene Ladungen mit entgegengesetztem Vorzeichen. Der K&ouml;rper bleibt insgesamt neutral, wird aber vom geladenen K&ouml;rper angezogen (z. B. Papierschnipsel am geriebenen Kamm). Anders als bei der Influenz lassen sich die Ladungen nicht trennen, etwa durch Zerteilen des K&ouml;rpers. In der Animation ist die Ausrichtung idealisiert: Wegen der W&auml;rmebewegung richtet sich in Wirklichkeit nur ein kleiner Teil der Dipole aus.</p>
+  </div>
+</div>
+
+<div class="card" id="aufbau">
+  <h1>Aufbau eines Elektroskops</h1>
+  <p>Ein <b>Elektroskop</b> zeigt an, ob und wie stark ein K&ouml;rper geladen ist, aber nicht das Vorzeichen der Ladung. Ein Metallteller ist &uuml;ber einen Tr&auml;ger mit einem beweglichen Zeiger verbunden. Tragen Tr&auml;ger und Zeiger gleichnamige Ladung, sto&szlig;en sie sich ab und der Zeiger schl&auml;gt aus, bis sich Absto&szlig;ung und Gewichtskraft des Zeigers im Gleichgewicht befinden.</p>
+
+  <div class="widget">
+    <canvas id="cv2" width="500" height="500" role="img" aria-label="Zeigerelektroskop mit beschrifteten Bauteilen"></canvas>
+    <p><b>Metallteller:</b> nimmt Ladung auf. N&auml;hert man einen geladenen K&ouml;rper, werden Ladungen im Elektroskop durch Influenz nur verschoben.</p>
+    <p><b>Tr&auml;ger:</b> Metallstab, der den Teller mit dem Zeiger leitend verbindet.</p>
+    <p><b>Metallzeiger:</b> am Drehpunkt (violett) beweglich gelagert. Er wird vom Tr&auml;ger abgesto&szlig;en, wenn beide gleichnamig geladen sind.</p>
+    <p><b>Isolator:</b> h&auml;lt den Tr&auml;ger und verhindert, dass Ladung zum Geh&auml;use abflie&szlig;t.</p>
+    <p><b>Geh&auml;use und Gestell:</b> sch&uuml;tzen vor Luftzug und (bei Metallgeh&auml;use) vor &auml;u&szlig;eren elektrischen Feldern und halten das Elektroskop stabil.</p>
+  </div>
+</div>
+
+<div class="card" id="experiment">
+  <h1>Experiment</h1>
+  <p>W&auml;hle ein Objekt und bringe es mit dem Regler an den Metallteller heran. Das Objekt ist ein Isolator (z. B. ein geriebener Kunststoffstab). Ein geladenes Objekt &uuml;bertr&auml;gt Ladung erst, wenn es den Teller ber&uuml;hrt (Regler ganz nach rechts).</p>
+  <div class="widget">
+    <canvas id="cv" width="500" height="500" role="img" aria-label="Zeigerelektroskop mit Objekt, Ladungen und Zeigerausschlag"></canvas>
+
+    <div class="ctl">Elektroskop:<br>
+      <button onclick="discharge()">Entladen (erden)</button>
+    </div>
+    <div class="ctl">Objekt:<br>
+      <button data-obj="neutral" class="on" onclick="setObj('neutral')">Ungeladen</button>
+      <button data-obj="neg" onclick="setObj('neg')">Negativ</button>
+      <button data-obj="pos" onclick="setObj('pos')">Positiv</button>
+      <button data-obj="unknown" onclick="setObj('unknown')">Unbekannt</button>
+    </div>
+    <div class="ctl">Ann&auml;herung an den Teller (rechts = Ber&uuml;hrung):<br>
+      <input type="range" id="dist" min="0" max="100" value="0" aria-label="Ann&auml;herung des Objekts">
+    </div>
+
+    <p><span class="box" id="out">Ausschlag: 0&deg;</span></p>
+    <p id="deutung"></p>
+
+    <div class="ctl" id="guess">
+      Dein Tipp:<br>
+      <button onclick="guess('neutral')">Ungeladen</button>
+      <button onclick="guess('neg')">Negativ</button>
+      <button onclick="guess('pos')">Positiv</button>
+      <button onclick="reveal()">Aufl&ouml;sen</button>
+      <p id="guessmsg"></p>
+    </div>
+  </div>
+
+  <p>Tipp: Nach dem Kontakt bleibt das Elektroskop geladen. Mit dem geladenen Elektroskop kannst du das Vorzeichen eines weiteren Objekts bestimmen: Wird der Ausschlag beim Ann&auml;hern gr&ouml;&szlig;er, sind die Ladungen gleichnamig. Wird er kleiner, sind sie ungleichnamig oder das Objekt ist ungeladen (ein ungeladener K&ouml;rper verkleinert den Ausschlag nur wenig). Ein stark entgegengesetzt geladenes Objekt kann den Ausschlag sogar auf null bringen und danach wieder vergr&ouml;&szlig;ern. Mit &bdquo;Entladen&ldquo; beginnst du neu.</p>
+</div>
+
+<div class="card" id="auswertung">
+  <h1>Auswertung</h1>
+
+    <ul style="text-align:left;">
+      <li><b>Ann&auml;hern (Influenz):</b> Ladungen werden nur verschoben, die Gesamtladung bleibt gleich. Beim neutralen Elektroskop schl&auml;gt der Zeiger aus; beim Entfernen geht er auf 0 zur&uuml;ck.</li>
+      <li><b>Geladenes Elektroskop:</b> Gleichnamiges Objekt &rarr; Ausschlag gr&ouml;&szlig;er. Ungleichnamiges oder ungeladenes Objekt &rarr; Ausschlag kleiner.</li>
+      <li><b>Kontakt:</b> Erst jetzt wird Ladung &uuml;bertragen. Das Elektroskop beh&auml;lt das Vorzeichen des Objekts, der Ausschlag bleibt. Ein ungeladenes Objekt &uuml;bertr&auml;gt nichts.</li>
+      <li><b>Aufladung durch Influenz:</b> Negatives Objekt nahe halten, Teller kurz erden, erst Hand, dann Objekt entfernen &rarr; Elektroskop ist positiv.</li>
+      <li><b>Modell:</b> Der Zeiger zeigt nur den Betrag der Ladung, nicht das Vorzeichen.</li>
+    </ul>
+
+</div>
+
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const cv2 = document.getElementById('cv2'), ctx2 = cv2.getContext('2d');
+const NEG = '#1f6fe0', POS = '#d63031', INK = '#1c2e4a';
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DUR = reduce ? 0.05 : 1.3;
+
+// Plaetze fuer Ladungen: 6 auf dem Traeger, 4 auf dem Zeiger (gleichmaessig verteilt)
+const NS = 10, NT = 6;
+const T = [[251,97],[251,168],[235,181],[235,244],[251,261],[268,276],[268,346]];
+const cum = [0];
+for (let i = 1; i < T.length; i++) cum.push(cum[i-1] + Math.hypot(T[i][0]-T[i-1][0], T[i][1]-T[i-1][1]));
+const arcs = [85, 120, 156, 191, 227, 262], PS = [-38, -18, 18, 38];
+const ORD = [0, 6, 3, 8, 1, 7, 4, 9, 2, 5];   // Reihenfolge, damit sich Ladungen abwechselnd verteilen
+
+let obj = 'neutral', secret = null, revealed = false;
+let p = 0, cur = 0, touching = false, last = performance.now();
+let st = Array(NS).fill(0);   // -1: zusaetzliches Elektron, +1: Elektronenmangel
+let parts = [];               // fliessende Elektronen
+const cache = {};
+
+function go(id) { document.getElementById(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
+function charge() { const o = obj === 'unknown' ? secret : obj; return o === 'neg' ? -1 : o === 'pos' ? 1 : 0; }
+function indOf(i, r) { return p < 1 && ORD.indexOf(i) < Math.round(p * 5) ? r : 0; }  // Influenz nur beim Annaehern, bei Kontakt nicht doppelt zaehlen
+
+function model() {
+  const r = charge(); let sum = 0, base = 0;
+  for (let i = 0; i < NS; i++) { base += st[i]; sum += st[i] + indOf(i, r); }
+  if (r === 0 && base !== 0 && p < 1) sum *= 1 - 0.15 * p;   // polarisiertes Objekt zieht Ladung zum Teller: Ausschlag etwas kleiner
+  return { r, net: base, angle: Math.min(Math.abs(sum / NS), 1.5) * 36, baseAngle: Math.min(Math.abs(base / NS), 1.5) * 36 };
+}
+
+function setObj(o) {
+  obj = o;
+  if (o === 'unknown') {
+    secret = ['neutral', 'neg', 'pos'][Math.floor(Math.random() * 3)];
+    revealed = false;
+    document.getElementById('guessmsg').textContent = '';
+  }
+  document.querySelectorAll('[data-obj]').forEach(b => b.classList.toggle('on', b.dataset.obj === o));
+  touching = false;
+  if (p >= 1) { touching = true; if (!parts.length) contact(); }   // Objektwechsel bei Beruehrung
+  document.getElementById('guess').style.display = o === 'unknown' ? 'block' : 'none';
+}
+function discharge() { st.fill(0); parts = []; }
+function guess(g) {
+  const n = { neutral: 'ungeladen', neg: 'negativ', pos: 'positiv' };
+  document.getElementById('guessmsg').textContent = g === secret
+    ? 'Richtig: Das Objekt ist ' + n[g] + '.'
+    : 'Nicht ganz. Beobachte den Zeiger beim Ann\u00e4hern und bei Kontakt und vergleiche mit der Ladung des Elektroskops.';
+}
+function reveal() {
+  revealed = true;
+  const n = { neutral: 'ungeladen', neg: 'negativ geladen', pos: 'positiv geladen' };
+  document.getElementById('guessmsg').textContent = 'Das Objekt war ' + n[secret] + '.';
+}
+
+// Kontakt: Ladungstransport starten
+function contact() {
+  const r = charge(); if (!r) return;
+  for (let i = 0; i < NS; i++) for (let k = 0; k < Math.abs(r - st[i]); k++)   // Ladung wird ausgeglichen und umgekehrt
+    parts.push({ i, t: r < 0 ? 0 : 1, d: ORD.indexOf(i) * 0.12 + k * 0.7, dir: r < 0 ? 1 : -1, r, live: false });
+}
+function stepParts(dt) {
+  parts.forEach(q => {
+    if (!q.live) { q.d -= dt; if (q.d > 0) return; q.live = true; if (q.dir < 0) st[q.i] += q.r; }
+    q.t += q.dir * dt / DUR;
+    if (q.dir > 0 && q.t >= 1) { st[q.i] += q.r; q.done = true; }
+    if (q.dir < 0 && q.t <= 0) q.done = true;
+  });
+  parts = parts.filter(q => !q.done);
+}
+
+function onT(s) {
+  let i = 1; while (i < T.length - 1 && cum[i] < s) i++;
+  const l = cum[i] - cum[i-1], f = (s - cum[i-1]) / l;
+  const x = T[i-1][0] + (T[i][0] - T[i-1][0]) * f, y = T[i-1][1] + (T[i][1] - T[i-1][1]) * f;
+  let nx = -(T[i][1] - T[i-1][1]) / l, ny = (T[i][0] - T[i-1][0]) / l;
+  if (nx * (x - 251) < 0) { nx = -nx; ny = -ny; }
+  return [x, y, nx, ny];
+}
+function slotPos(i, a) {
+  if (i < NT) { const [x, y, nx, ny] = onT(arcs[i]); return [x + nx * 11, y + ny * 11]; }
+  const s = PS[i - NT], side = s < 0 ? 1 : -1;
+  return [251 - Math.sin(a) * s + Math.cos(a) * 11 * side, 264 + Math.cos(a) * s + Math.sin(a) * 11 * side];
+}
+function path(i, a) {
+  const pts = [[251, 69], [251, 97]];
+  if (i < NT) { for (let k = 1; k < T.length && cum[k] < arcs[i]; k++) pts.push(T[k]); }
+  else for (let k = 1; k < 5; k++) pts.push(T[k]);
+  pts.push(slotPos(i, a)); return pts;
+}
+function along(pts, t) {
+  const L = [0]; for (let k = 1; k < pts.length; k++) L.push(L[k-1] + Math.hypot(pts[k][0]-pts[k-1][0], pts[k][1]-pts[k-1][1]));
+  const s = Math.max(0, Math.min(1, t)) * L[L.length - 1];
+  let k = 1; while (k < pts.length - 1 && L[k] < s) k++;
+  const f = (s - L[k-1]) / ((L[k] - L[k-1]) || 1);
+  return [pts[k-1][0] + (pts[k][0] - pts[k-1][0]) * f, pts[k-1][1] + (pts[k][1] - pts[k-1][1]) * f];
+}
+
+function setText(id, t) { if (cache[id] !== t) { cache[id] = t; document.getElementById(id).textContent = t; } }
+function update(m) {
+  let obs;
+  if (m.net === 0 && m.angle < 3) obs = 'Zeiger in Ruhe';
+  else if (m.net === 0 && m.baseAngle < 3) obs = 'Zeiger schl\u00e4gt aus';
+  else { const d = m.angle - m.baseAngle; obs = d > 2 ? 'Ausschlag wird gr\u00f6\u00dfer' : d < -2 ? 'Ausschlag wird kleiner' : 'Ausschlag bleibt gleich'; }
+  setText('out', 'Ausschlag: ' + Math.round(m.angle) + '\u00b0 \u2013 ' + obs);
+
+  const hidden = obj === 'unknown' && !revealed, r = m.r;
+  let t;
+  if (p < 0.05) t = 'Bringe das Objekt n\u00e4her an den Metallteller. Ein geladenes Objekt \u00fcbertr\u00e4gt Ladung erst bei Kontakt (Regler ganz nach rechts).';
+  else if (hidden) t = 'Beobachte den Zeiger beim Ann\u00e4hern und bei Kontakt.';
+  else if (p < 1) t = r === 0
+    ? (m.net === 0 ? 'Ungeladenes Objekt (Isolator) und ungeladenes Elektroskop: Es gibt kein Feld und keine Wirkung.' : 'Ungeladenes Objekt (Isolator): Es wird im Feld des Elektroskops polarisiert und angezogen, der Ausschlag wird etwas kleiner. Es wird keine Ladung \u00fcbertragen.')
+    : r < 0
+      ? 'Influenz: Das negative Objekt verschiebt Elektronen vom Teller zu Tr\u00e4ger und Zeiger. Ohne Kontakt wird keine Ladung \u00fcbertragen.'
+      : 'Influenz: Das positive Objekt zieht Elektronen zum Teller. Tr\u00e4ger und Zeiger haben dadurch Elektronenmangel. Ohne Kontakt wird keine Ladung \u00fcbertragen.';
+  else t = r === 0
+    ? 'Kontakt mit ungeladenem Objekt: Es werden keine Ladungen \u00fcbertragen.'
+    : r < 0
+      ? 'Kontakt: \u00dcbersch\u00fcssige Elektronen flie\u00dfen vom Objekt in das Elektroskop und verteilen sich gleichm\u00e4\u00dfig auf Tr\u00e4ger und Zeiger. Das Elektroskop ist negativ geladen.'
+      : 'Kontakt: Elektronen flie\u00dfen aus dem Elektroskop in das positive Objekt. Der Elektronenmangel verteilt sich gleichm\u00e4\u00dfig auf Tr\u00e4ger und Zeiger. Das Elektroskop ist positiv geladen.';
+  setText('deutung', t);
+}
+
+function sym(c, x, y, v, size) {
+  c.font = 'bold ' + size + 'px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = v < 0 ? NEG : POS;
+  c.fillText(v < 0 ? '-' : '+', x, y);
+}
+
+// Zeigerelektroskop nach Vorlage (Winkel a in rad)
+function drawScope(c, a) {
+  c.fillStyle = '#f4f6f9'; c.fillRect(0, 0, 500, 500);
+  c.lineJoin = 'round'; c.lineCap = 'butt';
+  c.fillStyle = '#d3d9e0'; c.fillRect(226, 386, 56, 30);
+  c.fillStyle = '#bcc5cf'; c.fillRect(223, 416, 62, 26);
+  c.fillStyle = '#c9d0d8'; c.fillRect(143, 442, 218, 9);
+  c.strokeStyle = '#9aa5b5'; c.lineWidth = 6;
+  c.beginPath(); c.arc(251, 256, 129, 0, 7); c.stroke();
+  const px = 251, py = 264;
+  c.strokeStyle = '#aab4c0'; c.lineWidth = 6;
+  c.beginPath(); c.moveTo(px + 50 * Math.sin(a), py - 50 * Math.cos(a));
+  c.lineTo(px - 47 * Math.sin(a), py + 47 * Math.cos(a)); c.stroke();
+  c.strokeStyle = '#5b6877'; c.lineWidth = 5;
+  c.beginPath(); T.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke();
+  c.fillStyle = '#c9d0d8'; c.fillRect(196, 97, 108, 8);
+  c.fillStyle = '#2e2060'; c.beginPath();
+  [[243,116],[259,116],[259,126],[268,134],[268,152],[234,152],[234,134],[243,126]].forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]));
+  c.closePath(); c.fill();
+  c.fillStyle = '#8b5cf6'; c.beginPath(); c.arc(px, py, 6, 0, 7); c.fill();
+}
+
+function label(c, t, x, y, al, x1, y1, x2, y2) {
+  c.strokeStyle = INK; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  c.fillStyle = INK; c.beginPath(); c.arc(x2, y2, 3, 0, 7); c.fill();
+  c.font = 'bold 14px Arial'; c.textAlign = al; c.textBaseline = 'middle'; c.fillText(t, x, y);
+}
+function drawAufbau() {
+  drawScope(ctx2, 0);
+  label(ctx2, 'Metallteller', 390, 101, 'left', 384, 101, 304, 101);
+  label(ctx2, 'Isolator', 128, 142, 'right', 134, 142, 240, 142);
+  label(ctx2, 'Geh\u00e4use', 88, 236, 'right', 94, 236, 124, 236);
+  label(ctx2, 'Metallzeiger', 392, 218, 'left', 386, 218, 251, 218);
+  label(ctx2, 'Tr\u00e4ger', 100, 318, 'right', 106, 318, 268, 318);
+  label(ctx2, 'Gestell', 392, 403, 'left', 386, 403, 282, 403);
+}
+
+function draw() {
+  const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now;
+  stepParts(dt);
+  const m = model();
+  if (reduce) cur = m.angle; else cur += (m.angle - cur) * 0.15;
+  const a = cur * Math.PI / 180;
+  drawScope(ctx, a);
+  const hid = obj === 'unknown' && !revealed;   // beim Raetsel keine Influenzladungen verraten
+
+  // Ladungen auf Traeger und Zeiger
+  for (let i = 0; i < NS; i++) {
+    const e = st[i] + (hid ? 0 : indOf(i, m.r));
+    if (e) { const s = slotPos(i, a); sym(ctx, s[0], s[1], Math.sign(e), 16); }
+  }
+  // Influenz: Gegenladung am Teller (Ladungserhaltung)
+  const nI = (m.r && p < 1 && !hid) ? Math.round(p * 5) : 0;
+  [202, 216, 230, 272, 286, 300].slice(0, nI).forEach(x => sym(ctx, x, 113, -m.r, 14));
+
+  // fliessende Elektronen
+  parts.forEach(q => {
+    if (!q.live) return;
+    const s = along(path(q.i, a), q.t);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(s[0], s[1], 8, 0, 7); ctx.fill();
+    sym(ctx, s[0], s[1], -1, 18);
+  });
+
+  // Objekt (Kugel): beruehrt den Teller bei p = 1
+  const R = 28, bx = 251 + (1 - p) * 190, by = 65 + 4 * p;
+  const hidden = obj === 'unknown' && !revealed;
+  ctx.fillStyle = hidden ? '#aab3be' : '#e4e8ee'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(bx, by, R, 0, 7); ctx.fill(); ctx.stroke();
+  if (hidden) {
+    ctx.fillStyle = INK; ctx.font = 'bold 30px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('?', bx, by);
+  } else if (m.r !== 0) {
+    [[0,-18],[16,-9],[16,9],[0,18],[-16,9],[-16,-9]].forEach(o => sym(ctx, bx + o[0], by + o[1], m.r, 15));
+  } else if (m.net !== 0) {
+    // Polarisation (Isolator) nur bei geladenem Elektroskop: naehere Seite traegt das entgegengesetzte Vorzeichen
+    const left = m.net > 0 ? -1 : 1, d = 5 + 5 * p;
+    [-13, 0, 13].forEach(dy => { sym(ctx, bx - d, by + dy, left, 13); sym(ctx, bx + d, by + dy, -left, 13); });
+  }
+
+  const state = parts.length ? 'wird geladen ...' : m.net < 0 ? 'negativ geladen' : m.net > 0 ? 'positiv geladen' : 'neutral';
+  ctx.fillStyle = INK; ctx.font = '15px Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('Elektroskop: ' + state, 10, 20);
+  update(m);
+  requestAnimationFrame(draw);
+}
+
+document.getElementById('dist').addEventListener('input', e => {
+  p = e.target.value / 100;
+  if (p >= 1 && !touching) { touching = true; if (!parts.length) contact(); }
+  if (p < 1) touching = false;
+});
+drawAufbau();
+draw();
+</script>
+
+
+<div class="card">
+<h4>Hast du alles verstanden?</h4>
+
+<a href="Kreuz_elektrische_Ladungen.htm">
+ Hier geht es zu einem Kreuzwortr&auml;tsel
+</a>
+
+</div>
+
+</body>
+</html>

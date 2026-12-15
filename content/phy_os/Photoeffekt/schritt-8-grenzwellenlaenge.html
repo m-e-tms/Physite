@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grenzwellenlänge – Der Photoeffekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body data-step="8">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="step-8">
+  <div class="card">
+    <p class="eyebrow">Schritt 8 von 9</p>
+    <h1>Die Grenzwellenlänge</h1>
+    <p>Die <strong>Grenzwellenlänge λ₀</strong> ist die längste Wellenlänge, bei der der
+    Photoeffekt gerade noch funktioniert. Sie hängt nur vom Material ab:</p>
+
+    <div class="widget">
+      <span class="box" style="font-size:26px;">λ₀ = h · c / W<sub>A</sub></span>
+    </div>
+
+    <div class="widget">
+      <div style="text-align:center;">
+        <label for="material-select" style="font-family:Arial; font-size:19px;">Metall wählen: </label>
+        <select id="material-select" onchange="updateMaterial()">
+          <option value="cs">Cäsium (Cs)</option>
+          <option value="na">Natrium (Na)</option>
+          <option value="zn" selected>Zink (Zn)</option>
+          <option value="cd">Cadmium (Cd)</option>
+          <option value="fe">Eisen (Fe)</option>
+        </select>
+      </div>
+
+      <div class="material-info">
+        <div class="material-stat">
+          <div class="label">Austrittsarbeit W<sub>A</sub></div>
+          <div class="value" id="mat-wa">–</div>
+        </div>
+        <div class="material-stat">
+          <div class="label">Grenzwellenlänge λ₀</div>
+          <div class="value" id="mat-lambda0">–</div>
+        </div>
+      </div>
+
+      <p style="text-align:center; margin-top:20px;" id="mat-badge"></p>
+      <p style="text-align:center;" id="mat-text"></p>
+    </div>
+
+    <div class="widget">
+      <h3>Vergleich aller Metalle</h3>
+      <div class="sim-svg-container">
+        <svg id="material-bar-svg" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <p class="tip-box">Nur Cäsium und Natrium reagieren auf sichtbares Licht – alle anderen
+      hier gezeigten Metalle brauchen UV-Licht, um Elektronen freizusetzen.</p>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="schritt-7-gegenfeld.html">← Zurück</a>
+    <a class="btn" href="schritt-9-quiz.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="photoeffekt-common.js"></script>
+<script>
+const MATERIALS = {
+  cs: { name: "Cäsium (Cs)", wa: 2.1 },
+  na: { name: "Natrium (Na)", wa: 2.8 },
+  zn: { name: "Zink (Zn)", wa: 3.6 },
+  cd: { name: "Cadmium (Cd)", wa: 4.07 },
+  fe: { name: "Eisen (Fe)", wa: 4.7 }
+};
+
+function updateMaterial() {
+  const key = document.getElementById("material-select").value;
+  const mat = MATERIALS[key];
+  const lambda0 = HC_EV_NM / mat.wa;
+  document.getElementById("mat-wa").textContent = mat.wa.toFixed(2) + " eV";
+  document.getElementById("mat-lambda0").textContent = lambda0.toFixed(0) + " nm";
+
+  const band = wavelengthBand(lambda0);
+  const badgeEl = document.getElementById("mat-badge");
+  badgeEl.innerHTML = "";
+  const badge = document.createElement("span");
+  badge.className = "badge " + band.cls;
+  if (band.label === "sichtbar") badge.style.backgroundColor = wavelengthColor(lambda0);
+  badge.textContent = band.label;
+  badgeEl.appendChild(badge);
+
+  document.getElementById("mat-text").textContent =
+    "Das bedeutet: Bei λ > " + lambda0.toFixed(0) + " nm funktioniert der Photoeffekt bei " + mat.name + " NICHT.";
+
+  renderMaterialBarChart();
+}
+
+function renderMaterialBarChart() {
+  const svg = document.getElementById("material-bar-svg");
+  const W = 600, H = 320, marginL = 60, marginR = 20, marginT = 20, marginB = 60;
+  const plotW = W - marginL - marginR, plotH = H - marginT - marginB;
+  const keys = Object.keys(MATERIALS);
+  const values = keys.map(k => HC_EV_NM / MATERIALS[k].wa);
+  const maxVal = Math.max(...values) * 1.15;
+  const barWidth = plotW / keys.length * 0.6;
+  const gap = plotW / keys.length;
+
+  let content = "";
+  content += `<line x1="${marginL}" y1="${marginT}" x2="${marginL}" y2="${H - marginB}" stroke="#666"/>`;
+  content += `<line x1="${marginL}" y1="${H - marginB}" x2="${W - marginR}" y2="${H - marginB}" stroke="#666"/>`;
+
+  keys.forEach((k, i) => {
+    const val = values[i];
+    const barH = (val / maxVal) * plotH;
+    const x = marginL + i * gap + (gap - barWidth) / 2;
+    const y = H - marginB - barH;
+    const color = wavelengthColor(val);
+    content += `<rect x="${x}" y="${y}" width="${barWidth}" height="${barH}" fill="${color}"/>`;
+    content += `<text x="${x + barWidth/2}" y="${y - 8}" fill="#ffcc00" font-size="13" text-anchor="middle" font-family="Arial">${val.toFixed(0)} nm</text>`;
+    content += `<text x="${x + barWidth/2}" y="${H - marginB + 20}" fill="#ccc" font-size="12" text-anchor="middle" font-family="Arial">${MATERIALS[k].name.split(" ")[0]}</text>`;
+  });
+  svg.innerHTML = content;
+}
+
+
+updateMaterial();
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messreihe – Der Hall-Effekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="halleffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="6">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+<section id="step-6">
+<div class="card">
+    <p class="eyebrow">Schritt 6 von 9</p>
+    <h1>Messreihe: Das Experiment nachstellen</h1>
+    <p>Ein Silberplättchen (d = 80 µm) liegt zwischen den Polschuhen eines Elektromagneten. Das
+    Magnetfeld stellst du über den <strong>Spulenstrom</strong> ein; eine Kalibrierkurve übersetzt ihn
+    in die Flussdichte B. Die Messwerte streuen leicht, wie im echten Versuch.</p>
+
+    <div class="widget">
+      <div class="tabs">
+        <button class="tab-button active" onclick="wechsle('A', this)">Teil A: U<sub>H</sub> über B</button>
+        <button class="tab-button" onclick="wechsle('B', this)">Teil B: U<sub>H</sub> über I</button>
+      </div>
+
+      <div id="teilA">
+        <p style="font-size:18px; text-align:left;">Querstrom fest: I = 15 A. Variiere den Spulenstrom.</p>
+        <div class="slider-row">
+          <label for="p6-sp">Spulenstrom: <span class="value-readout" id="p6-sp-val"></span></label>
+          <input type="range" id="p6-sp" min="0" max="8" step="0.5" value="1" oninput="zeigeSlider()">
+        </div>
+      </div>
+      <div id="teilB" style="display:none;">
+        <p style="font-size:18px; text-align:left;">Magnetfeld fest (Spulenstrom 4 A, B ≈ 0,46 T). Variiere den Querstrom.</p>
+        <div class="slider-row">
+          <label for="p6-iq">Querstrom I: <span class="value-readout" id="p6-iq-val"></span></label>
+          <input type="range" id="p6-iq" min="1" max="20" step="1" value="4" oninput="zeigeSlider()">
+        </div>
+      </div>
+
+      <div class="results">
+        <div class="group">
+          <h4>Einstellung</h4>
+          <span id="p6-einst">–</span>
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <button class="btn" onclick="messen()">Messung aufnehmen</button>
+        <button class="btn" onclick="leeren()">Zurücksetzen</button>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Messdaten</h3>
+      <table class="data-table">
+        <thead><tr><th id="p6-th-x">B (T)</th><th>U<sub>H</sub> (µV)</th><th id="p6-th-q">U<sub>H</sub>/B (µV/T)</th></tr></thead>
+        <tbody id="p6-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="widget">
+      <h3>Diagramm</h3>
+      <div class="sim-svg-container"><svg id="p6-svg" class="hall-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <p id="p6-fazit" class="tip-box">Nimm mindestens zwei Messwerte auf.</p>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="halleffekt-5-rechner.html">← Zurück</a>
+    <a class="btn" href="halleffekt-7-hallsonde.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="halleffekt-common.js"></script>
+<script>
+/* ============================================================
+   Messreihe Hall-Effekt: Silberplättchen (d = 80 µm)
+   Messpunkte immer als { x, y }:  x = B bzw. I,  y = U_H in µV
+   ============================================================ */
+const RH_AG = 8.9e-11, D_AG = 80e-6, IQ_A = 15;
+const KALIB = [[0, 0], [1, 0.13], [2, 0.25], [3, 0.36], [4, 0.46], [6, 0.59], [8, 0.69]];  // Spulenstrom (A) -> B (T)
+let teil = "A";
+const daten = { A: [], B: [] };
+
+function bAusSpule(i) {
+  i = Math.min(8, Math.max(0, i));
+  for (let k = 1; k < KALIB.length; k++) {
+    if (i <= KALIB[k][0]) {
+      const [x0, y0] = KALIB[k - 1], [x1, y1] = KALIB[k];
+      return y0 + (y1 - y0) * (i - x0) / (x1 - x0);
+    }
+  }
+  return KALIB[KALIB.length - 1][1];
+}
+
+function wechsle(t, btn) {
+  teil = t;
+  document.querySelectorAll("#step-6 .tab-button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("teilA").style.display = t === "A" ? "block" : "none";
+  document.getElementById("teilB").style.display = t === "B" ? "block" : "none";
+  document.getElementById("p6-th-x").innerHTML = t === "A" ? "B (T)" : "I (A)";
+  document.getElementById("p6-th-q").innerHTML = t === "A" ? "U<sub>H</sub>/B (µV/T)" : "U<sub>H</sub>/I (µV/A)";
+  zeigeSlider();
+  rendern();
+}
+
+function zeigeSlider() {
+  const sp = parseFloat(document.getElementById("p6-sp").value);
+  const iq = parseFloat(document.getElementById("p6-iq").value);
+  document.getElementById("p6-sp-val").textContent = komma(sp, 1) + " A";
+  document.getElementById("p6-iq-val").textContent = komma(iq, 0) + " A";
+  document.getElementById("p6-einst").textContent = teil === "A"
+    ? "Spulenstrom " + komma(sp, 1) + " A → B ≈ " + komma(bAusSpule(sp), 2) + " T, I = 15 A"
+    : "B ≈ " + komma(bAusSpule(4), 2) + " T, Querstrom I = " + komma(iq, 0) + " A";
+}
+
+function messen() {
+  const rausch = 1 + (Math.random() - 0.5) * 0.08;      // ±4 % Messstreuung
+  if (teil === "A") {
+    const B = bAusSpule(parseFloat(document.getElementById("p6-sp").value));
+    if (B === 0) return;
+    daten.A.push({ x: B, y: RH_AG * IQ_A * B / D_AG * 1e6 * rausch });
+  } else {
+    const I = parseFloat(document.getElementById("p6-iq").value);
+    const B = bAusSpule(4);
+    daten.B.push({ x: I, y: RH_AG * I * B / D_AG * 1e6 * rausch });
+  }
+  rendern();
+}
+function leeren() { daten[teil] = []; rendern(); }
+
+/* Ausgleichsgerade durch den Ursprung: y = m * x, m = Σxy / Σx² */
+function steigungUrsprung(pts) {
+  let sxy = 0, sxx = 0;
+  pts.forEach(p => { sxy += p.x * p.y; sxx += p.x * p.x; });
+  return sxx > 0 ? sxy / sxx : null;
+}
+
+/* Diagramm komplett neu aufgebaut: eine einzige Koordinatenumrechnung (X, Y) für Gitter, Gerade und Punkte */
+function zeichneDiagramm(svg, pts, m, cfg) {
+  const W = 640, H = 400, mL = 80, mR = 25, mT = 25, mB = 65;
+  const pw = W - mL - mR, ph = H - mT - mB;
+  const ax = schoeneSkala(Math.max(0, ...pts.map(p => p.x)), cfg.xMin);   // zoomt automatisch heraus
+  const ay = schoeneSkala(Math.max(0, ...pts.map(p => p.y)), cfg.yMin);
+  const X = x => (mL + x / ax.max * pw).toFixed(1);
+  const Y = y => (mT + ph - y / ay.max * ph).toFixed(1);
+
+  let s = `<rect x="${mL}" y="${mT}" width="${pw}" height="${ph}" fill="rgba(255,255,255,0.04)"/>`;
+  for (let i = 0; i <= ax.ticks; i++) {
+    const v = ax.max * i / ax.ticks;
+    s += `<line x1="${X(v)}" y1="${mT}" x2="${X(v)}" y2="${mT + ph}" stroke="#3a3a4a"/>`;
+    s += `<text x="${X(v)}" y="${mT + ph + 22}" fill="#bbb" font-size="13" text-anchor="middle" font-family="Arial">${komma(v, ax.dec)}</text>`;
+  }
+  for (let i = 0; i <= ay.ticks; i++) {
+    const v = ay.max * i / ay.ticks;
+    s += `<line x1="${mL}" y1="${Y(v)}" x2="${mL + pw}" y2="${Y(v)}" stroke="#3a3a4a"/>`;
+    s += `<text x="${mL - 10}" y="${(parseFloat(Y(v)) + 4).toFixed(1)}" fill="#bbb" font-size="13" text-anchor="end" font-family="Arial">${komma(v, ay.dec)}</text>`;
+  }
+  s += `<line x1="${mL}" y1="${mT}" x2="${mL}" y2="${mT + ph}" stroke="#999" stroke-width="1.5"/>`;
+  s += `<line x1="${mL}" y1="${mT + ph}" x2="${mL + pw}" y2="${mT + ph}" stroke="#999" stroke-width="1.5"/>`;
+  s += `<text x="${mL + pw / 2}" y="${H - 14}" fill="#ddd" font-size="15" text-anchor="middle" font-family="Arial">${cfg.xLabel}</text>`;
+  s += `<text x="20" y="${mT + ph / 2}" fill="#ddd" font-size="15" text-anchor="middle" font-family="Arial" transform="rotate(-90 20 ${mT + ph / 2})">${cfg.yLabel}</text>`;
+
+  if (m) {
+    const xe = Math.min(ax.max, ay.max / m);
+    s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(xe)}" y2="${Y(m * xe)}" stroke="#ff66ff" stroke-width="2.5"/>`;
+    s += `<text x="${mL + 12}" y="${mT + 22}" fill="#ff99ff" font-size="14" font-family="Arial">Ausgleichsgerade: U_H = ${komma(m, cfg.mDec)} ${cfg.mEinheit} · ${cfg.xName}</text>`;
+  }
+  pts.forEach(p => {
+    s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="6" fill="#00c8ff" stroke="#ffffff" stroke-width="1.5">` +
+         `<title>${cfg.xName} = ${komma(p.x, cfg.xDec)} ${cfg.xEinheit}, U_H = ${komma(p.y, 1)} µV</title></circle>`;
+  });
+  svg.innerHTML = s;
+}
+
+function rendern() {
+  const pts = daten[teil];
+  const istA = teil === "A";
+
+  const tb = document.getElementById("p6-tbody");
+  tb.innerHTML = "";
+  pts.forEach(p => {
+    const tr = document.createElement("tr");
+    [komma(p.x, istA ? 2 : 0), komma(p.y, 1), komma(p.y / p.x, istA ? 1 : 2)].forEach(c => {
+      const td = document.createElement("td"); td.textContent = c; tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+
+  const m = pts.length >= 2 ? steigungUrsprung(pts) : null;
+  zeichneDiagramm(document.getElementById("p6-svg"), pts, m, {
+    xMin: istA ? 0.8 : 20, yMin: 14,
+    xLabel: istA ? "Flussdichte B (T)" : "Querstrom I (A)",
+    yLabel: "Hallspannung U_H (µV)",
+    xName: istA ? "B" : "I", xEinheit: istA ? "T" : "A", xDec: istA ? 2 : 0,
+    mDec: istA ? 1 : 2, mEinheit: istA ? "µV/T" : "µV/A"
+  });
+
+  const f = document.getElementById("p6-fazit");
+  if (m === null) {
+    f.textContent = "Nimm mindestens zwei Messwerte auf.";
+  } else if (istA) {
+    f.textContent = "Die Punkte liegen (bis auf die Messstreuung) auf einer Ursprungsgeraden mit der Steigung ≈ " + komma(m, 1) + " µV/T. Der Quotient U_H/B ist nahezu konstant, also gilt U_H ~ B.";
+  } else {
+    f.textContent = "Die Punkte liegen (bis auf die Messstreuung) auf einer Ursprungsgeraden mit der Steigung ≈ " + komma(m, 2) + " µV/A. Der Quotient U_H/I ist nahezu konstant, also gilt U_H ~ I.";
+  }
+}
+
+zeigeSlider();
+rendern();
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+/* =========================================================
+   halleffekt-erweiterung.css
+   Zusatz-Klassen nur für die Hall-Effekt-Seiten.
+   Benötigt zusätzlich: test.css und photoeffekt-erweiterung.css
+   Reihenfolge im <head>:
+     test.css -> photoeffekt-erweiterung.css -> halleffekt-erweiterung.css
+   ========================================================= */
+
+.hall-svg {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+}
+
+.deriv-step {
+  display: none;
+  text-align: left;
+  font-family: Arial;
+  font-size: 20px;
+  line-height: 1.6em;
+  margin: 14px 0;
+  padding: 14px 18px;
+  border-left: 3px solid #ff66ff;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 0 10px 10px 0;
+}
+
+.deriv-step.shown {
+  display: block;
+}
+
+.deriv-step .formel {
+  display: block;
+  text-align: center;
+  font-size: 26px;
+  margin-top: 8px;
+}
+
+.hall-table tr.aktiv {
+  background-color: rgba(255, 102, 255, 0.2);
+}
+
+.kraft-bar-track {
+  height: 22px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+  padding: 0 !important;
+  margin: 6px 0 14px 0;
+}
+
+.kraft-bar {
+  height: 100%;
+  width: 0%;
+  padding: 0 !important;
+}
+
+.bar-lorentz { background-color: #f87171; }
+.bar-el { background-color: #60a5fa; }
+
+.number-input {
+  font-size: 20px;
+  padding: 10px 14px;
+  width: 160px;
+  border-radius: 8px;
+  background-color: #222233;
+  color: white;
+  border: 2px solid #666666;
+  font-family: Arial;
+  text-align: center;
+}
+
+.source-note {
+  font-family: Arial;
+  font-size: 15px;
+  opacity: 0.65;
+  margin-top: 20px;
+}
+
+/* ---- Kraft-Karten (Seite 3) ---- */
+.card .force-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+  padding: 0;
+  text-align: left;
+}
+
+.card .force-card {
+  font-family: Arial;
+  border-radius: 16px;
+  padding: 18px 22px;
+  font-size: 18px;
+  line-height: 1.5em;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.force-card.lorentz   { border: 2px solid #f87171; }
+.force-card.elektrisch { border: 2px solid #60a5fa; }
+
+.force-card h4 {
+  margin: 0 0 6px 0;
+  font-size: 21px;
+  font-family: Arial;
+}
+
+.force-card.lorentz h4   { color: #f87171; }
+.force-card.elektrisch h4 { color: #60a5fa; }
+
+.force-card .formel-klein {
+  display: block;
+  font-size: 24px;
+  margin: 6px 0 8px 0;
+}

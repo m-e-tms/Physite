@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kräftegleichgewicht – Der Hall-Effekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="halleffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="3">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+<section id="step-3">
+<div class="card">
+    <p class="eyebrow">Schritt 3 von 9</p>
+    <h1>Kräftegleichgewicht</h1>
+    <p>Warum wächst die Hallspannung nicht immer weiter an? Auf jedes Ladungsträger-Elektron mit der Driftgeschwindigkeit <em>v</em> wirken zwei Kräfte:</p>
+    <div class="force-cards">
+      <div class="force-card lorentz"><h4>Lorentzkraft</h4><span class="formel-klein">F<sub>L</sub> = e · v · B</span>Lenkt das Elektron zur Seite.</div>
+      <div class="force-card elektrisch"><h4>Elektrische Kraft</h4><span class="formel-klein">F<sub>el</sub> = e · U<sub>H</sub> / b</span>Entsteht durch die Ladungstrennung und wirkt entgegengesetzt.</div>
+    </div>
+
+    <div class="widget">
+      <div class="sim-svg-container">
+        <svg id="kraft-svg" class="hall-svg" viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="pf-rot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker>
+            <marker id="pf-blau" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#60a5fa"/></marker>
+          </defs>
+          <rect x="120" y="30" width="400" height="240" fill="#2b2b3a" stroke="#999" stroke-width="2"/>
+          <text id="k-top" x="320" y="55" fill="#fff" font-size="22" text-anchor="middle" font-family="Arial" opacity="0">− − − − − − − −</text>
+          <text id="k-bottom" x="320" y="258" fill="#fff" font-size="22" text-anchor="middle" font-family="Arial" opacity="0">+ + + + + + + +</text>
+          <circle cx="320" cy="150" r="12" fill="#60a5fa"/>
+          <text x="320" y="155" fill="#fff" font-size="16" text-anchor="middle" font-family="Arial">−</text>
+          <line id="k-pf-l" x1="320" y1="136" x2="320" y2="70" stroke="#f87171" stroke-width="4" marker-end="url(#pf-rot)"/>
+          <line id="k-pf-e" x1="320" y1="164" x2="320" y2="164" stroke="#60a5fa" stroke-width="4" marker-end="url(#pf-blau)"/>
+          <text x="345" y="100" fill="#f87171" font-size="16" font-family="Arial">F_L</text>
+          <text x="345" y="205" fill="#60a5fa" font-size="16" font-family="Arial">F_el</text>
+        </svg>
+      </div>
+
+      <div class="slider-row">
+        <label for="p3-v">Driftgeschwindigkeit v: <span class="value-readout" id="p3-v-val"></span></label>
+        <input type="range" id="p3-v" min="0.2" max="5" step="0.1" value="1" oninput="neuStart()">
+      </div>
+      <div class="slider-row">
+        <label for="p3-b">Flussdichte B: <span class="value-readout" id="p3-b-val"></span></label>
+        <input type="range" id="p3-b" min="0.1" max="1" step="0.01" value="0.5" oninput="neuStart()">
+      </div>
+
+      <div style="text-align:center;">
+        <button class="btn" onclick="starteTrennung()">▶ Ladungstrennung starten</button>
+      </div>
+
+      <div style="text-align:left; font-family:Arial; font-size:18px;">
+        Lorentzkraft F<sub>L</sub>: <span id="p3-fl">–</span>
+        <div class="kraft-track kraft-bar-track"><div class="kraft-bar bar-lorentz" id="p3-bar-l" style="width:100%"></div></div>
+        Elektrische Kraft F<sub>el</sub>: <span id="p3-fe">–</span>
+        <div class="kraft-bar-track"><div class="kraft-bar bar-el" id="p3-bar-e"></div></div>
+      </div>
+
+      <div class="results">
+        <div class="group">
+          <h4>Hallspannung</h4>
+          <span class="total" id="p3-u">–</span>
+          <span>Plättchenbreite b = 10 mm (fest)</span>
+        </div>
+      </div>
+      <div class="info-box" id="p3-info"></div>
+    </div>
+
+    <div class="widget">
+      <h3>Im Gleichgewicht</h3>
+      <span class="box" style="font-size:26px;">e · v · B = e · U<sub>H</sub> / b &nbsp;⇒&nbsp; U<sub>H</sub> = b · v · B</span>
+      <p style="margin-top:20px;">Sobald F<sub>el</sub> so groß ist wie F<sub>L</sub>, werden keine weiteren
+      Ladungsträger mehr zur Seite gedrängt. Die Hallspannung hat ihren festen Wert erreicht.</p>
+    </div>
+
+    <div class="widget" id="simulation">
+      <h3>Simulation: Ladungsträger im Hall-Plättchen</h3>
+      <p>Ändere die Parameter und beobachte, wie sich die Elektronen ablenken und die Hall-Spannung aufbaut. Das Magnetfeld zeigt in die Zeichenebene hinein (&times;), die technische Stromrichtung ist von links nach rechts.</p>
+      <canvas class="sim-canvas" id="meinCanvas" width="880" height="600" style="width:100%; max-width:880px; height:auto;"></canvas>
+
+      <div class="sim-controls" id="steuerung">
+        <div class="ctrl-sliders">
+          <div class="ctrl">
+            <label for="sI">Steuerstrom <i>I</i> = <b><span id="vI"></span> mA</b></label>
+            <input type="range" id="sI" min="1" max="20" step="0.5" value="10">
+          </div>
+          <div class="ctrl">
+            <label for="sB">Flussdichte <i>B</i> = <b><span id="vB"></span> mT</b></label>
+            <input type="range" id="sB" min="0" max="500" step="5" value="100">
+          </div>
+          <div class="ctrl">
+            <label for="sD">Dicke <i>d</i> = <b><span id="vD"></span> mm</b></label>
+            <input type="range" id="sD" min="0.1" max="2" step="0.05" value="0.5">
+          </div>
+          <div class="ctrl">
+            <label for="sN">Dichte <i>n</i> = <b><span id="vN"></span> · 10<sup>21</sup> m<sup>-3</sup></b></label>
+            <input type="range" id="sN" min="1" max="50" step="1" value="10">
+          </div>
+        </div>
+        <div class="ctrl-bottom">
+          <div class="ctrl-readouts">
+            <span>U<sub>H</sub> Endwert: <span class="box" id="vUT">–</span></span>
+            <span>U<sub>H</sub> aktuell: <span class="box" id="vUC">–</span></span>
+            <span>E<sub>H</sub>: <span id="vEH">–</span></span>
+            <span>t = <span id="vT">0.00</span> s</span>
+          </div>
+          <div class="ctrl-buttons">
+            <button class="btn" id="bStart">▶ Start</button>
+            <button class="btn" id="bStop">⏸ Stop</button>
+            <button class="btn" id="bStep">⏭ Weiter</button>
+            <button class="btn" id="bReset">↺ Zurücksetzen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="widget" id="erklaerung">
+      <h3>Erklärung der Simulation</h3>
+      <p>Tippe auf ein Thema, um es aufzuklappen.</p>
+      <details class="fold blau" open>
+        <summary>👀 Was man sieht</summary>
+        <div class="fold-body"><p>Die blauen Punkte sind Elektronen. Sie bewegen sich entgegen der technischen Stromrichtung nach links. Ihre Geschwindigkeit hängt vom Strom ab: Sie wächst mit <i>I</i> und nimmt mit größerem <i>n</i> und größerer Dicke <i>d</i> ab, da sich derselbe Strom auf mehr Ladungsträger bzw. einen größeren Querschnitt verteilt.</p></div>
+      </details>
+      <details class="fold rot">
+        <summary>➡️ Lorentzkraft</summary>
+        <div class="fold-body"><p>Das Magnetfeld zeigt in die Zeichenebene. Auf die nach links driftenden Elektronen wirkt deshalb eine Kraft nach oben (roter Pfeil). Sie wächst proportional zu <i>v</i> · <i>B</i>. Bei <i>B</i> = 0 laufen die Elektronen geradeaus, und es entsteht keine Hall-Spannung.</p></div>
+      </details>
+      <details class="fold gruen">
+        <summary>🔋 Ladungstrennung</summary>
+        <div class="fold-body"><p>Die abgelenkten Elektronen sammeln sich am oberen Rand (&minus;), am unteren Rand bleibt ein Überschuss an positiver Ladung zurück (+). Zwischen beiden Rändern entsteht das Hall-Feld <i>E</i><sub>H</sub>. Es wirkt auf die Elektronen mit einer Kraft nach unten (grüner Pfeil), die der Lorentz-Kraft entgegengerichtet ist.</p></div>
+      </details>
+      <details class="fold gelb">
+        <summary>⚖️ Gleichgewicht</summary>
+        <div class="fold-body"><p>Mit wachsender Ladungstrennung wird der grüne Pfeil länger und die Ablenkung schwächer. Im Gleichgewicht sind beide Kräfte gleich groß, die Elektronen fließen wieder geradlinig, und die Hall-Spannung hat ihren Endwert <i>U</i><sub>H</sub> = <i>I</i> · <i>B</i> / (<i>n</i> · <i>e</i> · <i>d</i>) erreicht. Die Simulation modelliert diesen Aufbau vereinfacht als exponentielle Annäherung an den Endwert, in einem realen Halbleiter geschieht das in weniger als einer Nanosekunde.</p></div>
+      </details>
+      <details class="fold lila">
+        <summary>🎚️ Einfluss der Parameter</summary>
+        <div class="fold-body"><div class="chip-row"><span class="chip">I × 2 ⇒ U<sub>H</sub> × 2</span><span class="chip">B × 2 ⇒ U<sub>H</sub> × 2</span><span class="chip">d ÷ 2 ⇒ U<sub>H</sub> × 2</span><span class="chip">n ÷ 2 ⇒ U<sub>H</sub> × 2</span></div><p>Verdoppelt man <i>I</i> oder <i>B</i>, verdoppelt sich <i>U</i><sub>H</sub>. Halbiert man die Dicke <i>d</i> oder die Ladungsträgerdichte <i>n</i>, verdoppelt sich <i>U</i><sub>H</sub> ebenfalls. Die Querschnittsskizze unten rechts im Canvas zeigt die Plättchendicke <i>d</i>, und die logarithmische Balkenanzeige macht den großen Wertebereich der Spannung sichtbar. Ändert man einen Regler während der Simulation, passt sich die Hall-Spannung dem neuen Endwert an, und die Ladungsträger werden wieder stärker oder schwächer abgelenkt.</p></div>
+      </details>
+      <details class="fold blau">
+        <summary>📏 Messprinzip</summary>
+        <div class="fold-body"><p>Weil bei konstantem <i>I</i>, <i>n</i> und <i>d</i> gilt <i>U</i><sub>H</sub> ~ <i>B</i>, kann ein Voltmeter an den Hall-Kontakten (rechts im Bild) die Flussdichte direkt anzeigen. Das ist das Prinzip jeder Hallsonde.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="halleffekt-2-phaenomen.html">← Zurück</a>
+    <a class="btn" href="halleffekt-4-formel.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="halleffekt-common.js"></script>
+<script>
+const BREITE_B = 10e-3;   // m
+let tZeit = 0, timer = null;
+
+function werte() {
+  const v = parseFloat(document.getElementById("p3-v").value) * 1e-3;   // mm/s -> m/s
+  const B = parseFloat(document.getElementById("p3-b").value);
+  return { v, B, FL: E_CHARGE * v * B, UH: BREITE_B * v * B };
+}
+
+function zeige(fortschritt) {
+  const w = werte();
+  const Fel = w.FL * fortschritt;
+  document.getElementById("p3-v-val").textContent = komma(w.v * 1000, 1) + " mm/s";
+  document.getElementById("p3-b-val").textContent = komma(w.B, 2) + " T";
+  document.getElementById("p3-fl").textContent = fmtSci(w.FL, 2) + " N";
+  document.getElementById("p3-fe").textContent = fmtSci(Fel, 2) + " N";
+  document.getElementById("p3-bar-e").style.width = (fortschritt * 100) + "%";
+  document.getElementById("p3-u").textContent = "U_H(t) = " + fmtSpannung(w.UH * fortschritt) + " (Endwert " + fmtSpannung(w.UH) + ")";
+
+  const len = 66 * fortschritt;
+  const pf = document.getElementById("p3-pf-e") || document.getElementById("k-pf-e");
+  pf.setAttribute("y2", 164 + Math.max(len, 0.01));
+  document.getElementById("k-top").setAttribute("opacity", fortschritt);
+  document.getElementById("k-bottom").setAttribute("opacity", fortschritt);
+
+  const info = document.getElementById("p3-info");
+  if (fortschritt >= 0.985) {
+    info.className = "info-box success";
+    info.textContent = "✅ Gleichgewicht: F_el ist so groß wie F_L. Keine weitere Ladungstrennung – die Hallspannung ist konstant.";
+  } else if (fortschritt > 0) {
+    info.className = "info-box warning";
+    info.textContent = "⏳ Die Lorentzkraft überwiegt noch – es sammelt sich weiter Ladung an den Kanten, F_el wächst.";
+  } else {
+    info.className = "info-box";
+    info.textContent = "Starte die Simulation: Zu Beginn wirkt nur die Lorentzkraft.";
+  }
+}
+
+function neuStart() {
+  if (timer) { clearInterval(timer); timer = null; }
+  tZeit = 0;
+  zeige(0);
+}
+
+function starteTrennung() {
+  neuStart();
+  timer = setInterval(() => {
+    tZeit += 0.05;
+    const p = 1 - Math.exp(-tZeit / 0.8);
+    zeige(p);
+    if (p >= 0.995) { clearInterval(timer); timer = null; zeige(1); }
+  }, 50);
+}
+
+neuStart();
+
+/* ---------- Ausführliche Simulation (Canvas): Ladungsträger im Hall-Plättchen ---------- */
+class HallSimulation {
+  constructor(canvas) {
+    this.cv = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.e = 1.602e-19;
+    this.p = { I: 10, B: 100, d: 0.5, n: 10 };
+    this.PX = 100; this.PY = 130; this.PW = 560; this.PH = 220;
+    this.running = false;
+    this.last = 0;
+    this.reset();
+    this.bind();
+    this.updateReadouts();
+    this.draw();
+  }
+
+  /* Hall-Endwert in Volt */
+  target() {
+    const { I, B, d, n } = this.p;
+    return (I * 1e-3 * B * 1e-3) / (n * 1e21 * this.e * d * 1e-3);
+  }
+
+  reset() {
+    this.running = false;
+    this.t = 0;
+    this.uCur = 0;
+    this.parts = [];
+    for (let i = 0; i < 60; i++) {
+      this.parts.push({
+        x: this.PX + Math.random() * this.PW,
+        y: this.PY + 10 + Math.random() * (this.PH - 20)
+      });
+    }
+    if (this.ctx) { this.updateReadouts(); this.draw(); }
+  }
+
+  visSpeed() {
+    const { I, d, n } = this.p;
+    const v = 80 * (I / 10) * (10 / n) * (0.5 / d);
+    return Math.max(25, Math.min(260, v));
+  }
+
+  step(dt) {
+    const uT = this.target();
+    this.uCur += (uT - this.uCur) * (1 - Math.exp(-dt / 1.0));
+    const ratio = uT > 0 ? this.uCur / uT : 0;
+    const v = this.visSpeed();
+    const vUp = v * (this.p.B / 500) * 0.8 * (1 - ratio);
+    for (const q of this.parts) {
+      q.x -= v * dt;
+      q.y -= vUp * dt;
+      q.y += (Math.random() - 0.5) * 20 * dt;
+      q.y = Math.max(this.PY + 6, Math.min(this.PY + this.PH - 6, q.y));
+      if (q.x < this.PX) {
+        q.x = this.PX + this.PW;
+        q.y = this.PY + 10 + Math.random() * (this.PH - 20);
+      }
+    }
+    this.t += dt;
+  }
+
+  loop(ts) {
+    if (!this.running) return;
+    const dt = Math.min(0.05, (ts - this.last) / 1000 || 0.016);
+    this.last = ts;
+    this.step(dt);
+    this.updateReadouts();
+    this.draw();
+    requestAnimationFrame(t => this.loop(t));
+  }
+
+  start() {
+    if (this.running) return;
+    this.running = true;
+    this.last = performance.now();
+    requestAnimationFrame(t => this.loop(t));
+  }
+
+  stop() { this.running = false; }
+
+  oneStep() {
+    this.running = false;
+    this.step(0.05);
+    this.updateReadouts();
+    this.draw();
+  }
+
+  fmtU(u) {
+    const a = Math.abs(u);
+    if (a >= 1) return u.toFixed(3) + " V";
+    if (a >= 1e-3) return (u * 1e3).toFixed(3) + " mV";
+    return (u * 1e6).toFixed(1) + " µV";
+  }
+
+  bind() {
+    const map = { sI: "I", sB: "B", sD: "d", sN: "n" };
+    for (const id in map) {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        this.p[map[id]] = parseFloat(el.value);
+        this.updateReadouts();
+        this.draw();
+      });
+    }
+    document.getElementById("bStart").addEventListener("click", () => this.start());
+    document.getElementById("bStop").addEventListener("click", () => this.stop());
+    document.getElementById("bReset").addEventListener("click", () => this.reset());
+    document.getElementById("bStep").addEventListener("click", () => this.oneStep());
+  }
+
+  updateReadouts() {
+    const set = (id, txt) => { document.getElementById(id).textContent = txt; };
+    set("vI", this.p.I);
+    set("vB", this.p.B);
+    set("vD", this.p.d);
+    set("vN", this.p.n);
+    set("vUT", this.fmtU(this.target()));
+    set("vUC", this.fmtU(this.uCur));
+    const b = 10e-3; // gedachte Plättchenbreite 10 mm
+    set("vEH", (this.uCur / b).toFixed(3) + " V/m");
+    set("vT", this.t.toFixed(2));
+  }
+
+  arrow(x1, y1, x2, y2, color) {
+    const c = this.ctx;
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    c.beginPath();
+    c.moveTo(x2, y2);
+    c.lineTo(x2 - 10 * Math.cos(a - 0.4), y2 - 10 * Math.sin(a - 0.4));
+    c.lineTo(x2 - 10 * Math.cos(a + 0.4), y2 - 10 * Math.sin(a + 0.4));
+    c.closePath(); c.fill();
+  }
+
+  draw() {
+    const c = this.ctx, PX = this.PX, PY = this.PY, PW = this.PW, PH = this.PH;
+    const uT = this.target();
+    const ratio = uT > 0 ? this.uCur / uT : 0;
+
+    c.clearRect(0, 0, 880, 600);
+    
+    c.fillStyle = "#222"; c.font = "bold 16px sans-serif"; c.textAlign = "left";
+    c.fillText("Hall-Plättchen (Draufsicht)", 30, 30);
+
+    /* Plättchen */
+    c.fillStyle = "#eef2f7"; c.fillRect(PX, PY, PW, PH);
+    c.strokeStyle = "#555"; c.lineWidth = 2; c.strokeRect(PX, PY, PW, PH);
+
+    /* B-Feld (in die Zeichenebene) */
+    c.strokeStyle = "#9aa7b8"; c.lineWidth = 1.5;
+    for (let x = PX + 30; x < PX + PW; x += 60) {
+      for (let y = PY + 30; y < PY + PH; y += 50) {
+        c.beginPath();
+        c.moveTo(x - 5, y - 5); c.lineTo(x + 5, y + 5);
+        c.moveTo(x + 5, y - 5); c.lineTo(x - 5, y + 5);
+        c.stroke();
+      }
+    }
+    c.fillStyle = "#111"; c.font = "13px sans-serif";
+    c.fillText("B (in die Zeichenebene)", PX + PW - 160, PY + PH + 18);
+
+    /* Stromzuleitungen */
+    this.arrow(PX - 80, PY + PH / 2, PX - 4, PY + PH / 2, "#c0392b");
+    this.arrow(PX + PW + 4, PY + PH / 2, PX + PW + 70, PY + PH / 2, "#c0392b");
+    c.fillStyle = "#c0392b"; c.font = "14px sans-serif";
+    c.fillText("I = " + this.p.I + " mA", PX - 85, PY + PH / 2 - 12);
+
+    /* Randladungen */
+    const nc = Math.round(Math.min(1, Math.max(0, ratio)) * 10);
+    c.font = "bold 18px sans-serif"; c.textAlign = "center";
+    for (let i = 0; i < nc; i++) {
+      const x = PX + 30 + i * (PW - 60) / 9;
+      c.fillStyle = "#1f4fb5"; c.fillText("−", x, PY + 16);
+      c.fillStyle = "#c0392b"; c.fillText("+", x, PY + PH - 4);
+    }
+    c.textAlign = "left";
+
+    /* Elektronen */
+    c.fillStyle = "#1f6feb";
+    for (const q of this.parts) {
+      c.beginPath(); c.arc(q.x, q.y, 4, 0, Math.PI * 2); c.fill();
+    }
+
+    /* Kraftpfeile an Beispielposition */
+    const fx = PX + PW / 2 + 60, fy = PY + PH / 2;
+    const fL = 60 * (this.p.B / 500 + 0.001);
+    const fE = fL * Math.min(ratio, 1.5);
+    c.fillStyle = "#222"; c.beginPath(); c.arc(fx, fy, 6, 0, Math.PI * 2); c.fill();
+    if (this.p.B > 0) this.arrow(fx - 10, fy, fx - 10, fy - fL - 5, "#d62828");
+    if (fE > 2) this.arrow(fx + 10, fy, fx + 10, fy + fE, "#2a9d4a");
+    c.font = "13px sans-serif"; c.fillStyle = "#d62828"; c.fillText("F_L", fx - 38, fy - fL / 2);
+    c.fillStyle = "#2a9d4a"; c.fillText("F_E", fx + 18, fy + Math.max(fE / 2, 12));
+
+    /* Hall-Kontakte und Voltmeter */
+    c.strokeStyle = "#333"; c.lineWidth = 2;
+    const cx = PX + PW / 2 - 60;
+    c.beginPath();
+    c.moveTo(cx, PY); c.lineTo(cx, 85); c.lineTo(790, 85); c.lineTo(790, 200);
+    c.moveTo(cx, PY + PH); c.lineTo(cx, PY + PH + 40); c.lineTo(790, PY + PH + 40); c.lineTo(790, 290);
+    c.stroke();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(790, 245, 45, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = "#222"; c.font = "bold 22px sans-serif"; c.textAlign = "center";
+    c.fillText("V", 790, 253);
+    c.font = "13px sans-serif";
+    c.fillText(this.fmtU(this.uCur), 790, 310);
+    c.fillText("U_H", 790, 330);
+    c.textAlign = "left";
+    c.fillText("Hall-Kontakte", cx + 10, 80);
+
+    /* Spannungsbalken (logarithmisch 1 µV ... 1 V) */
+    const bx = 30, by = 450, bw = 460, bh = 22;
+    const frac = u => u <= 0 ? 0 : Math.max(0, Math.min(1, Math.log10(u / 1e-6) / 6));
+    c.fillStyle = "#222"; c.font = "bold 16px sans-serif";
+    c.fillText("Hall-Spannung (logarithmische Skala)", bx, by - 12);
+    c.fillStyle = "#e3e8ef"; c.fillRect(bx, by, bw, bh);
+    c.fillStyle = "#1f6feb"; c.fillRect(bx, by, bw * frac(this.uCur), bh);
+    const tx = bx + bw * frac(uT);
+    if (uT > 0) { c.strokeStyle = "#d62828"; c.lineWidth = 3; c.beginPath(); c.moveTo(tx, by - 5); c.lineTo(tx, by + bh + 5); c.stroke(); }
+    c.strokeStyle = "#555"; c.lineWidth = 1; c.strokeRect(bx, by, bw, bh);
+    c.fillStyle = "#111"; c.font = "12px sans-serif";
+    ["1 µV", "10 µV", "100 µV", "1 mV", "10 mV", "100 mV", "1 V"].forEach((t, i) => {
+      c.fillText(t, bx + i * bw / 6 - 10, by + bh + 16);
+    });
+    c.fillStyle = "#d62828"; c.fillText("rote Marke = Endwert", bx, by + bh + 36);
+
+    /* Formel und Zahlenwerte */
+    c.fillStyle = "#222"; c.font = "15px sans-serif";
+    c.fillText("U_H = I·B / (n·e·d) = " + this.fmtU(uT), bx, 560);
+    c.fillText("Gleichgewicht erreicht: " + Math.round(Math.min(ratio, 1) * 100) + " %", bx, 582);
+
+    /* Querschnitt: Dicke d */
+    const sx = 600, sy = 430;
+    const dPx = this.p.d * 60;
+    c.fillStyle = "#222"; c.font = "bold 16px sans-serif";
+    c.fillText("Querschnitt: Dicke d", sx, sy - 6);
+    const rx = sx + 20, rw = 200, ry = sy + 90 - dPx / 2;
+    c.fillStyle = "#cfd8e6"; c.fillRect(rx, ry, rw, dPx);
+    c.strokeStyle = "#555"; c.lineWidth = 2; c.strokeRect(rx, ry, rw, dPx);
+    c.strokeStyle = "#9aa7b8"; c.lineWidth = 1.5;
+    for (let i = 0; i < 5; i++) {
+      const x = rx + 20 + i * 40;
+      c.beginPath(); c.moveTo(x, sy + 10); c.lineTo(x, sy + 168); c.stroke();
+      c.beginPath(); c.moveTo(x, sy + 168); c.lineTo(x - 4, sy + 160); c.moveTo(x, sy + 168); c.lineTo(x + 4, sy + 160); c.stroke();
+    }
+    c.strokeStyle = "#d62828"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(rx + rw + 14, ry); c.lineTo(rx + rw + 14, ry + dPx); c.stroke();
+    c.fillStyle = "#d62828"; c.font = "13px sans-serif";
+    c.fillText("d = " + this.p.d + " mm", rx + rw + 20, sy + 94);
+    c.fillStyle = "#111"; c.fillText("B-Feldlinien (senkrecht)", rx, sy + 188);
+  }
+}
+
+const sim = new HallSimulation(document.getElementById("meinCanvas"));
+</script>
+</body>
+</html>
