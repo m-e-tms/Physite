@@ -53,7 +53,9 @@
       var strip = function (value) {
         return decodeURIComponent(value).replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
       };
-      return strip(there.pathname) === strip(window.location.pathname);
+      if (strip(there.pathname) !== strip(window.location.pathname)) return false;
+      if (there.hash) return there.hash === window.location.hash;
+      return !window.location.hash;
     } catch (err) {
       return false;
     }
@@ -143,17 +145,10 @@
     return item;
   }
 
-  menuOf("Stufen", [
-    ["Mittelstufe", "infra/Sub_Hubs/Sub_Hub_Mittelstufe.html"],
-    ["E-Jahrgang", "infra/Sub_Hubs/Sub_Hub_EJahrgang.html"],
-    ["Oberstufe", "infra/Sub_Hubs/Sub_Hub_Oberstufe.html"]
-  ]);
-
-  menuOf("Themen", [
-    ["Mechanik", "infra/Sub_Hubs/Sub_Hub_Mechanik.html"],
-    ["Schwingungen und Wellen", "infra/Sub_Hubs/Sub_Hub_Schwingungen_Wellen.html"],
-    ["E-Lehre und Magnetismus", "infra/Sub_Hubs/Sub_Hub_ELehre_Magnetismus.html"],
-    ["Lichteigenschaften", "infra/Sub_Hubs/Sub_Hub_Lichteigenschaften.html"]
+  menuOf("Curriculum", [
+    ["E", "infra/Sub_Hubs/Sub_Hub_E.php"],
+    ["Q1", "infra/Sub_Hubs/Sub_Hub_Q1.php"],
+    ["Q2", "infra/Sub_Hubs/Sub_Hub_Q2.php"]
   ]);
 
   var spielen = el("div", "physite-panel");
@@ -162,6 +157,7 @@
     ["Kopfrechnen", "content/games/Kopfrechnen_Unendlich/startfeld.html"],
     ["Rätsel", "content/games/raetsel/quiz_Startseite.html"],
     ["Stochastik", "content/games/Stochastik_Glücksspiel/startseite.html"],
+    ["Untersee", "content/games/Untersee/raetselgeschichte.html"],
     ["Spiele-Übersicht", "infra/Sub_Hubs/Sub_Hub_Games.php"]
   ].forEach(function (entry) {
     spielen.appendChild(jump(entry[0], entry[1]));
@@ -213,7 +209,31 @@
     toggle.setAttribute("aria-label", "Menü öffnen");
   });
 
+  function placeLocalNav() {
+    var locals = document.querySelectorAll("nav:not(.physite-nav)");
+    var offset = 60;
+    var found = false;
+    Array.prototype.forEach.call(locals, function (local) {
+      var style = window.getComputedStyle(local);
+      if (style.position !== "fixed" && style.position !== "sticky") return;
+      if (local.getBoundingClientRect().top > window.innerHeight * 0.45) return;
+      found = true;
+      local.style.top = "0px";
+      local.style.zIndex = "7900";
+      local.style.boxSizing = "border-box";
+      local.style.paddingTop = "60px";
+      offset = Math.max(offset, Math.ceil(local.getBoundingClientRect().height));
+    });
+    if (found) {
+      document.body.style.paddingTop = offset + "px";
+      document.documentElement.style.scrollPaddingTop = offset + "px";
+    }
+  }
+
+  placeLocalNav();
+
   window.addEventListener("resize", function () {
+    placeLocalNav();
     if (window.innerWidth > 720) {
       nav.classList.remove("is-menu-open");
       toggle.setAttribute("aria-expanded", "false");

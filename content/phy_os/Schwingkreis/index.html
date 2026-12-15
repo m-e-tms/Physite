@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schwingkreis &amp; Wechselstrom – Kondensator, Spule und Widerstand</title>
+  <link rel="stylesheet" href="test.css">
+
+  <!-- Zusätzliche Styles NUR für neue Elemente (alle Klassen beginnen mit "sim-").
+       Die Datei test.css bleibt unverändert. -->
+  <style>
+    .sim-anker { scroll-margin-top: 90px; }
+
+    /* Bedienfelder unter den Simulationen */
+    .sim-steuerung {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end;
+      gap: 6px 22px; font-family: Arial, sans-serif; font-size: 22px; line-height: 1.3;
+    }
+    .sim-regler { display: flex; flex-direction: column; flex: 1 1 230px; max-width: 380px; text-align: left; }
+    .sim-regler label { font-weight: bold; }
+    .sim-regler output { color: #9fe3ff; font-weight: bold; }
+    .sim-regler input[type=range] { width: 100%; height: 44px; accent-color: #7fd4ff; cursor: pointer; touch-action: pan-y; }
+    .sim-regler input[type=range]:disabled { opacity: .35; cursor: not-allowed; }
+    .sim-gruppe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+    .sim-gruppe-titel { font-weight: bold; width: 100%; text-align: center; }
+
+    .sim-knopf {
+      font-family: Arial, sans-serif; font-size: 22px; min-height: 48px; min-width: 48px;
+      padding: 8px 18px; border-radius: 14px; border: 2px solid #ffffff;
+      background: #2a2a5a; color: #ffffff; cursor: pointer; touch-action: manipulation;
+    }
+    .sim-knopf:hover { background: #3c3c80; }
+    .sim-knopf:focus-visible, .sim-zuordnen-nummer:focus-visible { outline: 4px solid #ffd84a; outline-offset: 2px; }
+    .sim-knopf.sim-aktiv { background: #7fd4ff; color: #00111f; border-color: #7fd4ff; }
+    .sim-knopf.sim-gross { font-size: 26px; padding: 10px 28px; background: #1f6b46; }
+    .sim-knopf.sim-gross:hover { background: #288a5a; }
+    .sim-knopf:disabled { opacity: .4; cursor: not-allowed; }
+    .sim-knopf.sim-richtig { background: #1f6b46 !important; border-color: #7dff9e; }
+    .sim-knopf.sim-falsch { background: #7a2323 !important; border-color: #ff8a8a; }
+
+    .sim-check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+    .sim-check input { width: 28px; height: 28px; accent-color: #7fd4ff; cursor: pointer; }
+
+    /* Textzeilen in den Simulationen */
+    .sim-info {
+      font-family: Arial, sans-serif; font-size: 23px; line-height: 1.45; min-height: 2.9em;
+      background: rgba(0,0,0,.35); border-radius: 14px; padding: 10px 16px; margin: 12px 0;
+    }
+    .sim-auftrag { font-size: 24px; line-height: 1.5; }
+    .sim-missionen { list-style: none; padding: 0; margin: 10px auto; font-family: Arial, sans-serif;
+      font-size: 22px; line-height: 1.5; text-align: left; display: inline-block; }
+    .sim-missionen li { padding: 4px 0; }
+
+    /* Aufklapp-Kästen: Tipp und "Für Profis" */
+    .sim-klapp { font-family: Arial, sans-serif; font-size: 23px; line-height: 1.55; text-align: left;
+      border: 2px dashed #8888aa; border-radius: 16px; padding: 10px 20px; margin: 22px 0; }
+    .sim-klapp summary { cursor: pointer; font-weight: bold; min-height: 44px; display: list-item; }
+    .sim-formel { font-family: "Cambria Math", "Times New Roman", serif; font-size: 30px; text-align: center; margin: 10px 0; }
+
+    .sim-text-links { text-align: left; }
+    .sim-liste { text-align: left; display: inline-block; margin: 0 auto; line-height: 1.6; }
+    .sim-liste li { margin: 10px 0; }
+
+    .sim-merk-reihe { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; margin: 24px 0; }
+    .sim-merk-reihe span.box { max-width: 420px; line-height: 1.35; font-family: Arial, sans-serif; font-size: 24px; }
+
+    .sim-funfact { border-left: 8px solid #ffd84a; background: rgba(255,216,74,.08); border-radius: 12px;
+      padding: 14px 20px; text-align: left; font-family: Arial, sans-serif; font-size: 24px; line-height: 1.55; margin: 24px 0; }
+    .sim-warnung { border-left: 8px solid #ff6b6b; background: rgba(255,107,107,.12); }
+
+    .sim-reihe { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: flex-start; }
+    .sim-reihe > * { flex: 1 1 300px; }
+
+    /* Bauteile zuordnen */
+    .sim-zuordnen-nummer { cursor: pointer; }
+    .sim-zuordnen-nummer:focus:not(:focus-visible) { outline: none; }
+    .sim-zuordnen-nummer circle { transition: fill .2s; }
+
+    /* Lückentext-Auswahl */
+    .sim-satz { font-family: Arial, sans-serif; font-size: 24px; line-height: 2; margin: 10px 0; }
+    .sim-satz select { font-size: 22px; min-height: 44px; border-radius: 10px; padding: 4px 8px;
+      background: #1c1c44; color: #fff; border: 2px solid #fff; }
+
+    /* Quiz */
+    .sim-quiz-frage { font-family: Arial, sans-serif; font-size: 27px; line-height: 1.45; margin: 10px 0 18px; }
+    .sim-quiz-optionen { display: flex; flex-direction: column; gap: 12px; max-width: 760px; margin: 0 auto; }
+    .sim-quiz-optionen .sim-knopf { text-align: left; }
+    .sim-fortschritt { font-family: Arial, sans-serif; font-size: 22px; }
+
+    /* Sterne-Übersicht */
+    .sim-sterne-liste { list-style: none; padding: 0; text-align: left; display: inline-block; font-family: Arial, sans-serif; font-size: 22px; line-height: 1.6; }
+
+    /* Kurze Meldung unten (z. B. neuer Stern) */
+    .sim-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); z-index: 50;
+      background: #ffd84a; color: #111; font: bold 24px Arial, sans-serif; padding: 14px 26px; border-radius: 16px;
+      box-shadow: 0 0 30px rgba(255,216,74,.8); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; max-width: 90vw; text-align: center; }
+    .sim-toast.sim-zeigen { opacity: 1; transform: translate(-50%, 0); }
+
+    .sim-quellen { font-family: Arial, sans-serif; font-size: 20px; line-height: 1.6; text-align: left; }
+
+    /* Nur für sehr schmale Bildschirme (Handy): etwas kleinere Schrift und
+       weniger Innenabstand, damit die Simulationen nicht winzig werden.
+       Auf Tablet, Smartboard und PC bleibt das Design genau wie in test.css. */
+    @media (max-width: 700px) {
+      .sim-karte { font-size: 19px; }
+      .sim-karte .sim-widget { padding: 12px; }
+      .sim-steuerung, .sim-info, .sim-klapp, .sim-funfact, .sim-satz, .sim-quiz-frage { font-size: 18px; }
+      .sim-merk-reihe span.box { font-size: 18px; }
+    }
+    /* Neu für diese Seite */
+    .sim-legende { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center;
+      font-family: Arial, sans-serif; font-size: 21px; line-height: 1.3; margin: 8px 0; }
+    .sim-legende span { overflow-wrap: anywhere; }
+    .sim-messwerte { display: flex; flex-wrap: wrap; gap: 8px 26px; justify-content: center;
+      font-family: Arial, sans-serif; font-size: 21px; line-height: 1.4; margin: 6px 0; }
+    .sim-messwerte b { color: #9fe3ff; }
+    .sim-frage-box { border: 2px solid #ffd84a; border-radius: 16px; padding: 12px 16px; margin: 14px 0;
+      font-family: Arial, sans-serif; font-size: 23px; line-height: 1.45; }
+    .sim-frage-box .sim-gruppe, .sim-antworten { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .sim-steckbriefe { display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; margin: 20px 0; }
+    .sim-steckbrief { flex: 1 1 250px; max-width: 340px; border: 2px solid #8888aa; border-radius: 18px;
+      padding: 14px; font-family: Arial, sans-serif; font-size: 21px; line-height: 1.45; background: rgba(0,0,0,.3); }
+    .sim-steckbrief h3 { margin: 6px 0; }
+    .sim-protokoll { font-family: Arial, sans-serif; font-size: 20px; line-height: 1.5; text-align: left; display: inline-block; }
+    @media (max-width: 700px) {
+      .sim-legende, .sim-messwerte, .sim-steckbrief, .sim-protokoll, .sim-frage-box { font-size: 16px; }
+    }
+  </style>
+
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body>
+<nav style="flex-wrap: wrap;" aria-label="Seitennavigation">
+    <div class="element" data-ziel="start" role="button" tabindex="0">Start</div>
+    <div class="element" data-ziel="wechsel" role="button" tabindex="0">Wechselstrom</div>
+    <div class="element" data-ziel="bauteile" role="button" tabindex="0">Bauteile</div>
+    <div class="element" data-ziel="zeiger" role="button" tabindex="0">Zeiger</div>
+    <div class="element" data-ziel="schwingkreis" role="button" tabindex="0">Schwingkreis</div>
+    <div class="element" data-ziel="radio" role="button" tabindex="0">Radio</div>
+    <div class="element" data-ziel="quiz" role="button" tabindex="0">Quiz</div>
+    <div class="element" data-ziel="sterne" role="button" tabindex="0" id="nav-sterne">⭐ 0</div>
+    <div class="element no-border dropdown" id="nav-dropdown" role="button" tabindex="0" aria-haspopup="true">
+      Simulationen ▾
+      <div class="dropdown-content" id="nav-dropdown-inhalt">
+        <button data-ziel="sim-eff">⚖️ Effektivwert-Waage</button>
+        <button data-ziel="sim-labor">🔬 Wechselstrom-Labor</button>
+        <button data-ziel="sim-bb">🕵️ Black-Box-Detektiv</button>
+        <button data-ziel="sim-zw">🧭 Zeiger-Werkstatt</button>
+        <button data-ziel="sim-sk">🎢 Schwingkreis-Schaukel</button>
+        <button data-ziel="sim-d">🔥 Dämpfungs-Labor</button>
+        <button data-ziel="sim-r">📻 Radio-Abstimmer</button>
+        <button data-ziel="sim-vh">🔮 Erst raten, dann testen</button>
+        <button data-ziel="sim-zu">🧩 Steckbriefe</button>
+        <button data-ziel="quiz">❓ Quiz</button>
+      </div>
+    </div>
+  </nav>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+  <div class="card sim-karte">
+
+    <h1>📻 Schwingkreis &amp; Wechselstrom</h1>
+
+    <!-- ============================ START ============================ -->
+    <div class="widget sim-widget sim-anker" id="start">
+
+      <h2>Wie findet dein Radio genau einen Sender?</h2>
+
+      <p>
+        <svg class="right" width="300" height="250" viewBox="0 0 300 250" style="max-width: 42%; height: auto;" role="img" aria-label="Zeichnung: ein Radio, auf das viele Funkwellen treffen">
+          <!-- selbst gezeichnet: Radio mit Skala und Wellen -->
+          <path d="M20 40 q15 -15 30 0 t30 0 t30 0" fill="none" stroke="#7fd4ff" stroke-width="4"/>
+          <path d="M20 70 q10 -12 20 0 t20 0 t20 0 t20 0" fill="none" stroke="#ffd84a" stroke-width="4" stroke-dasharray="8 5"/>
+          <path d="M20 100 q20 -18 40 0 t40 0" fill="none" stroke="#c99bff" stroke-width="4"/>
+          <rect x="70" y="120" width="210" height="115" rx="18" fill="#2a2a5a" stroke="#fff" stroke-width="3"/>
+          <line x1="230" y1="120" x2="270" y2="40" stroke="#fff" stroke-width="4"/>
+          <circle cx="270" cy="40" r="6" fill="#fff"/>
+          <rect x="88" y="138" width="120" height="34" rx="6" fill="#10183a" stroke="#8890b0" stroke-width="2"/>
+          <line x1="96" y1="155" x2="200" y2="155" stroke="#8890b0" stroke-width="2"/>
+          <line x1="150" y1="142" x2="150" y2="168" stroke="#ff6b6b" stroke-width="4"/>
+          <circle cx="245" cy="185" r="24" fill="#10183a" stroke="#fff" stroke-width="3"/>
+          <line x1="245" y1="185" x2="256" y2="166" stroke="#ffd84a" stroke-width="4"/>
+          <g fill="#8890b0"><circle cx="100" cy="200" r="5"/><circle cx="120" cy="200" r="5"/><circle cx="140" cy="200" r="5"/><circle cx="160" cy="200" r="5"/><circle cx="180" cy="200" r="5"/></g>
+        </svg>
+        Gerade jetzt fliegen Dutzende Radiosender durch dein Zimmer – unsichtbar und alle gleichzeitig.
+        Trotzdem hörst du nur einen davon. Wie macht das Radio das?
+        Die Antwort steckt in einem winzigen Bauteil-Duo: einem <b>Kondensator</b> und einer <b>Spule</b>.
+        Zusammen bilden sie einen <b>Schwingkreis</b>. Er „schaukelt“ nur bei einem einzigen Takt richtig mit.
+        <br><br>
+        Auf dieser Seite findest du heraus, wie Wechselstrom funktioniert, warum Kondensator und Spule so seltsam darauf reagieren
+        und wie daraus ein Sendersucher wird. Du kannst alles selbst ausprobieren, Missionen lösen und Sterne sammeln. ⭐
+      </p>
+
+      <div class="sim-funfact">
+        🧭 <b>Dein Weg durch die Seite:</b> Wechselstrom → Effektivwert → drei Bauteile → Zeigerdiagramm →
+        Schwingkreis → Dämpfung → Resonanz und Radio → Quiz.
+      </div>
+
+    </div>
+
+    <!-- ========================== WECHSELSTROM ========================== -->
+    <h2 class="sim-anker" id="wechsel">Strom, der ständig umdreht</h2>
+
+    <p>
+      Eine Batterie liefert <b>Gleichspannung</b>. Ihr Plus- und ihr Minuspol bleiben immer gleich.
+      Die Elektronen im Draht wandern deshalb immer in dieselbe Richtung.
+      Bei der Steckdose ist das anders: Sie liefert <b>Wechselspannung</b>. Plus und Minus tauschen ständig die Plätze.
+      Die Elektronen rutschen darum nur hin und her – wie Wasser in einer Wippe.
+    </p>
+
+    <p>
+      <svg class="left" width="360" height="200" viewBox="0 0 360 200" style="max-width: 46%; height: auto;" role="img" aria-label="Sinuskurve mit Scheitelwert und Periodendauer">
+        <!-- selbst gezeichnet: eine Sinusschwingung mit Beschriftung -->
+        <line x1="20" y1="100" x2="345" y2="100" stroke="#8890b0" stroke-width="2"/>
+        <path d="M20 100 C 55 10, 95 10, 120 100 S 185 190, 220 100 S 285 10, 320 100" fill="none" stroke="#7fd4ff" stroke-width="5"/>
+        <line x1="70" y1="100" x2="70" y2="34" stroke="#ffd84a" stroke-width="3"/>
+        <text x="78" y="62" font-family="Arial" font-size="18" fill="#ffd84a">Scheitelwert Û</text>
+        <line x1="20" y1="175" x2="220" y2="175" stroke="#fff" stroke-width="2"/>
+        <line x1="20" y1="165" x2="20" y2="185" stroke="#fff" stroke-width="2"/>
+        <line x1="220" y1="165" x2="220" y2="185" stroke="#fff" stroke-width="2"/>
+        <text x="120" y="197" font-family="Arial" font-size="18" fill="#fff" text-anchor="middle">Periodendauer T</text>
+        <text x="335" y="90" font-family="Arial" font-size="18" fill="#8890b0" text-anchor="end">Zeit →</text>
+      </svg>
+      Zeichnet man die Wechselspannung über der Zeit auf, entsteht eine Wellenlinie, die <b>Sinuskurve</b>.
+      Der höchste Ausschlag heißt <b>Scheitelwert</b> (Zeichen: Û, gesprochen „U-Dach“).
+      Die Zeit für einmal ganz hin und zurück heißt <b>Periodendauer</b> T.
+      Wie viele solche Schwingungen in eine Sekunde passen, sagt die <b>Frequenz</b> f. Ihre Einheit ist das <b>Hertz</b> (Hz).
+      Unsere Steckdose hat <b>50 Hz</b>: 50 komplette Wechsel in jeder Sekunde.
+    </p>
+
+    <div class="sim-funfact">
+      ⚡ <b>Schon gewusst?</b> Weil eine Lampe bei Plus <i>und</i> bei Minus leuchtet, bekommt sie bei 50 Hz
+      100 Energiestöße pro Sekunde. Das ist viel zu schnell für deine Augen – du siehst ein ruhiges Licht.
+    </div>
+
+    <!-- =========================== EFFEKTIVWERT ========================== -->
+    <h2 class="sim-anker" id="effektiv">Wie viel Volt sind „230 Volt“?</h2>
+
+    <p>
+      Die Wechselspannung ist mal groß, mal null, mal negativ. Welche Zahl schreibt man dann auf ein Gerät?
+      Man vergleicht mit einer Gleichspannung: Welche Gleichspannung würde eine Lampe <b>genauso hell</b> machen?
+      Diesen Wert nennt man den <b>Effektivwert</b>. Er liefert in derselben Zeit dieselbe Energie.
+      Die 230 V der Steckdose sind so ein Effektivwert. In der Spitze erreicht die Spannung sogar etwa <b>325 V</b>.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-eff">
+
+      <h2>⚖️ Effektivwert-Waage</h2>
+
+      <p class="sim-auftrag">Links hängt eine Lampe an Wechselspannung, rechts eine gleiche an Gleichspannung.
+        Dreh an der Gleichspannung, bis beide <b>gleich hell</b> leuchten.</p>
+
+      <div id="eff-bild"></div>
+      <div class="sim-legende">
+        <span>Blaue Fläche: Leistung der Wechselspannung (Zeitlupe)</span>
+        <span>- - - weiß: ihr Mittelwert</span>
+        <span>━ orange: Leistung der Gleichspannung</span>
+      </div>
+      <div class="sim-messwerte" id="eff-messwerte"></div>
+      <p class="sim-info" id="eff-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="eff-steuerung"></div>
+
+      <h3>Missionen</h3>
+      <ul class="sim-missionen" id="eff-missionen"></ul>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        Achte auf die Linien: Die Lampen sind gleich hell, wenn die orange Linie genau auf der weißen gestrichelten Linie liegt.
+      </details>
+
+      <details class="sim-klapp">
+        <summary>🎓 Für Profis: Warum ausgerechnet das 0,71-Fache?</summary>
+        Die Leistung an einem Widerstand wächst mit dem <b>Quadrat</b> der Spannung: P = U²/R.
+        Darum ist die Leistungskurve immer positiv. Ihr Mittelwert ist genau die <b>Hälfte</b> der Spitze.
+        Die Gleichspannung muss also U² = Û²/2 erfüllen:
+        <p class="sim-formel">U<sub>eff</sub> = Û / √2 ≈ 0,71 · Û</p>
+        Beispiel: Û = 8 V ⇒ U<sub>eff</sub> = 8 V / 1,414 ≈ 5,66 V. Für den Strom gilt genauso I<sub>eff</sub> = Î / √2.
+      </details>
+
+    </div>
+
+    <!-- ===================== WECHSELSTROMWIDERSTAND ===================== -->
+    <h2 class="sim-anker" id="widerstand">Wie stark bremst ein Bauteil?</h2>
+
+    <p>
+      Bei Gleichstrom ist die Sache einfach: Spannung durch Stromstärke ergibt den Widerstand.
+      Ein Kondensator lässt dort nach dem Aufladen gar nichts mehr durch. Eine Spule ist dann bloß ein aufgewickelter Draht.
+      Bei Wechselstrom geht aber ständig alles von vorn los. Kondensator und Spule müssen dauernd „mitarbeiten“.
+      Darum misst man hier den <b>Wechselstromwiderstand X</b>:
+    </p>
+
+    <p><span class="box">X = U<sub>eff</sub> / I<sub>eff</sub> &nbsp;(bei Sinus auch: X = Û / Î)</span></p>
+
+    <p>
+      Großes X heißt: Das Bauteil bremst den Strom stark. Kleines X heißt: Der Strom kommt leicht durch.
+      Das Spannende: Bei Kondensator und Spule hängt X von der <b>Frequenz</b> ab – und die beiden reagieren genau gegensätzlich.
+    </p>
+
+    <!-- ============================ BAUTEILE ============================ -->
+    <h2 class="sim-anker" id="bauteile">Drei Bauteile, drei Charaktere</h2>
+
+    <div class="sim-steckbriefe">
+      <div class="sim-steckbrief">
+        <svg width="120" height="50" viewBox="0 0 120 50" role="img" aria-label="Schaltzeichen Widerstand"><line x1="0" y1="25" x2="30" y2="25" stroke="#fff" stroke-width="3"/><rect x="30" y="12" width="60" height="26" fill="none" stroke="#ff9f6b" stroke-width="4"/><line x1="90" y1="25" x2="120" y2="25" stroke="#fff" stroke-width="3"/></svg>
+        <h3>Der Widerstand R – der Gleichmäßige</h3>
+        Er bremst immer gleich stark, egal wie schnell die Spannung wechselt: <b>X = R</b>.
+        Spannung und Strom laufen im <b>Gleichtakt</b>: Beide sind im selben Moment ganz oben.
+      </div>
+      <div class="sim-steckbrief">
+        <svg width="120" height="50" viewBox="0 0 120 50" role="img" aria-label="Schaltzeichen Kondensator"><line x1="0" y1="25" x2="52" y2="25" stroke="#fff" stroke-width="3"/><line x1="52" y1="5" x2="52" y2="45" stroke="#c99bff" stroke-width="5"/><line x1="68" y1="5" x2="68" y2="45" stroke="#c99bff" stroke-width="5"/><line x1="68" y1="25" x2="120" y2="25" stroke="#fff" stroke-width="3"/></svg>
+        <h3>Der Kondensator C – der Zwischenspeicher</h3>
+        Zwei Metallplatten mit einer Lücke. Stell dir ein Rohr mit einer <b>Gummihaut</b> in der Mitte vor:
+        Wasser kann nicht durch, aber die Haut beult hin und her. Je schneller du hin- und herdrückst, desto mehr Wasser schwappt.
+        Darum: <b>höhere Frequenz → kleineres X</b>. Die Spannung kommt eine <b>Viertelschwingung später</b> als der Strom (−90°).
+      </div>
+      <div class="sim-steckbrief">
+        <svg width="120" height="50" viewBox="0 0 120 50" role="img" aria-label="Schaltzeichen Spule"><line x1="0" y1="25" x2="25" y2="25" stroke="#fff" stroke-width="3"/><rect x="25" y="14" width="70" height="22" fill="#9dff7a"/><line x1="95" y1="25" x2="120" y2="25" stroke="#fff" stroke-width="3"/></svg>
+        <h3>Die Spule L – die Träge</h3>
+        Ein Draht, viele Male aufgewickelt. Sie benimmt sich wie ein schweres <b>Schwungrad</b>:
+        Jede Änderung des Stroms macht sie nur widerwillig mit. Je schneller der Strom umdrehen soll, desto stärker stemmt sie sich dagegen.
+        Darum: <b>höhere Frequenz → größeres X</b>. Die Spannung ist eine <b>Viertelschwingung früher</b> dran als der Strom (+90°).
+      </div>
+    </div>
+
+    <p>
+      Den Zeitversatz zwischen Spannung und Strom nennt man <b>Phasenverschiebung</b>.
+      Wir schauen immer darauf, wann die <b>Spannung</b> am Bauteil im Vergleich zum <b>Strom</b> dran ist.
+      Man könnte es auch andersherum betrachten – dann drehen sich nur die Vorzeichen um.
+      Kondensator und Spule haben übrigens noch Namen: <b>Kapazität</b> C (wie viel Ladung der Kondensator speichern kann, Einheit Farad)
+      und <b>Induktivität</b> L (wie träge die Spule ist, Einheit Henry).
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-labor">
+
+      <h2>🔬 Wechselstrom-Labor</h2>
+
+      <p class="sim-auftrag">Wähle ein Bauteil und dreh an der Frequenz. Beobachte, wie groß der Strom wird
+        und wann Spannung und Strom ihre Gipfel erreichen.</p>
+
+      <div id="labor-bild"></div>
+      <div class="sim-legende">
+        <span>━ <b style="color:#7fd4ff">Spannung U</b> am Bauteil (blau, durchgezogen)</span>
+        <span>┅ <b style="color:#ffd84a">Strom I</b> (gelb, gestrichelt)</span>
+        <span>Rechts: dieselben Werte als drehende Zeiger</span>
+      </div>
+      <div class="sim-messwerte" id="labor-messwerte"></div>
+      <p class="sim-info" id="labor-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="labor-steuerung"></div>
+
+      <h3>Missionen</h3>
+      <ul class="sim-missionen" id="labor-missionen"></ul>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        Strom und Spannung haben verschiedene Einheiten (Ampere und Volt). Darum zeichnen wir beide Kurven gleich hoch – vergleichen kannst du nur, <b>wann</b> sie oben sind.
+        Mit „Strom in echter Größe“ siehst du, wie stark der Strom wirklich ist.
+        Für die dritte Mission brauchst du eine mittlere Frequenz zwischen 100 und 200 Hz.
+      </details>
+
+      <details class="sim-klapp">
+        <summary>🎓 Für Profis: Die Formeln</summary>
+        Mit der Kreisfrequenz ω = 2π·f gilt:
+        <p class="sim-formel">X<sub>R</sub> = R &nbsp;&nbsp; X<sub>C</sub> = 1 / (ω·C) &nbsp;&nbsp; X<sub>L</sub> = ω·L</p>
+        Beispiel Kondensator mit C = 22 µF bei 50 Hz: X<sub>C</sub> = 1 / (2π · 50 Hz · 0,000022 F) ≈ 145 Ω.
+        Bei 500 Hz sind es nur noch ≈ 14,5 Ω.<br>
+        Beispiel Spule mit L = 100 mH bei 50 Hz: X<sub>L</sub> = 2π · 50 Hz · 0,1 H ≈ 31 Ω. Bei 500 Hz: ≈ 314 Ω.
+      </details>
+
+    </div>
+
+    <div class="widget sim-widget sim-anker" id="sim-bb">
+
+      <h2>🕵️ Black-Box-Detektiv</h2>
+
+      <p class="sim-auftrag">In der Kiste steckt <b>ein</b> Bauteil: Widerstand, Kondensator oder Spule. Du darfst nur messen.
+        Finde heraus, was drin ist!</p>
+
+      <div id="bb-bild"></div>
+      <div class="sim-messwerte" id="bb-messwerte"></div>
+      <p class="sim-info" id="bb-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="bb-steuerung"></div>
+      <ul class="sim-protokoll" id="bb-protokoll" aria-label="Deine notierten Messwerte"></ul>
+      <div class="sim-frage-box">
+        Was steckt in der Kiste?
+        <div class="sim-antworten" id="bb-antworten"></div>
+      </div>
+
+      <h3>Missionen</h3>
+      <ul class="sim-missionen" id="bb-missionen"></ul>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        Ein einziger Messwert verrät nichts – alle drei Kisten haben bei 100 Hz ähnliche Werte.
+        Miss bei einer <b>kleinen</b> und bei einer <b>großen</b> Frequenz. Wird X kleiner, größer oder bleibt es gleich?
+      </details>
+
+    </div>
+
+    <!-- ============================= ZEIGER ============================= -->
+    <h2 class="sim-anker" id="zeiger">Zeigerdiagramm: Schwingungen als drehende Pfeile</h2>
+
+    <p>
+      Denk an ein <b>Riesenrad</b>, das sich gegen den Uhrzeigersinn dreht. Eine Gondel fährt hoch und runter.
+      Zeichnest du nur ihre <b>Höhe</b> über der Zeit auf, bekommst du – eine Sinuskurve!
+      Genau diesen Trick nutzt das <b>Zeigerdiagramm</b>: Ein Pfeil (Zeiger) dreht sich im Kreis.
+      Seine <b>Länge</b> ist der Scheitelwert. Seine <b>Höhe</b> über der waagerechten Achse ist der Wert in diesem Augenblick.
+    </p>
+
+    <p>
+      Für Spannung und Strom nimmt man zwei Zeiger. Sie drehen sich gleich schnell.
+      Der <b>Winkel</b> zwischen ihnen zeigt die Phasenverschiebung: Bei der Spule läuft der Spannungszeiger 90° vorneweg,
+      beim Kondensator 90° hinterher. Weil Strom und Spannung andere Einheiten haben, darf man ihre Längen nicht vergleichen – nur die Winkel.
+      Der große Vorteil: Spannungen, die zeitlich versetzt sind, kann man addieren, indem man ihre Zeiger <b>aneinanderhängt</b>.
+    </p>
+
+    <p class="sim-info">ℹ️ Zeigerdiagramme sind in den Fachanforderungen als <b>optionale</b> Darstellung von Schwingungen genannt. Dieser Abschnitt ist also eine Zugabe.</p>
+
+    <div class="widget sim-widget sim-anker" id="sim-zw">
+
+      <h2>🧭 Zeiger-Werkstatt</h2>
+
+      <p class="sim-auftrag">Widerstand, Spule und Kondensator hängen hintereinander an einer Quelle mit 12 V.
+        Ihre Spannungszeiger werden aneinandergehängt. Zusammen ergeben sie immer die Spannung der Quelle.</p>
+
+      <div id="zw-bild"></div>
+      <div class="sim-legende">
+        <span><b style="color:#ff9f6b">U_R</b> Widerstand (in Stromrichtung)</span>
+        <span><b style="color:#9dff7a">U_L</b> Spule (90° voraus, nach oben)</span>
+        <span><b style="color:#c99bff">U_C</b> Kondensator (90° zurück, nach unten)</span>
+        <span>┅ <b style="color:#ffd84a">Strom</b></span>
+      </div>
+      <div class="sim-messwerte" id="zw-messwerte"></div>
+      <p class="sim-info" id="zw-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="zw-steuerung"></div>
+
+      <h3>Missionen</h3>
+      <ul class="sim-missionen" id="zw-missionen"></ul>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        Der Spulenpfeil wird mit steigender Frequenz länger, der Kondensatorpfeil kürzer. Irgendwo dazwischen sind beide gleich lang.
+        Für die zweite Mission: Mach den Widerstand R ganz klein.
+      </details>
+    </div>
+
+    <!-- ========================== SCHWINGKREIS ========================== -->
+    <h2 class="sim-anker" id="schwingkreis">Der Schwingkreis: Energie auf der Schaukel</h2>
+
+    <p>
+      Jetzt wird es richtig spannend. Wir laden einen Kondensator auf und verbinden ihn dann nur mit einer Spule.
+      Keine Batterie, keine Steckdose. Was passiert? Der Strom schwappt <b>von ganz allein</b> hin und her!
+      So eine Schaltung heißt <b>Schwingkreis</b>. Das läuft in vier Schritten ab:
+    </p>
+
+    <ol class="sim-liste">
+      <li>🔋 Der Kondensator ist voll. Seine Energie steckt im <b>elektrischen Feld</b> zwischen den Platten.</li>
+      <li>➡️ Er entlädt sich durch die Spule. Der Strom baut in der Spule ein <b>Magnetfeld</b> auf.</li>
+      <li>🧲 Der Kondensator ist leer – aber die träge Spule lässt den Strom nicht einfach stoppen. Sie schiebt weiter.</li>
+      <li>🔄 So wird der Kondensator <b>andersherum</b> geladen. Dann geht alles rückwärts – immer wieder.</li>
+    </ol>
+
+    <p>
+      Die Energie wechselt also ständig zwischen Kondensator und Spule hin und her – wie bei einem <b>Federpendel</b>:
+      Die gespannte Feder spielt den Kondensator, die schwere, schwungvolle Masse spielt die Spule.
+      Gleiche Rechenregeln, gleiches Verhalten! Wie schnell der Kreis schwingt, hängt nur von L und C ab:
+      Je größer beide sind, desto <b>langsamer</b> schwingt er.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-sk">
+
+      <h2>🎢 Schwingkreis-Schaukel</h2>
+
+      <p class="sim-auftrag">Lade den Kondensator auf und lass los. Beobachte, wie die Energie wandert –
+        und wie das Federpendel daneben genau im gleichen Takt mitschwingt.</p>
+
+      <div id="sk-bild"></div>
+      <div class="sim-legende">
+        <span>+/− Ladungen auf den Platten</span>
+        <span>gelbe Punkte: wandernde Ladung (Strom)</span>
+        <span>grüne Ovale: Magnetfeld der Spule</span>
+      </div>
+      <div class="sim-messwerte" id="sk-messwerte"></div>
+      <p class="sim-info" id="sk-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="sk-steuerung"></div>
+
+      <h3>Missionen</h3>
+      <ul class="sim-missionen" id="sk-missionen"></ul>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        Damit man zusehen kann, nehmen wir riesige Schulspulen mit Eisenkern (Hunderte Henry) und große Kondensatoren.
+        Für die zweite Mission: Probier es mit doppeltem L – reicht das? Wenn nicht, versuch es mit dem Vierfachen.
+      </details>
+
+      <details class="sim-klapp">
+        <summary>🎓 Für Profis: Die Thomson-Formel</summary>
+        Die Schwingdauer des Schwingkreises ist
+        <p class="sim-formel">T = 2π · √(L · C)</p>
+        Beispiel mit den Startwerten L = 200 H und C = 20 µF: T = 2π · √(200 · 0,00002) s = 2π · √0,004 s ≈ 0,40 s.
+        Die Spannung am Kondensator schwingt wie U<sub>C</sub>(t) = U₀ · cos(ω₀ · t) mit ω₀ = 1 / √(L·C).
+        Hinter allem steckt die Gleichung L · Q̈ + Q / C = 0 – dieselbe Form wie beim Federpendel.
+      </details>
+
+    </div>
+
+    <!-- ============================ DÄMPFUNG ============================ -->
+    <h2 class="sim-anker" id="daempfung">Warum jede Schwingung irgendwann aufhört</h2>
+
+    <p>
+      In echt hat jeder Draht einen kleinen <b>Widerstand</b>. Bei jedem Hin und Her wird damit etwas Energie zu <b>Wärme</b>.
+      Die Schwingung wird kleiner und kleiner – man sagt, sie ist <b>gedämpft</b>. Je nachdem, wie groß der Widerstand ist, gibt es drei Fälle:
+    </p>
+
+    <ul class="sim-liste">
+      <li>🌊 <b>Schwingfall</b> (kleines R): Der Kreis schwingt, aber jede Welle ist kleiner. Er schwingt dabei etwas langsamer als ohne Widerstand.</li>
+      <li>🎯 <b>Grenzfall</b> (genau richtiges R): Kein Überschwingen mehr – und trotzdem kommt der Kreis besonders schnell zur Ruhe.</li>
+      <li>🐌 <b>Kriechfall</b> (großes R): Die Ladung schleicht nur noch langsam zurück. Keine Schwingung.</li>
+    </ul>
+
+    <div class="widget sim-widget sim-anker" id="sim-d">
+
+      <h2>🔥 Dämpfungs-Labor</h2>
+
+      <p class="sim-auftrag">Unser Schwingkreis (L = 320 H, C = 20 µF, 9 V) bekommt einen Widerstand.
+        Stell R ein und lass los. Die blasse Kurve zeigt den vorigen Versuch.</p>
+
+      <div id="d-bild"></div>
+      <div class="sim-legende">
+        <span>━ <b style="color:#7fd4ff">Spannung am Kondensator</b></span>
+        <span>··· weiß: Hüllkurve (so schnell schrumpft die Schwingung)</span>
+        <span>Balken: elektrisch, magnetisch, Wärme</span>
+      </div>
+      <div class="sim-messwerte" id="d-messwerte"></div>
+      <p class="sim-info" id="d-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="d-steuerung"></div>
+      <div class="sim-frage-box">
+        ❓ Welcher Fall kommt am schnellsten zur Ruhe? Tipp an – dann siehst du alle drei Kurven.
+        <div class="sim-antworten" id="d-frage"></div>
+      </div>
+
+      <h3>Missionen</h3>
+      <ul class="sim-missionen" id="d-missionen"></ul>
+
+      <details class="sim-klapp">
+        <summary>🎓 Für Profis: Wo liegt die Grenze?</summary>
+        Mit dem Widerstand lautet die Gleichung L · Q̈ + R · Q̇ + Q / C = 0. Die Schwingung schrumpft mit e<sup>−δ·t</sup>, dabei ist δ = R / (2L).
+        Der Kreis schwingt nur, solange
+        <p class="sim-formel">R &lt; 2 · √(L / C)</p>
+        Beispiel: 2 · √(320 H / 0,00002 F) = 2 · √16 000 000 Ω = 2 · 4000 Ω = <b>8000 Ω</b>.
+      </details>
+
+    </div>
+
+    <!-- ============================== RADIO ============================== -->
+    <h2 class="sim-anker" id="radio">Im Takt geschubst: Resonanz</h2>
+
+    <p>
+      Kennst du das vom Schaukeln? Wenn jemand dich immer im <b>richtigen Moment</b> anschubst, fliegst du höher und höher.
+      Schubst er im falschen Takt, passiert kaum etwas. Mit dem Schwingkreis geht das genauso!
+      Wir hängen eine Wechselspannung an Widerstand, Spule und Kondensator. Sie „schubst“ den Kreis mit ihrer Frequenz.
+    </p>
+
+    <p>
+      Passt diese Frequenz genau zur <b>Eigenfrequenz</b> des Kreises, wird der Strom am größten. Das nennt man <b>Resonanz</b>.
+      Dann heben sich Spule und Kondensator gegenseitig auf. Nur der Widerstand bremst noch.
+      Je kleiner der Widerstand, desto <b>höher und schmaler</b> wird die Resonanzspitze.
+      Verrückt: An Spule und Kondensator können dann sogar <b>höhere Spannungen</b> liegen als an der Quelle!
+    </p>
+
+    <p>
+      Genau so funktioniert dein Radio: Die Antenne empfängt alle Sender gleichzeitig. Jeder Sender schubst mit seiner eigenen Frequenz.
+      Der Schwingkreis reagiert aber nur auf den Sender, der zu seiner Eigenfrequenz passt.
+      Mit einem <b>Drehkondensator</b> verändert man C – und damit, welcher Sender „passt“.
+    </p>
+
+    <div class="widget sim-widget sim-anker" id="sim-r">
+
+      <h2>📻 Radio-Abstimmer</h2>
+
+      <p class="sim-auftrag">Drei ausgedachte Sender funken auf Mittelwelle. Dreh am Kondensator und stell die Dämpfung ein,
+        bis du den gewünschten Sender klar empfängst.</p>
+
+      <div id="r-bild"></div>
+      <div class="sim-legende">
+        <span>━ gelbe Kurve: Strom im Schwingkreis bei jeder Frequenz</span>
+        <span>●  ■  ▲ die drei Sender</span>
+        <span>Balken: wie laut jeder Sender ankommt</span>
+      </div>
+      <div class="sim-messwerte" id="r-messwerte"></div>
+      <p class="sim-info" id="r-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="r-steuerung"></div>
+
+      <h3>Missionen</h3>
+      <ul class="sim-missionen" id="r-missionen"></ul>
+
+      <details class="sim-klapp">
+        <summary>💡 Tipp</summary>
+        Großes C bedeutet kleine Eigenfrequenz – die Spitze wandert nach links. Für die zweite Mission brauchst du
+        eine <b>schmale</b> Spitze, also ein kleines R. Mit den Knöpfen „− 0,5 pF“ und „+ 0,5 pF“ kannst du fein nachstellen.
+      </details>
+
+      <details class="sim-klapp">
+        <summary>🎓 Für Profis: Die Eigenfrequenz ausrechnen</summary>
+        Die Eigenfrequenz ist f₀ = 1 / (2π · √(L·C)). Beispiel: L = 200 µH und C = 100 pF ergeben
+        f₀ = 1 / (2π · √(0,0002 · 0,0000000001)) Hz ≈ 1125 kHz.
+        Wenn die Frequenz des Senders genau dieser Eigenfrequenz entspricht, schwingt der Kreis am stärksten mit: Das ist die Resonanz.
+      </details>
+
+    </div>
+
+    <div class="sim-funfact">
+      📡 <b>Wo stecken Schwingkreise?</b> In jedem Radio und Funkgerät – zum Empfangen und zum Senden.
+      Auch die Steckdose kennst du jetzt besser: 50 Hz und 230 V Effektivwert, also gut 325 V in der Spitze.
+    </div>
+
+    <!-- =========================== VORHERSAGE =========================== -->
+    <div class="widget sim-widget sim-anker" id="sim-vh">
+
+      <h2>🔮 Erst raten, dann testen</h2>
+
+      <p class="sim-fortschritt" id="vh-nummer"></p>
+      <div id="vh-bild"></div>
+      <p class="sim-quiz-frage" id="vh-frage"></p>
+      <div class="sim-quiz-optionen" id="vh-optionen"></div>
+      <p class="sim-info" id="vh-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="vh-steuerung"></div>
+
+    </div>
+
+    <!-- =========================== MERKEN ============================ -->
+    <h2 class="sim-anker" id="merken">Das merke ich mir</h2>
+
+    <div class="sim-merk-reihe">
+      <span class="box">〰️ Wechselspannung dreht ständig um. Die <b>Frequenz</b> zählt die Wechsel pro Sekunde.</span>
+      <span class="box">⚖️ <b>Effektivwert</b> = Gleichspannung mit gleicher Wirkung: U<sub>eff</sub> = Û / √2.</span>
+      <span class="box">▭ Widerstand: X = R, Spannung und Strom im <b>Gleichtakt</b>.</span>
+      <span class="box">⊣⊢ Kondensator: X = 1/(ω·C) – mehr Frequenz, <b>weniger</b> X. Spannung 90° später.</span>
+      <span class="box">〰 Spule: X = ω·L – mehr Frequenz, <b>mehr</b> X. Spannung 90° früher.</span>
+      <span class="box">🧭 Im Zeigerdiagramm ist die <b>Höhe</b> des Zeigers der Augenblickswert.</span>
+      <span class="box">🎢 Im Schwingkreis pendelt Energie zwischen Kondensator und Spule: T = 2π·√(L·C).</span>
+      <span class="box">🔥 Widerstand <b>dämpft</b>: schwingen, Grenzfall oder kriechen.</span>
+      <span class="box">📻 <b>Resonanz</b>: Schubs-Frequenz = Eigenfrequenz → größter Strom.</span>
+    </div>
+
+    <div class="widget sim-widget sim-anker" id="sim-zu">
+
+      <h2>🧩 Steckbriefe zuordnen</h2>
+
+      <p class="sim-auftrag">Welche Formel und welche Verschiebung gehört zu welchem Bauteil?</p>
+
+      <div id="zu-tabelle"></div>
+      <div class="sim-steuerung"><button class="sim-knopf sim-gross" id="zu-pruefen">Prüfen ✔</button></div>
+      <p class="sim-info" id="zu-info" aria-live="polite"></p>
+
+    </div>
+
+    <div class="widget sim-widget sim-anker" id="sim-jedesto">
+
+      <h2>🧠 Je–desto-Baukasten</h2>
+
+      <p class="sim-auftrag">Wähle die richtigen Wörter, damit die Sätze stimmen.</p>
+
+      <div id="jedesto-saetze"></div>
+
+      <div class="sim-steuerung"><button class="sim-knopf sim-gross" id="jedesto-pruefen">Prüfen ✔</button></div>
+
+      <p class="sim-info" id="jedesto-info" aria-live="polite"></p>
+
+    </div>
+
+    <!-- ============================= QUIZ ============================ -->
+    <div class="widget sim-widget sim-anker" id="quiz">
+
+      <h2>❓ Das große Schwingkreis-Quiz</h2>
+
+      <p class="sim-fortschritt" id="quiz-fortschritt"></p>
+      <p class="sim-quiz-frage" id="quiz-frage"></p>
+      <div class="sim-quiz-optionen" id="quiz-optionen"></div>
+      <p class="sim-info" id="quiz-info" aria-live="polite"></p>
+      <div class="sim-steuerung" id="quiz-steuerung"></div>
+
+    </div>
+
+    <!-- ============================ STERNE =========================== -->
+    <div class="widget sim-widget sim-anker" id="sterne">
+
+      <h2>⭐ Deine Sterne</h2>
+
+      <p class="sim-auftrag" id="sterne-zusammenfassung"></p>
+      <ul class="sim-sterne-liste" id="sterne-liste"></ul>
+      <div class="sim-steuerung"><button class="sim-knopf" id="sterne-reset">Alle Sterne zurücksetzen</button></div>
+
+    </div>
+
+    <!-- =========================== QUELLEN =========================== -->
+    <h2 class="sim-anker" id="quellen">Quellen &amp; Hinweise</h2>
+
+    <div class="sim-funfact sim-warnung">
+      ⚠️ <b>Sicherheitshinweis:</b> Die Spannung aus der Steckdose (230 V) ist <b>lebensgefährlich</b>.
+      Große Kondensatoren können ihre Ladung auch nach dem Ausschalten noch lange speichern und einen gefährlichen Schlag geben.
+      <b>Nichts davon selbst aufbauen oder Geräte öffnen!</b> Solche Versuche gehören in die Hände von Lehrkräften.
+      Die Simulationen auf dieser Seite sind nur Modelle und völlig ungefährlich.
+    </div>
+
+    <div class="sim-quellen">
+      <p class="sim-quellen">
+        <b>Fachliche Grundlage:</b> Die Physik dieser Seite orientiert sich an den Grundwissen-Seiten von LEIFIphysik
+        (leifiphysik.de, Teilgebiete „Wechselstromtechnik“ und „Elektromagnetische Schwingungen“: Effektivwerte, Wechselstromwiderstände,
+        ohmscher Leiter, Kondensator und Spule im Wechselstromkreis, Zeigerdiagramme, ungedämpfter, gedämpfter und angeregter Schwingkreis).
+      </p>
+      <p class="sim-quellen">
+        <b>Eigene Arbeit:</b> Alle Texte, Zeichnungen, Simulationen, Spiele und der gesamte Programmcode wurden für dieses
+        Informatik-Projekt selbst erstellt. Es wurden keine fremden Bilder, Texte oder Programme übernommen und keine Dateien aus dem Internet nachgeladen.
+      </p>
+      <p class="sim-quellen">
+        <b>Vereinfachungen:</b> Die Wechselstrom-Simulationen laufen in starker Zeitlupe. Die Lampen haben in der Effektivwert-Waage
+        einen festen Widerstand (echte Glühlampen ändern ihn beim Erwärmen). Die Sender im Radio-Abstimmer sind ausgedacht.
+        Die berechneten Zusammenhänge (z. B. doppelte Frequenz → halber Widerstand beim Kondensator) sind aber physikalisch richtig.
+      </p>
+      <p class="sim-quellen">
+        <b>Zum Lehrplan:</b> Die Seite hält sich an die Fachanforderungen Physik (Schleswig-Holstein): Schwingkreis, Energie, kapazitive, induktive und
+        ohmsche Widerstände, Dämpfung und Resonanz bei erzwungenen Schwingungen. Zeigerdiagramme sind dort eine optionale Darstellung.
+        Gesamtwiderstand und Güte kommen deshalb nicht vor. Welcher Stoff bei euch dran ist, steht im Fachcurriculum deiner Schule.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Kurze Meldung, z. B. für neue Sterne -->
+  <div class="sim-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+"use strict";
+/* =====================================================================
+   TEIL 1: PHYSIK
+   Alle Formeln an einer Stelle. Die Simulationen rufen nur diese
+   Funktionen auf. So kann man die Physik getrennt testen (Node.js).
+   Einheiten: Volt, Ampere, Ohm, Farad, Henry, Sekunde, Hertz, Joule.
+   ===================================================================== */
+
+const Physik = {
+
+  /* ---------- Wechselstrom ---------- */
+
+  /** Kreisfrequenz ω = 2π·f */
+  omega(f) { return 2 * Math.PI * f; },
+
+  /** Wechselstromwiderstand eines ohmschen Widerstands: X_R = R */
+  xR(R) { return R; },
+
+  /** Wechselstromwiderstand eines Kondensators: X_C = 1/(ω·C) */
+  xC(f, C) { return 1 / (this.omega(f) * C); },
+
+  /** Wechselstromwiderstand einer Spule: X_L = ω·L */
+  xL(f, L) { return this.omega(f) * L; },
+
+  /**
+   * Phasenverschiebung der Spannung am Bauteil gegenüber dem Strom (Bogenmaß).
+   * Widerstand 0, Kondensator −π/2 (Spannung kommt später), Spule +π/2 (Spannung kommt früher).
+   */
+  phase(bauteil) {
+    if (bauteil === "C") return -Math.PI / 2;
+    if (bauteil === "L") return Math.PI / 2;
+    return 0;
+  },
+
+  /** Wechselstromwiderstand eines Bauteils "R", "C" oder "L" */
+  widerstand(bauteil, f, werte) {
+    if (bauteil === "C") return this.xC(f, werte.C);
+    if (bauteil === "L") return this.xL(f, werte.L);
+    return this.xR(werte.R);
+  },
+
+  /** Effektivwert einer Sinusgröße aus dem Scheitelwert: Û/√2 */
+  effektiv(scheitel) { return scheitel / Math.SQRT2; },
+
+  /** Mittlere Leistung an einem Widerstand bei Sinusspannung mit Scheitelwert Û: Û²/(2R) */
+  mittlereLeistung(scheitel, R) { return scheitel * scheitel / (2 * R); },
+
+  /** Momentanwert eines rotierenden Zeigers: senkrechte Höhe = Länge · sin(Winkel) */
+  zeigerHoehe(laenge, winkel) { return laenge * Math.sin(winkel); },
+
+  /* ---------- Freier Schwingkreis (Kondensator + Spule) ---------- */
+
+  /** Eigen-Kreisfrequenz ω₀ = 1/√(L·C) */
+  omega0(L, C) { return 1 / Math.sqrt(L * C); },
+
+  /** Schwingdauer T = 2π·√(L·C) (Thomson) */
+  schwingdauer(L, C) { return 2 * Math.PI * Math.sqrt(L * C); },
+
+  /** Eigenfrequenz f₀ = 1/T */
+  eigenfrequenz(L, C) { return 1 / this.schwingdauer(L, C); },
+
+  /** Grenzwiderstand zwischen "schwingt" und "schwingt nicht": R = 2·√(L/C) */
+  grenzWiderstand(L, C) { return 2 * Math.sqrt(L / C); },
+
+  /** Welcher Fall liegt vor? "schwingt", "grenzfall" oder "kriecht" */
+  fall(L, C, R, toleranz = 1e-9) {
+    const rk = this.grenzWiderstand(L, C);
+    if (Math.abs(R - rk) <= toleranz * rk) return "grenzfall";
+    return R < rk ? "schwingt" : "kriecht";
+  },
+
+  /**
+   * Zustand eines Schwingkreises aus R, L und C zur Zeit t.
+   * Start: Kondensator auf U0 geladen, Strom 0. Für R = 0 ist er ungedämpft.
+   * Gibt Ladung Q, Strom I (= dQ/dt), Spannungen und Energien zurück.
+   */
+  schwingkreis(t, L, C, R, U0) {
+    const Q0 = C * U0;
+    const w0 = this.omega0(L, C);
+    const d = R / (2 * L);                       // Abklingkonstante δ
+    const art = this.fall(L, C, R);
+    const abkl = Math.exp(-d * t);
+    let Q, I;
+    if (art === "schwingt") {
+      const w = Math.sqrt(w0 * w0 - d * d);
+      Q = Q0 * abkl * (Math.cos(w * t) + (d / w) * Math.sin(w * t));
+      I = -Q0 * (w0 * w0 / w) * abkl * Math.sin(w * t);
+    } else if (art === "grenzfall") {
+      Q = Q0 * (1 + d * t) * abkl;
+      I = -Q0 * d * d * t * abkl;
+    } else {
+      const l = Math.sqrt(d * d - w0 * w0);
+      // cosh/sinh mit e^(−δt) zusammengefasst, damit nichts überläuft
+      const ep = Math.exp((l - d) * t), em = Math.exp((-l - d) * t);
+      const ch = (ep + em) / 2, sh = (ep - em) / 2;
+      Q = Q0 * (ch + (d / l) * sh);
+      I = -Q0 * (w0 * w0 / l) * sh;
+    }
+    const UC = Q / C;
+    const UR = R * I;
+    const UL = -UC - UR;                         // Maschenregel: U_C + U_L + U_R = 0
+    const Eel = Q * Q / (2 * C);
+    const Emag = 0.5 * L * I * I;
+    const Eges = 0.5 * C * U0 * U0;
+    return { Q, I, UC, UL, UR, Eel, Emag, Ewaerme: Math.max(0, Eges - Eel - Emag), Eges, fall: art };
+  },
+
+  /* ---------- Angeregter Reihenschwingkreis (R, L, C an Wechselspannung) ---------- */
+
+  /** Gesamtwiderstand (Scheinwiderstand) Z = √(R² + (X_L − X_C)²) */
+  impedanz(f, R, L, C) {
+    const x = this.xL(f, L) - this.xC(f, C);
+    return Math.sqrt(R * R + x * x);
+  },
+
+  /**
+   * Eingeschwungener Zustand bei Quellspannung mit Scheitelwert U.
+   * phi = Phase der Gesamtspannung gegenüber dem Strom (positiv: Spule überwiegt).
+   */
+  reihenkreis(f, R, L, C, U) {
+    const XL = this.xL(f, L), XC = this.xC(f, C);
+    const Z = Math.sqrt(R * R + (XL - XC) * (XL - XC));
+    const I = U / Z;
+    return { Z, I, XL, XC, phi: Math.atan2(XL - XC, R), UR: I * R, UL: I * XL, UC: I / (this.omega(f) * C) };
+  },
+
+  /** Güte: so viel größer als die Quellspannung werden U_L und U_C in Resonanz */
+  guete(R, L, C) { return Math.sqrt(L / C) / R; },
+
+  /* ---------- Numerik (für Tests und als unabhängige Kontrolle) ---------- */
+
+  /**
+   * Ein RK4-Schritt für L·Q'' + R·Q' + Q/C = u(t).
+   * zustand = { Q, I }, u = Funktion der Zeit (Quellspannung).
+   */
+  rk4Schritt(zustand, t, dt, L, C, R, u) {
+    const abl = (Q, I, tt) => [I, (u(tt) - R * I - Q / C) / L];
+    const [a1, b1] = abl(zustand.Q, zustand.I, t);
+    const [a2, b2] = abl(zustand.Q + a1 * dt / 2, zustand.I + b1 * dt / 2, t + dt / 2);
+    const [a3, b3] = abl(zustand.Q + a2 * dt / 2, zustand.I + b2 * dt / 2, t + dt / 2);
+    const [a4, b4] = abl(zustand.Q + a3 * dt, zustand.I + b3 * dt, t + dt);
+    return {
+      Q: zustand.Q + dt / 6 * (a1 + 2 * a2 + 2 * a3 + a4),
+      I: zustand.I + dt / 6 * (b1 + 2 * b2 + 2 * b3 + b4)
+    };
+  }
+};
+
+
+
+/* =====================================================================
+   TEIL 2: HILFSFUNKTIONEN
+   Kleine Bausteine, die alle Simulationen gemeinsam benutzen.
+   ===================================================================== */
+
+/** Kurzschreibweise für document.getElementById */
+const $ = (id) => document.getElementById(id);
+
+/** Zahl auf einen Bereich begrenzen */
+const begrenze = (w, min, max) => Math.max(min, Math.min(max, w));
+
+/** Zahl deutsch formatieren (Komma statt Punkt) */
+function zahl(w, stellen = 0) {
+  return w.toLocaleString("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen, useGrouping: false });
+}
+
+/**
+ * Bereitet ein Canvas vor: scharf auf hochauflösenden Bildschirmen,
+ * passt sich der Breite an (die CSS-Datei setzt Canvas fest auf 500×500 px,
+ * darum überschreiben wir das hier per Inline-Style).
+ * Die Größe aus den HTML-Attributen ist die "logische" Zeichenfläche.
+ */
+function bereiteCanvasVor(canvas) {
+  const breite = canvas.width;
+  const hoehe = canvas.height;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(breite * dpr);
+  canvas.height = Math.round(hoehe * dpr);
+  canvas.style.width = "100%";
+  canvas.style.height = "auto";
+  canvas.style.maxWidth = (breite * 1.6) + "px";
+  canvas.style.display = "block";
+  canvas.style.margin = "0 auto";
+  canvas.style.backgroundColor = "#070b1c";
+  canvas.style.borderRadius = "16px";
+  canvas.style.touchAction = "manipulation";
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, breite, hoehe };
+}
+
+/** Text auf ein Canvas schreiben */
+function schreibe(ctx, text, x, y, optionen = {}) {
+  const { groesse = 26, farbe = "#ffffff", ausrichtung = "center", fett = true, grundlinie = "middle" } = optionen;
+  ctx.font = (fett ? "bold " : "") + groesse + "px Arial, sans-serif";
+  ctx.fillStyle = farbe;
+  ctx.textAlign = ausrichtung;
+  ctx.textBaseline = grundlinie;
+  ctx.fillText(text, x, y);
+}
+
+/** Pfeil von (x1|y1) nach (x2|y2) zeichnen */
+function pfeil(ctx, x1, y1, x2, y2, farbe, breite = 3, spitze = 14) {
+  const winkel = Math.atan2(y2 - y1, x2 - x1);
+  ctx.strokeStyle = farbe;
+  ctx.fillStyle = farbe;
+  ctx.lineWidth = breite;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2 - Math.cos(winkel) * spitze * 0.6, y2 - Math.sin(winkel) * spitze * 0.6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - spitze * Math.cos(winkel - 0.45), y2 - spitze * Math.sin(winkel - 0.45));
+  ctx.lineTo(x2 - spitze * Math.cos(winkel + 0.45), y2 - spitze * Math.sin(winkel + 0.45));
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** Farben für geladene Dinge (zusätzlich immer + oder − als Zeichen) */
+const FARBE = {
+  plus: "#ff6b6b",
+  minus: "#6bb8ff",
+  neutral: "#8a8fa3",
+  elektron: "#7fd4ff",
+  positiv: "#ffb347",
+  leucht: "#7dffb0",
+  gelb: "#ffd84a"
+};
+
+/** Geladene Platte zeichnen. vorzeichen: +1, −1 oder 0 */
+function zeichnePlatte(ctx, x, y, b, h, vorzeichen, zeichenX, zeichenY) {
+  ctx.fillStyle = vorzeichen > 0 ? FARBE.plus : vorzeichen < 0 ? FARBE.minus : FARBE.neutral;
+  ctx.fillRect(x, y, b, h);
+  if (vorzeichen !== 0 && zeichenX !== undefined) {
+    schreibe(ctx, vorzeichen > 0 ? "+" : "−", zeichenX, zeichenY, { groesse: 40, farbe: ctx.fillStyle });
+  }
+}
+
+/** Leuchtender Punkt (z. B. Elektron) */
+function leuchtpunkt(ctx, x, y, r, farbe, staerke = 1) {
+  const verlauf = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+  verlauf.addColorStop(0, farbe);
+  verlauf.addColorStop(0.35, farbe);
+  verlauf.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = staerke;
+  ctx.fillStyle = verlauf;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+/** Geladenes Teilchen mit Zeichen in der Mitte */
+function zeichneTeilchen(ctx, x, y, r, ladung, ladungsText) {
+  const farbe = ladung < 0 ? FARBE.elektron : FARBE.positiv;
+  leuchtpunkt(ctx, x, y, r * 0.9, farbe, 0.5);
+  ctx.fillStyle = farbe;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  schreibe(ctx, ladungsText || (ladung < 0 ? "−" : "+"), x, y + 1, { groesse: Math.max(16, r * 1.3), farbe: "#0a0f24" });
+}
+
+/* ---------- Bausteine für Bedienelemente ---------- */
+
+let reglerZaehler = 0;
+
+/** Schieberegler mit Beschriftung und Wertanzeige */
+function erstelleRegler(eltern, { text, min, max, schritt, wert, format, beiAenderung }) {
+  const id = "regler-" + (++reglerZaehler);
+  const box = document.createElement("div");
+  box.className = "sim-regler";
+  const label = document.createElement("label");
+  label.htmlFor = id;
+  const ausgabe = document.createElement("output");
+  label.append(text + ": ", ausgabe);
+  const input = document.createElement("input");
+  Object.assign(input, { type: "range", id, min, max, step: schritt, value: wert });
+  input.setAttribute("aria-label", text);
+  const zeigeWert = () => { ausgabe.textContent = format(Number(input.value)); };
+  input.addEventListener("input", () => {
+    zeigeWert();
+    if (beiAenderung) beiAenderung(Number(input.value));
+  });
+  zeigeWert();
+  box.append(label, input);
+  eltern.append(box);
+  return {
+    box,
+    input,
+    get wert() { return Number(input.value); },
+    setze(w) { input.value = w; zeigeWert(); },
+    sperre(gesperrt) { input.disabled = gesperrt; }
+  };
+}
+
+/** Normaler Knopf */
+function erstelleKnopf(eltern, text, beiKlick, extraKlasse = "") {
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.className = ("sim-knopf " + extraKlasse).trim();
+  knopf.textContent = text;
+  knopf.addEventListener("click", beiKlick);
+  eltern.append(knopf);
+  return knopf;
+}
+
+/** Gruppe von Knöpfen, von denen genau einer aktiv ist (wie Radiobuttons) */
+function erstelleAuswahl(eltern, titel, optionen, startWert, beiWahl) {
+  const box = document.createElement("div");
+  box.className = "sim-gruppe";
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", titel);
+  const t = document.createElement("span");
+  t.className = "sim-gruppe-titel";
+  t.textContent = titel;
+  box.append(t);
+  const knoepfe = [];
+  let aktuell = startWert;
+  const markiere = () => knoepfe.forEach(k => {
+    const an = k.dataset.wert === String(aktuell);
+    k.classList.toggle("sim-aktiv", an);
+    k.setAttribute("aria-pressed", an ? "true" : "false");
+  });
+  optionen.forEach(o => {
+    const k = erstelleKnopf(box, o.text, () => {
+      if (k.disabled) return;
+      aktuell = o.wert;
+      markiere();
+      beiWahl(o.wert);
+    });
+    k.dataset.wert = String(o.wert);
+    knoepfe.push(k);
+  });
+  markiere();
+  eltern.append(box);
+  return {
+    box,
+    get wert() { return aktuell; },
+    setze(w) { aktuell = w; markiere(); },
+    sperre(gesperrt) { knoepfe.forEach(k => { k.disabled = gesperrt; }); }
+  };
+}
+
+/** Häkchen-Feld */
+function erstelleHaken(eltern, text, start, beiAenderung) {
+  const label = document.createElement("label");
+  label.className = "sim-check";
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = start;
+  input.addEventListener("change", () => beiAenderung(input.checked));
+  label.append(input, text);
+  eltern.append(label);
+  return input;
+}
+
+/** Text in einem Element nur ändern, wenn er sich wirklich ändert (spart Arbeit) */
+function setzeText(element, html) {
+  if (element.dataset.letzterText !== html) {
+    element.innerHTML = html;
+    element.dataset.letzterText = html;
+  }
+}
+
+/* ---------- Kurze Meldungen unten am Bildschirm ---------- */
+let toastTimer = null;
+function zeigeToast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("sim-zeigen");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("sim-zeigen"), 2800);
+}
+
+
+/* =====================================================================
+   TEIL 3: STERNE (Punktesystem)
+   Jede gelöste Mission gibt einen Stern. Die Liste wird im Browser
+   gespeichert, damit Sterne nach dem Neuladen nicht verloren gehen.
+   ===================================================================== */
+const Sterne = {
+  liste: [
+    { id: "eff1", text: "Effektivwert-Waage: Lampen gleich hell" },
+    { id: "eff2", text: "Effektivwert-Waage: zweites Mal mit anderer Spannung" },
+    { id: "lab1", text: "Wechselstrom-Labor: Kondensator unter 10 Ω" },
+    { id: "lab2", text: "Wechselstrom-Labor: Spule über 300 Ω" },
+    { id: "lab3", text: "Wechselstrom-Labor: Spule und Kondensator gleich stark" },
+    { id: "bb1", text: "Black-Box: drei Bauteile enttarnt" },
+    { id: "bb2", text: "Black-Box: Profi-Runde nur mit Messgeräten" },
+    { id: "zw1", text: "Zeiger-Werkstatt: Dreieck flach gemacht" },
+    { id: "zw2", text: "Zeiger-Werkstatt: Kondensator-Spannung über das Doppelte" },
+    { id: "sk1", text: "Schwingkreis-Schaukel: genau 1 Sekunde" },
+    { id: "sk2", text: "Schwingkreis-Schaukel: doppelt so langsam" },
+    { id: "d1", text: "Dämpfungs-Labor: Grenze zum Nicht-Schwingen gefunden" },
+    { id: "d2", text: "Dämpfungs-Labor: in 5 Schwingungen auf unter 10 %" },
+    { id: "d3", text: "Dämpfungs-Labor: schnellsten Fall erkannt" },
+    { id: "r1", text: "Radio: Möwen-Radio eingestellt" },
+    { id: "r2", text: "Radio: Hafenwelle ohne Störsender" },
+    { id: "r3", text: "Radio: Geheimsender blind gefunden" },
+    { id: "v1", text: "Vorhersage 1 richtig" },
+    { id: "v2", text: "Vorhersage 2 richtig" },
+    { id: "v3", text: "Vorhersage 3 richtig" },
+    { id: "v4", text: "Vorhersage 4 richtig" },
+    { id: "zuordnen", text: "Steckbriefe richtig zugeordnet" },
+    { id: "jedesto", text: "Alle Je–desto-Sätze richtig" },
+    { id: "quiz", text: "Quiz mit mindestens 8 Punkten" }
+  ],
+  erreicht: new Set(),
+  missionsListen: [],          // { element, eintraege } – werden bei Änderungen neu gezeichnet
+  SPEICHER: "schwingkreis-sterne",
+
+  laden() {
+    try {
+      const daten = JSON.parse(localStorage.getItem(this.SPEICHER) || "[]");
+      daten.forEach(id => { if (this.liste.some(s => s.id === id)) this.erreicht.add(id); });
+    } catch (e) { /* Speicher nicht verfügbar – dann eben ohne */ }
+  },
+
+  speichern() {
+    try { localStorage.setItem(this.SPEICHER, JSON.stringify([...this.erreicht])); } catch (e) { /* egal */ }
+  },
+
+  hat(id) { return this.erreicht.has(id); },
+
+  /** Stern vergeben. Gibt true zurück, wenn er neu ist. */
+  vergeben(id) {
+    if (this.erreicht.has(id)) return false;
+    this.erreicht.add(id);
+    this.speichern();
+    const eintrag = this.liste.find(s => s.id === id);
+    zeigeToast("⭐ Neuer Stern! " + (eintrag ? eintrag.text : ""));
+    this.anzeigen();
+    return true;
+  },
+
+  zuruecksetzen() {
+    this.erreicht.clear();
+    this.speichern();
+    this.anzeigen();
+  },
+
+  /** Missionsliste einer Simulation anmelden: eintraege = [[id, text], …] */
+  meldeListeAn(element, eintraege) {
+    this.missionsListen.push({ element, eintraege });
+  },
+
+  anzeigen() {
+    const anzahl = this.erreicht.size;
+    const gesamt = this.liste.length;
+    $("nav-sterne").textContent = "⭐ " + anzahl + "/" + gesamt;
+
+    $("sterne-liste").innerHTML = this.liste
+      .map(s => "<li>" + (this.hat(s.id) ? "⭐ " : "▫️ ") + s.text + "</li>")
+      .join("");
+
+    let lob = "Los geht's – jede gelöste Mission bringt einen Stern.";
+    if (anzahl >= gesamt) lob = "Wahnsinn! Alle Sterne gesammelt. Du bist jetzt Schwingkreis-Profi! 🏆";
+    else if (anzahl >= gesamt * 0.6) lob = "Stark! Du hast schon mehr als die Hälfte geschafft.";
+    else if (anzahl > 0) lob = "Guter Anfang! Weiter so.";
+    $("sterne-zusammenfassung").innerHTML = "Du hast <b>" + anzahl + " von " + gesamt + "</b> Sternen. " + lob;
+
+    this.missionsListen.forEach(({ element, eintraege }) => {
+      element.innerHTML = eintraege
+        .map(([id, text]) => "<li>" + (this.hat(id) ? "✅ " : "⬜ ") + text + "</li>")
+        .join("");
+    });
+  }
+};
+
+/* ---------- Weitere Hilfen speziell für diese Seite ---------- */
+
+/** Farben (immer zusätzlich mit Linienform oder Beschriftung, nie nur Farbe) */
+const F = {
+  spannung: "#7fd4ff",     // Spannung: durchgezogene Linie
+  strom: "#ffd84a",        // Strom: gestrichelte Linie
+  R: "#ff9f6b",
+  L: "#9dff7a",
+  C: "#c99bff",
+  achse: "#8890b0",
+  gitter: "rgba(140,150,190,0.22)",
+  text: "#ffffff"
+};
+
+/** Zahl mit sinnvoll vielen Stellen (drei gültige Ziffern), deutsch */
+function runde(w) {
+  const a = Math.abs(w);
+  if (a === 0) return "0";
+  if (a >= 100) return zahl(w, 0);
+  if (a >= 10) return zahl(w, 1);
+  if (a >= 1) return zahl(w, 2);
+  return zahl(w, 3);
+}
+
+/** Wert mit Einheit und passender Vorsilbe (z. B. 0,0047 F → 4,7 mF) */
+function mitEinheit(w, einheit) {
+  const a = Math.abs(w);
+  const stufen = [[1e6, "M"], [1e3, "k"], [1, ""], [1e-3, "m"], [1e-6, "µ"], [1e-9, "n"], [1e-12, "p"]];
+  for (const [faktor, vorsilbe] of stufen) {
+    if (a >= faktor * 0.9999) return runde(w / faktor) + " " + vorsilbe + einheit;
+  }
+  return runde(w / 1e-12) + " p" + einheit;
+}
+
+/**
+ * Schieberegler mit logarithmischer Skala (für Frequenzen und Kapazitäten,
+ * die über viele Zehnerstufen reichen). Intern läuft der Regler von 0 bis 1000.
+ */
+function erstelleLogRegler(eltern, { text, min, max, wert, format, beiAenderung }) {
+  const zuWert = (v) => min * Math.pow(max / min, v / 1000);
+  const zuRegler = (w) => Math.round(1000 * Math.log(w / min) / Math.log(max / min));
+  const r = erstelleRegler(eltern, {
+    text, min: 0, max: 1000, schritt: 1, wert: zuRegler(wert),
+    format: (v) => format(zuWert(v)),
+    beiAenderung: (v) => beiAenderung && beiAenderung(zuWert(v))
+  });
+  return {
+    box: r.box, input: r.input,
+    get wert() { return zuWert(r.wert); },
+    setze(w) { r.setze(zuRegler(w)); },
+    sperre(g) { r.sperre(g); }
+  };
+}
+
+/**
+ * Einen rotierenden Zeiger zeichnen: Pfeil vom Mittelpunkt aus,
+ * Winkel mathematisch positiv (gegen den Uhrzeigersinn), y-Achse nach oben.
+ * gestrichelt = true für den Strom.
+ */
+function zeichneZeiger(ctx, cx, cy, laenge, winkel, farbe, beschriftung, gestrichelt = false) {
+  const x = cx + laenge * Math.cos(winkel);
+  const y = cy - laenge * Math.sin(winkel);
+  if (gestrichelt) ctx.setLineDash([12, 8]);
+  pfeil(ctx, cx, cy, x, y, farbe, gestrichelt ? 4 : 6, 20);
+  ctx.setLineDash([]);
+  if (beschriftung) {
+    const bx = cx + (laenge + 26) * Math.cos(winkel);
+    const by = cy - (laenge + 26) * Math.sin(winkel);
+    schreibe(ctx, beschriftung, bx, by, { groesse: 26, farbe });
+  }
+  return { x, y };
+}
+
+/**
+ * Zeigerkette einer Reihenschaltung: U_R in Stromrichtung, U_L 90° voraus,
+ * U_C 90° zurück. Die weiße Summe ist die Quellspannung.
+ * theta = Drehwinkel des Stromzeigers. s = Pixel pro Volt.
+ */
+function zeichneZeigerKette(ctx, ox, oy, s, w, theta, klein = false) {
+  const dicke = klein ? 4 : 6, spitze = klein ? 14 : 20, gr = klein ? 20 : 24;
+  const punkt = (x, y, laenge, winkel) => [x + laenge * s * Math.cos(winkel), y - laenge * s * Math.sin(winkel)];
+  const [x1, y1] = punkt(ox, oy, w.UR, theta);
+  const [x2, y2] = punkt(x1, y1, w.UL, theta + Math.PI / 2);
+  const [x3, y3] = punkt(x2, y2, w.UC, theta - Math.PI / 2);
+  // Strom-Richtung als gestrichelte Bezugslinie
+  ctx.setLineDash([10, 8]);
+  pfeil(ctx, ox, oy, ox + (klein ? 70 : 110) * Math.cos(theta), oy - (klein ? 70 : 110) * Math.sin(theta), F.strom, 3, 14);
+  ctx.setLineDash([]);
+  if (w.UR * s > 3) pfeil(ctx, ox, oy, x1, y1, F.R, dicke, spitze);
+  if (w.UL * s > 3) pfeil(ctx, x1, y1, x2, y2, F.L, dicke, spitze);
+  if (w.UC * s > 3) pfeil(ctx, x2, y2, x3, y3, F.C, dicke, spitze);
+  pfeil(ctx, ox, oy, x3, y3, "#ffffff", dicke + 1, spitze + 2);
+  if (!klein) {
+    schreibe(ctx, "U_R", (ox + x1) / 2, (oy + y1) / 2 + 26, { groesse: gr, farbe: F.R });
+    schreibe(ctx, "U_L", x1 - 40, (y1 + y2) / 2 - 10, { groesse: gr, farbe: F.L });
+    schreibe(ctx, "U_C", x2 + 42, (y2 + y3) / 2 + 10, { groesse: gr, farbe: F.C });
+    schreibe(ctx, "U", (ox + x3) / 2 - 18, (oy + y3) / 2 - 16, { groesse: gr + 2, farbe: "#ffffff" });
+  }
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(ox, oy, 6, 0, Math.PI * 2); ctx.fill();
+  return { x1, y1, x2, y2, x3, y3 };
+}
+
+/** Größte Entfernung einer Zeigerkette vom Ursprung (zum Einpassen ins Bild) */
+function kettenReichweite(w) {
+  return Math.max(w.UR, Math.hypot(w.UR, w.UL), Math.hypot(w.UR, w.UL - w.UC), 1e-9);
+}
+
+/** Glühlampe zeichnen; hell = 0 … 1 */
+function zeichneLampe(ctx, x, y, hell, text) {
+  const h = begrenze(hell, 0, 1);
+  if (h > 0.01) {
+    const g = ctx.createRadialGradient(x, y, 5, x, y, 40 + 110 * h);
+    g.addColorStop(0, "rgba(255,240,170," + (0.95 * h) + ")");
+    g.addColorStop(1, "rgba(255,200,80,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, 40 + 110 * h, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = "rgb(" + Math.round(60 + 195 * h) + "," + Math.round(60 + 180 * h) + "," + Math.round(70 + 60 * h) + ")";
+  ctx.strokeStyle = "#dddddd";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#777";
+  ctx.fillRect(x - 18, y + 36, 36, 26);
+  ctx.strokeStyle = h > 0.05 ? "#fff6c0" : "#444";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x - 14, y + 30); ctx.lineTo(x - 8, y - 6); ctx.lineTo(x, y + 4); ctx.lineTo(x + 8, y - 6); ctx.lineTo(x + 14, y + 30); ctx.stroke();
+  if (text) schreibe(ctx, text, x, y + 90, { groesse: 24 });
+}
+
+/** Gestrichelte waagerechte Linie */
+function gestrichelt(ctx, x1, y1, x2, y2, farbe, breite = 2, muster = [8, 8]) {
+  ctx.setLineDash(muster);
+  ctx.strokeStyle = farbe;
+  ctx.lineWidth = breite;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.setLineDash([]);
+}
+/* =====================================================================
+   TEIL 4: ANIMATIONS-SCHLEIFE
+   Eine gemeinsame Schleife für alle Simulationen. Simulationen, die
+   gerade nicht zu sehen sind, werden nicht berechnet (spart Akku).
+   ===================================================================== */
+const Simulationen = [];
+
+const sichtbarkeit = ("IntersectionObserver" in window)
+  ? new IntersectionObserver(eintraege => {
+      eintraege.forEach(e => {
+        const sim = Simulationen.find(s => s.elemente.includes(e.target));
+        if (!sim) return;
+        sim.sichtbareElemente = sim.sichtbareElemente || new Set();
+        if (e.isIntersecting) sim.sichtbareElemente.add(e.target);
+        else sim.sichtbareElemente.delete(e.target);
+        sim.sichtbar = sim.sichtbareElemente.size > 0;
+      });
+    })
+  : null;
+
+/** Simulation anmelden. sim braucht: elemente[], aktualisiere(dt), zeichne() */
+function meldeSimulationAn(sim) {
+  sim.sichtbar = !sichtbarkeit;   // ohne Observer: immer an
+  Simulationen.push(sim);
+  if (sichtbarkeit) sim.elemente.forEach(el => sichtbarkeit.observe(el));
+  sim.zeichne();
+}
+
+let letzteZeit = null;
+function schleife(zeit) {
+  const dt = letzteZeit === null ? 0 : begrenze((zeit - letzteZeit) / 1000, 0, 0.05);
+  letzteZeit = zeit;
+  for (const sim of Simulationen) {
+    if (sim.sichtbar) {
+      sim.aktualisiere(dt);
+      sim.zeichne();
+    }
+  }
+  requestAnimationFrame(schleife);
+}
+
+
+/* =====================================================================
+   TEIL 5: EFFEKTIVWERT-WAAGE
+   Zwei gleiche Lampen: eine an Wechselspannung, eine an Gleichspannung.
+   Wann leuchten beide im Mittel gleich hell? (Bei U = Û/√2.)
+   ===================================================================== */
+function starteEffektivWaage() {
+  const R_LAMPE = 12;                       // Widerstand einer Lampe in Ohm (vereinfacht konstant)
+  const P_MAX = 12 * 12 / R_LAMPE;          // größte mögliche Leistung (12 V Gleichspannung)
+
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 480;
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", "Zwei Lampen und die Leistungskurve der Wechselspannung");
+  $("eff-bild").append(c);
+  const { ctx, breite, hoehe } = bereiteCanvasVor(c);
+
+  const info = $("eff-info");
+  const st = $("eff-steuerung");
+  const mess = $("eff-messwerte");
+  let phase = 0;                // Zeitlupen-Phase der Wechselspannung
+  let flackern = false;         // Momentanhelligkeit statt Mittelwert zeigen
+  let ersterScheitel = null;    // für Mission 2
+
+  const scheitel = erstelleRegler(st, { text: "Scheitelwert Û (Wechselspannung)", min: 2, max: 12, schritt: 0.5, wert: 8,
+    format: v => zahl(v, 1) + " V", beiAenderung: pruefe });
+  const gleich = erstelleRegler(st, { text: "Gleichspannung", min: 0, max: 12, schritt: 0.05, wert: 4,
+    format: v => zahl(v, 2) + " V", beiAenderung: pruefe });
+  erstelleHaken(st, "Flackern in Zeitlupe zeigen", false, an => { flackern = an; });
+
+  Sterne.meldeListeAn($("eff-missionen"), [
+    ["eff1", "Stelle die Gleichspannung so ein, dass beide Lampen gleich hell leuchten."],
+    ["eff2", "Schaffe es noch einmal mit einem Scheitelwert, der mindestens 2 V anders ist."]
+  ]);
+
+  function pruefe() {
+    const U = scheitel.wert;
+    const ziel = Physik.effektiv(U);
+    const abw = Math.abs(gleich.wert - ziel) / ziel;
+    const verhaeltnis = (gleich.wert * gleich.wert / R_LAMPE) / Physik.mittlereLeistung(U, R_LAMPE);
+    let text;
+    if (abw < 0.03) {
+      text = "🎉 <b>Gleich hell!</b> Die Gleichspannung " + zahl(gleich.wert, 2) + " V ist genauso wirksam wie eine Wechselspannung mit " +
+        zahl(U, 1) + " V Scheitelwert. Das ist ungefähr das <b>0,71-Fache</b> – der <b>Effektivwert</b>.";
+      if (!Sterne.hat("eff1")) { Sterne.vergeben("eff1"); ersterScheitel = U; }
+      else if (ersterScheitel !== null && Math.abs(U - ersterScheitel) >= 2) Sterne.vergeben("eff2");
+      else if (ersterScheitel === null) ersterScheitel = U;
+    } else if (verhaeltnis < 1) {
+      text = "Die Gleichstrom-Lampe ist noch <b>dunkler</b> (" + zahl(verhaeltnis * 100, 0) + " % der Helligkeit). Dreh die Gleichspannung höher.";
+    } else {
+      text = "Die Gleichstrom-Lampe ist <b>heller</b> (" + zahl(verhaeltnis * 100, 0) + " %). Dreh die Gleichspannung etwas herunter.";
+    }
+    setzeText(info, text);
+    const geloest = Sterne.hat("eff1");
+    setzeText(mess,
+      "<span>Wechselspannung: Scheitel <b>" + zahl(U, 1) + " V</b></span>" +
+      "<span>Effektivwert: <b>" + (geloest ? zahl(ziel, 2) + " V" : "? (finde es heraus)") + "</b></span>" +
+      "<span>Mittlere Leistung (Wechsel): <b>" + zahl(Physik.mittlereLeistung(U, R_LAMPE), 2) + " W</b></span>" +
+      "<span>Leistung (Gleich): <b>" + zahl(gleich.wert * gleich.wert / R_LAMPE, 2) + " W</b></span>");
+  }
+
+  function zeichne() {
+    const U = scheitel.wert;
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, breite, hoehe);
+
+    // Lampen oben
+    const pMittel = Physik.mittlereLeistung(U, R_LAMPE);
+    const uJetzt = U * Math.sin(phase);
+    const pJetzt = uJetzt * uJetzt / R_LAMPE;
+    zeichneLampe(ctx, 230, 80, (flackern ? pJetzt : pMittel) / P_MAX, "an Wechselspannung");
+    zeichneLampe(ctx, 670, 80, (gleich.wert * gleich.wert / R_LAMPE) / P_MAX, "an Gleichspannung");
+    schreibe(ctx, "~", 230 + 70, 80, { groesse: 40, farbe: F.spannung });
+    schreibe(ctx, "=", 670 + 70, 80, { groesse: 40, farbe: "#ffffff" });
+
+    // Leistungskurve unten: zwei Perioden, Fläche unter der Kurve = Energie
+    const x0 = 60, x1 = 860, yNull = 440, kh = 220;   // kh = Höhe der Kurve
+    const sy = kh / P_MAX;
+    ctx.strokeStyle = F.achse; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, yNull - kh - 5); ctx.lineTo(x0, yNull); ctx.lineTo(x1, yNull); ctx.stroke();
+    schreibe(ctx, "Leistung", x0 + 10, yNull - kh - 4, { groesse: 20, ausrichtung: "left", farbe: F.achse });
+    schreibe(ctx, "Zeit →", x1 - 4, yNull + 18, { groesse: 20, ausrichtung: "right", farbe: F.achse });
+
+    ctx.beginPath();
+    ctx.moveTo(x0, yNull);
+    for (let x = x0; x <= x1; x += 3) {
+      const a = phase - 4 * Math.PI * (x1 - x) / (x1 - x0);
+      const u = U * Math.sin(a);
+      ctx.lineTo(x, yNull - u * u / R_LAMPE * sy);
+    }
+    ctx.lineTo(x1, yNull);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(127,212,255,0.28)";
+    ctx.fill();
+    ctx.strokeStyle = F.spannung; ctx.lineWidth = 3; ctx.stroke();
+
+    // Mittelwert (gestrichelt) und Gleichstrom-Leistung (durchgezogen)
+    gestrichelt(ctx, x0, yNull - pMittel * sy, x1, yNull - pMittel * sy, "#ffffff", 3, [12, 8]);
+    schreibe(ctx, "Mittelwert ~", x0 + 8, yNull - pMittel * sy - 16, { groesse: 20, ausrichtung: "left" });
+    const pg = gleich.wert * gleich.wert / R_LAMPE;
+    ctx.strokeStyle = "#ffb347"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x0, yNull - pg * sy); ctx.lineTo(x1, yNull - pg * sy); ctx.stroke();
+    schreibe(ctx, "Gleich =", x1 - 6, yNull - pg * sy - 16, { groesse: 20, ausrichtung: "right", farbe: "#ffb347" });
+  }
+
+  pruefe();
+  meldeSimulationAn({
+    elemente: [c],
+    aktualisiere(dt) { phase += dt * 2 * Math.PI * 0.35; },
+    zeichne
+  });
+}
+
+/* =====================================================================
+   TEIL 6: WECHSELSTROM-LABOR
+   Ein Bauteil (R, C oder L) an einer Wechselspannung. Links die
+   Kurven von Spannung und Strom, rechts die rotierenden Zeiger.
+   ===================================================================== */
+
+/**
+ * Zeichnet Kurven (links) und Zeiger (rechts) für ein Bauteil.
+ * phase = Winkel des Stromzeigers, dphi = Phasenverschiebung der Spannung,
+ * stromHoehe = Länge des Stromzeigers in Pixeln (Spannung ist immer 150 px).
+ */
+function zeichneWechselBild(ctx, breite, hoehe, { phase, dphi, stromHoehe, zeiger = true, verdeckt = false }) {
+  ctx.fillStyle = "#070b1c";
+  ctx.fillRect(0, 0, breite, hoehe);
+  const cy = hoehe / 2, xL = 30, xR = 560, A = 150;
+  const zx = 735;                                   // Mittelpunkt der Zeiger
+
+  // Gitter und Achsen der Kurven
+  ctx.strokeStyle = F.gitter; ctx.lineWidth = 1;
+  for (let k = 0; k <= 8; k++) {
+    const x = xL + (xR - xL) * k / 8;
+    ctx.beginPath(); ctx.moveTo(x, cy - A - 20); ctx.lineTo(x, cy + A + 20); ctx.stroke();
+  }
+  ctx.strokeStyle = F.achse; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xL, cy); ctx.lineTo(xR, cy); ctx.stroke();
+  schreibe(ctx, "← früher", xL + 4, cy + A + 40, { groesse: 20, ausrichtung: "left", farbe: F.achse });
+  schreibe(ctx, "jetzt", xR, cy + A + 40, { groesse: 20, farbe: F.achse });
+
+  if (verdeckt) {
+    schreibe(ctx, "🔒 Bildschirm aus – nur Messgeräte!", (xL + xR) / 2, cy - 30, { groesse: 26 });
+    schreibe(ctx, "Ändere die Frequenz und", (xL + xR) / 2, cy + 20, { groesse: 22, fett: false });
+    schreibe(ctx, "beobachte den Widerstand X.", (xL + xR) / 2, cy + 52, { groesse: 22, fett: false });
+  } else {
+    // Zwei Schwingungen: rechts der aktuelle Wert, links ältere Werte
+    const kurve = (amp, verschiebung, farbe, gestr) => {
+      if (gestr) ctx.setLineDash([12, 9]);
+      ctx.strokeStyle = farbe; ctx.lineWidth = gestr ? 4 : 5;
+      ctx.beginPath();
+      for (let x = xL; x <= xR; x += 3) {
+        const a = phase + verschiebung - 4 * Math.PI * (xR - x) / (xR - xL);
+        const y = cy - amp * Math.sin(a);
+        if (x === xL) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+    kurve(A, dphi, F.spannung, false);
+    kurve(stromHoehe, 0, F.strom, true);
+    schreibe(ctx, "U", xR + 18, cy - A * Math.sin(phase + dphi), { groesse: 24, farbe: F.spannung });
+    schreibe(ctx, "I", xR + 18, cy - stromHoehe * Math.sin(phase) + (Math.abs(dphi) < 0.01 ? 26 : 0), { groesse: 24, farbe: F.strom });
+  }
+
+  if (!zeiger || verdeckt) {
+    if (!verdeckt) schreibe(ctx, "Zeiger ausgeblendet", zx, cy, { groesse: 22, farbe: F.achse });
+    return;
+  }
+  // Zeigerdiagramm: Kreis, Achse, zwei rotierende Zeiger
+  ctx.strokeStyle = F.gitter; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(zx, cy, A, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = F.achse;
+  ctx.beginPath(); ctx.moveTo(zx, cy - A - 25); ctx.lineTo(zx, cy + A + 25); ctx.moveTo(zx - A - 10, cy); ctx.lineTo(zx + A + 10, cy); ctx.stroke();
+  // Drehsinn-Pfeil
+  ctx.strokeStyle = "#cccccc"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(zx, cy, A + 14, -0.35, -1.0, true); ctx.stroke();
+  schreibe(ctx, "↺", zx + (A + 30) * Math.cos(0.75), cy - (A + 30) * Math.sin(0.75), { groesse: 26, farbe: "#cccccc" });
+
+  const sp = zeichneZeiger(ctx, zx, cy, A, phase + dphi, F.spannung, "");
+  const st = zeichneZeiger(ctx, zx, cy, stromHoehe, phase, F.strom, "", true);
+  // Höhe des Zeigerendes = aktueller Wert der Kurve: gestrichelte Verbindung
+  gestrichelt(ctx, sp.x, sp.y, xR, sp.y, "rgba(127,212,255,0.6)", 2, [4, 6]);
+  gestrichelt(ctx, st.x, st.y, xR, st.y, "rgba(255,216,74,0.6)", 2, [4, 6]);
+  ctx.fillStyle = F.spannung; ctx.beginPath(); ctx.arc(sp.x, sp.y, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = F.strom; ctx.beginPath(); ctx.arc(st.x, st.y, 7, 0, Math.PI * 2); ctx.fill();
+  // Winkel zwischen den Zeigern
+  if (Math.abs(dphi) > 0.01) {
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(zx, cy, 46, -phase, -(phase + dphi), dphi > 0); ctx.stroke();
+    const m = phase + dphi / 2;
+    schreibe(ctx, "90°", zx + 74 * Math.cos(m), cy - 74 * Math.sin(m), { groesse: 20 });
+  }
+}
+
+/** Text: was die Phasenverschiebung bedeutet */
+function phasenText(dphi) {
+  if (Math.abs(dphi) < 0.01) return "0° – Spannung und Strom laufen im <b>Gleichtakt</b>.";
+  if (dphi < 0) return "−90° – die Spannung kommt eine <b>Viertelschwingung später</b> als der Strom.";
+  return "+90° – die Spannung ist eine <b>Viertelschwingung früher</b> dran als der Strom.";
+}
+
+function starteWechselLabor() {
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 440;
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", "Kurven von Spannung und Strom und rotierende Zeiger");
+  $("labor-bild").append(c);
+  const { ctx, breite, hoehe } = bereiteCanvasVor(c);
+  const info = $("labor-info"), mess = $("labor-messwerte"), st = $("labor-steuerung");
+
+  let bauteil = "C", phase = 0, tempo = 0.35, zeiger = true, echteGroesse = false, pause = false;
+
+  erstelleAuswahl(st, "Bauteil", [
+    { text: "▭ Widerstand R", wert: "R" }, { text: "⊣⊢ Kondensator C", wert: "C" }, { text: "〰 Spule L", wert: "L" }
+  ], bauteil, w => { bauteil = w; zeigeRegler(); aktualisiere(); });
+  const freq = erstelleLogRegler(st, { text: "Frequenz f", min: 20, max: 2000, wert: 50, format: v => runde(v) + " Hz", beiAenderung: aktualisiere });
+  const Uhut = erstelleRegler(st, { text: "Scheitelwert Û", min: 1, max: 12, schritt: 0.5, wert: 8, format: v => zahl(v, 1) + " V", beiAenderung: aktualisiere });
+  const rR = erstelleRegler(st, { text: "Widerstand R", min: 10, max: 200, schritt: 1, wert: 47, format: v => zahl(v, 0) + " Ω", beiAenderung: aktualisiere });
+  const rC = erstelleRegler(st, { text: "Kapazität C", min: 1, max: 50, schritt: 1, wert: 22, format: v => zahl(v, 0) + " µF", beiAenderung: aktualisiere });
+  const rL = erstelleRegler(st, { text: "Induktivität L", min: 10, max: 500, schritt: 5, wert: 100, format: v => zahl(v, 0) + " mH", beiAenderung: aktualisiere });
+  const st2 = document.createElement("div");
+  st2.className = "sim-steuerung";
+  st.after(st2);
+  erstelleHaken(st2, "Zeiger zeigen", true, a => { zeiger = a; });
+  erstelleHaken(st2, "Strom in echter Größe", false, a => { echteGroesse = a; });
+  const pk = erstelleKnopf(st2, "⏸ Pause", () => { pause = !pause; pk.textContent = pause ? "▶ Weiter" : "⏸ Pause"; });
+
+  Sterne.meldeListeAn($("labor-missionen"), [
+    ["lab1", "Bring den Wechselstromwiderstand eines Kondensators unter 10 Ω."],
+    ["lab2", "Bring den Wechselstromwiderstand einer Spule über 300 Ω."],
+    ["lab3", "Stell C auf 10 µF und L auf 100 mH. Finde die Frequenz, bei der beide gleich großen Widerstand haben (± 3 %)."]
+  ]);
+
+  function zeigeRegler() {
+    rR.box.style.display = bauteil === "R" ? "" : "none";
+    rC.box.style.display = bauteil === "C" ? "" : "none";
+    rL.box.style.display = bauteil === "L" ? "" : "none";
+  }
+
+  const werte = () => ({ R: rR.wert, C: rC.wert * 1e-6, L: rL.wert * 1e-3 });
+
+  function aktualisiere() {
+    const f = freq.wert, X = Physik.widerstand(bauteil, f, werte());
+    const I = Uhut.wert / X;
+    const name = { R: "Widerstand", C: "Kondensator", L: "Spule" }[bauteil];
+    setzeText(mess,
+      "<span>" + name + ": <b>X = " + mitEinheit(X, "Ω") + "</b></span>" +
+      "<span>Strom: <b>Î = " + mitEinheit(I, "A") + "</b> (effektiv " + mitEinheit(Physik.effektiv(I), "A") + ")</span>" +
+      "<span>Zeitlupe: 1 Schwingung dauert in echt <b>" + mitEinheit(1 / f, "s") + "</b></span>");
+    let text = "Phasenverschiebung " + phasenText(Physik.phase(bauteil)) + " ";
+    if (bauteil === "R") text += "Beim Widerstand ist X immer gleich – egal, wie schnell die Spannung wechselt.";
+    if (bauteil === "C") text += "Je schneller du die Spannung wechseln lässt, desto <b>leichter</b> kommt der Strom durch.";
+    if (bauteil === "L") text += "Je schneller du die Spannung wechseln lässt, desto <b>stärker</b> bremst die Spule.";
+    setzeText(info, text);
+
+    if (bauteil === "C" && X < 10) Sterne.vergeben("lab1");
+    if (bauteil === "L" && X > 300) Sterne.vergeben("lab2");
+    const xc = Physik.xC(f, rC.wert * 1e-6), xl = Physik.xL(f, rL.wert * 1e-3);
+    if (rC.wert === 10 && rL.wert === 100 && Math.abs(xc - xl) / xl < 0.03) {
+      if (Sterne.vergeben("lab3")) setzeText(info, "🎉 <b>Gleichstand!</b> Bei etwa " + zahl(f, 0) + " Hz haben Spule und Kondensator beide rund " + zahl(xl, 0) + " Ω. Diese Frequenz merken wir uns – sie spielt beim Schwingkreis eine Hauptrolle!");
+    }
+  }
+
+  zeigeRegler();
+  aktualisiere();
+  meldeSimulationAn({
+    elemente: [c],
+    aktualisiere(dt) { if (!pause) phase = (phase + dt * 2 * Math.PI * tempo) % (2 * Math.PI); },
+    zeichne() {
+      const X = Physik.widerstand(bauteil, freq.wert, werte());
+      const I = Uhut.wert / X;
+      // "echte Größe": 150 px entsprechen 0,3 A, gekappt bei 200 px
+      const stromHoehe = echteGroesse ? Math.min(200, 150 * I / 0.3) : 110;
+      zeichneWechselBild(ctx, breite, hoehe, { phase, dphi: Physik.phase(bauteil), stromHoehe, zeiger });
+    }
+  });
+}
+
+/* =====================================================================
+   TEIL 7: BLACK-BOX-DETEKTIV
+   In der Kiste steckt ein Widerstand, ein Kondensator oder eine Spule.
+   Nur durch Messen bei verschiedenen Frequenzen findet man es heraus.
+   ===================================================================== */
+function starteBlackBox() {
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 440;
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", "Messbild der geheimen Kiste");
+  $("bb-bild").append(c);
+  const { ctx, breite, hoehe } = bereiteCanvasVor(c);
+  const info = $("bb-info"), mess = $("bb-messwerte"), st = $("bb-steuerung"), tipps = $("bb-antworten"), protokoll = $("bb-protokoll");
+
+  // Mögliche Inhalte – so gewählt, dass X bei 100 Hz überall ähnlich groß ist
+  const INHALTE = {
+    R: [{ R: 56 }, { R: 82 }, { R: 120 }],
+    C: [{ C: 22e-6 }, { C: 15e-6 }, { C: 33e-6 }],
+    L: [{ L: 0.1 }, { L: 0.15 }, { L: 0.068 }]
+  };
+  const U = 6;                                   // Scheitelwert der Quelle
+  let warteschlange = [], kiste = null, profi = false, richtigeAntworten = 0, phase = 0, notizen = [];
+
+  const freq = erstelleLogRegler(st, { text: "Frequenz f", min: 20, max: 2000, wert: 100, format: v => runde(v) + " Hz", beiAenderung: aktualisiere });
+  erstelleKnopf(st, "📝 Messwert notieren", () => {
+    const f = freq.wert, X = Physik.widerstand(kiste.typ, f, kiste.werte);
+    notizen.push(runde(f) + " Hz → " + mitEinheit(X, "Ω"));
+    protokoll.innerHTML = notizen.map(n => "<li>" + n + "</li>").join("");
+  });
+  const modus = erstelleAuswahl(st, "Schwierigkeit", [
+    { text: "👀 Mit Kurven", wert: false }, { text: "🕵️ Profi: nur Messgeräte", wert: true }
+  ], false, w => { profi = w; neueRunde(); });
+
+  ["Widerstand", "Kondensator", "Spule"].forEach((name, i) => {
+    const typ = ["R", "C", "L"][i];
+    erstelleKnopf(tipps, ["▭ ", "⊣⊢ ", "〰 "][i] + name, () => rate(typ));
+  });
+
+  Sterne.meldeListeAn($("bb-missionen"), [
+    ["bb1", "Enttarne drei Kisten richtig."],
+    ["bb2", "Enttarne eine Kiste im Profi-Modus (nur Messgeräte, keine Kurven)."]
+  ]);
+
+  function neueRunde() {
+    if (warteschlange.length === 0) warteschlange = ["R", "C", "L"].sort(() => Math.random() - 0.5);
+    const typ = warteschlange.pop();
+    const liste = INHALTE[typ];
+    kiste = { typ, werte: liste[Math.floor(Math.random() * liste.length)] };
+    notizen = [];
+    protokoll.innerHTML = "";
+    freq.setze(100);
+    tipps.querySelectorAll(".sim-gross").forEach(k => k.remove());
+    tipps.querySelectorAll("button").forEach(k => { k.disabled = false; k.classList.remove("sim-richtig", "sim-falsch"); });
+    setzeText(info, profi
+      ? "🕵️ <b>Profi-Runde:</b> Keine Kurven, nur Zahlen. Notiere X bei einer kleinen und einer großen Frequenz und vergleiche."
+      : "Neue Kiste! Ändere die Frequenz und schau dir Kurven und Zeiger an. Was steckt drin?");
+    aktualisiere();
+  }
+
+  function aktualisiere() {
+    if (!kiste) return;
+    const X = Physik.widerstand(kiste.typ, freq.wert, kiste.werte);
+    setzeText(mess,
+      "<span>Spannungsmesser: <b>U_eff = " + zahl(Physik.effektiv(U), 2) + " V</b></span>" +
+      "<span>Strommesser: <b>I_eff = " + mitEinheit(Physik.effektiv(U / X), "A") + "</b></span>" +
+      "<span>Wechselstromwiderstand: <b>X = " + mitEinheit(X, "Ω") + "</b></span>");
+  }
+
+  function rate(typ) {
+    const knoepfe = [...tipps.querySelectorAll("button")];
+    const nr = ["R", "C", "L"].indexOf(typ), richtigNr = ["R", "C", "L"].indexOf(kiste.typ);
+    knoepfe.forEach(k => { k.disabled = true; });
+    knoepfe[richtigNr].classList.add("sim-richtig");
+    const erkl = {
+      R: "Ein Widerstand hat bei jeder Frequenz dasselbe X, und Spannung und Strom laufen im Gleichtakt.",
+      C: "Beim Kondensator wird X kleiner, wenn die Frequenz steigt. Die Spannung hinkt dem Strom um 90° hinterher.",
+      L: "Bei der Spule wird X größer, wenn die Frequenz steigt. Die Spannung ist dem Strom um 90° voraus."
+    }[kiste.typ];
+    if (typ === kiste.typ) {
+      richtigeAntworten++;
+      setzeText(info, "🎉 <b>Richtig enttarnt!</b> " + erkl);
+      if (richtigeAntworten >= 3) Sterne.vergeben("bb1");
+      if (profi) Sterne.vergeben("bb2");
+    } else {
+      knoepfe[nr].classList.add("sim-falsch");
+      setzeText(info, "🤔 <b>Knapp daneben.</b> " + erkl);
+    }
+    const weiter = erstelleKnopf(tipps, "Nächste Kiste ▶", () => { weiter.remove(); neueRunde(); }, "sim-gross");
+  }
+
+  neueRunde();
+  meldeSimulationAn({
+    elemente: [c],
+    aktualisiere(dt) { phase = (phase + dt * 2 * Math.PI * 0.35) % (2 * Math.PI); },
+    zeichne() {
+      zeichneWechselBild(ctx, breite, hoehe, { phase, dphi: Physik.phase(kiste.typ), stromHoehe: 110, zeiger: true, verdeckt: profi });
+    }
+  });
+}
+
+/* =====================================================================
+   TEIL 8: ZEIGER-WERKSTATT
+   Widerstand, Spule und Kondensator hintereinander (Reihenschaltung).
+   Ihre Spannungszeiger werden aneinandergelegt – die Summe ist die
+   Spannung der Quelle.
+   ===================================================================== */
+function starteZeigerWerkstatt() {
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 500;
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", "Zeigerkette aus den Spannungen an Widerstand, Spule und Kondensator");
+  $("zw-bild").append(c);
+  const { ctx, breite, hoehe } = bereiteCanvasVor(c);
+  const info = $("zw-info"), mess = $("zw-messwerte"), st = $("zw-steuerung");
+  const U = 12;                    // Scheitelwert der Quelle in Volt
+  let drehen = false, theta = 0;
+
+  const freq = erstelleLogRegler(st, { text: "Frequenz f", min: 40, max: 1000, wert: 100, format: v => runde(v) + " Hz", beiAenderung: aktualisiere });
+  const rR = erstelleRegler(st, { text: "Widerstand R", min: 2, max: 100, schritt: 1, wert: 20, format: v => zahl(v, 0) + " Ω", beiAenderung: aktualisiere });
+  const rL = erstelleRegler(st, { text: "Spule L", min: 10, max: 200, schritt: 5, wert: 50, format: v => zahl(v, 0) + " mH", beiAenderung: aktualisiere });
+  const rC = erstelleRegler(st, { text: "Kondensator C", min: 2, max: 50, schritt: 1, wert: 10, format: v => zahl(v, 0) + " µF", beiAenderung: aktualisiere });
+  erstelleHaken(st, "Zeiger drehen lassen (Zeitlupe)", false, a => { drehen = a; if (!a) theta = 0; });
+
+  Sterne.meldeListeAn($("zw-missionen"), [
+    ["zw1", "Mach das Dreieck flach: Stelle es so ein, dass sich U_L und U_C genau aufheben (unter 2°)."],
+    ["zw2", "Bring die Spannung am Kondensator auf mehr als das Doppelte der Quellspannung (über 24 V)."]
+  ]);
+
+  const werte = () => Physik.reihenkreis(freq.wert, rR.wert, rL.wert * 1e-3, rC.wert * 1e-6, U);
+
+  function aktualisiere() {
+    const w = werte();
+    const grad = w.phi * 180 / Math.PI;
+    setzeText(mess,
+      "<span>Strom: <b>Î = " + mitEinheit(w.I, "A") + "</b></span>" +
+      "<span>Verschiebung von U gegen I: <b>" + zahl(grad, 1) + "°</b></span>" +
+      "<span style='color:" + F.R + "'>Û_R = <b>" + runde(w.UR) + " V</b></span>" +
+      "<span style='color:" + F.L + "'>Û_L = <b>" + runde(w.UL) + " V</b></span>" +
+      "<span style='color:" + F.C + "'>Û_C = <b>" + runde(w.UC) + " V</b></span>");
+    let text;
+    if (Math.abs(grad) < 2) text = "⚖️ <b>Unentschieden!</b> Spule und Kondensator heben sich auf. Nur der Widerstand bremst – der Strom ist so groß wie möglich.";
+    else if (grad > 0) text = "〰 Die <b>Spule</b> gewinnt: Ihr Zeiger nach oben ist länger. Die Gesamtspannung ist dem Strom voraus.";
+    else text = "⊣⊢ Der <b>Kondensator</b> gewinnt: Sein Zeiger nach unten ist länger. Die Gesamtspannung hinkt dem Strom hinterher.";
+    text += " Die drei bunten Pfeile hintereinander ergeben immer den weißen Pfeil: die <b>12 V</b> der Quelle.";
+    setzeText(info, text);
+    if (Math.abs(grad) < 2) Sterne.vergeben("zw1");
+    if (w.UC > 2 * U) Sterne.vergeben("zw2");
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, breite, hoehe);
+    const w = werte();
+    // Zeiger links: so skalieren, dass die Kette in einen Kreis mit 200 px passt
+    const ox = 290, oy = 250;
+    const s = 200 / kettenReichweite(w);
+    ctx.strokeStyle = F.gitter; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ox, oy, U * s, 0, Math.PI * 2); ctx.stroke();
+    schreibe(ctx, "Kreis = 12 V", ox, oy + U * s + 22, { groesse: 18, farbe: F.achse });
+    zeichneZeigerKette(ctx, ox, oy, s, w, theta);
+
+    // Rechts: kleine Schaltung
+    const x0 = 610, x1 = 860, y0 = 70, y1 = 300;
+    ctx.strokeStyle = "#cfd6ff"; ctx.lineWidth = 3;
+    ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.fillStyle = "#070b1c";
+    // Widerstand oben
+    ctx.fillRect(700, y0 - 16, 70, 32); ctx.strokeStyle = F.R; ctx.strokeRect(700, y0 - 16, 70, 32);
+    schreibe(ctx, "R", 735, y0 - 40, { groesse: 22, farbe: F.R });
+    // Spule rechts
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(x1 - 14, 130, 28, 100);
+    ctx.strokeStyle = F.L; ctx.lineWidth = 3;
+    for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x1, 142 + k * 25, 12, -Math.PI / 2, Math.PI / 2); ctx.stroke(); }
+    schreibe(ctx, "L", x1 + 30, 180, { groesse: 22, farbe: F.L });
+    // Kondensator unten
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(722, y1 - 16, 26, 32);
+    ctx.strokeStyle = F.C; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(724, y1 - 22); ctx.lineTo(724, y1 + 22); ctx.moveTo(746, y1 - 22); ctx.lineTo(746, y1 + 22); ctx.stroke();
+    schreibe(ctx, "C", 735, y1 + 42, { groesse: 22, farbe: F.C });
+    // Quelle links
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(x0 - 26, 160, 52, 52);
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x0, 186, 24, 0, Math.PI * 2); ctx.stroke();
+    schreibe(ctx, "~", x0, 186, { groesse: 30 });
+    schreibe(ctx, "12 V", x0 - 4, 236, { groesse: 20 });
+
+    // Balken: wer gewinnt?
+    const bx = 620, by = 380, bb = 240;
+    const max = Math.max(w.UL, w.UC, 1e-9);
+    schreibe(ctx, "Spule gegen Kondensator", bx + bb / 2, by - 22, { groesse: 20 });
+    ctx.fillStyle = F.L; ctx.fillRect(bx, by, bb * w.UL / max, 26);
+    ctx.fillStyle = F.C; ctx.fillRect(bx, by + 40, bb * w.UC / max, 26);
+    schreibe(ctx, "U_L", bx - 10, by + 13, { groesse: 18, ausrichtung: "right", farbe: F.L });
+    schreibe(ctx, "U_C", bx - 10, by + 53, { groesse: 18, ausrichtung: "right", farbe: F.C });
+  }
+
+  aktualisiere();
+  meldeSimulationAn({
+    elemente: [c],
+    aktualisiere(dt) { if (drehen) theta = (theta + dt * 2 * Math.PI * 0.2) % (2 * Math.PI); },
+    zeichne
+  });
+}
+
+/* =====================================================================
+   TEIL 9: SCHWINGKREIS-SCHAUKEL (ungedämpft)
+   Kondensator + Spule. Die Energie pendelt zwischen beiden hin und her –
+   genau wie bei einem Federpendel, das daneben mitschwingt.
+   ===================================================================== */
+
+/** Zeichnet die Schaltung aus Kondensator und Spule mit Ladungen, Feldern und Stromteilchen */
+function zeichneSchwingSchaltung(ctx, z, Qmax, Imax, wanderung) {
+  const xl = 70, xr = 400, yo = 50, yu = 300, ym = 175;
+  // Drähte als Rechteck mit Lücken für die Bauteile
+  ctx.strokeStyle = "#cfd6ff"; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(xl, ym - 24); ctx.lineTo(xl, yo); ctx.lineTo(xr, yo); ctx.lineTo(xr, ym - 70);
+  ctx.moveTo(xr, ym + 70); ctx.lineTo(xr, yu); ctx.lineTo(xl, yu); ctx.lineTo(xl, ym + 24);
+  ctx.stroke();
+
+  // Kondensator: zwei Platten, Ladungen als + und −
+  const q = z.Q / Qmax;                    // −1 … 1
+  const anteil = Math.abs(q);
+  ctx.fillStyle = q >= 0 ? FARBE.plus : FARBE.minus;
+  ctx.fillRect(xl - 55, ym - 30, 110, 8);
+  ctx.fillStyle = q >= 0 ? FARBE.minus : FARBE.plus;
+  ctx.fillRect(xl - 55, ym + 22, 110, 8);
+  const anzahl = Math.round(anteil * 5);
+  for (let k = 0; k < anzahl; k++) {
+    const x = xl - 44 + k * 22;
+    schreibe(ctx, q >= 0 ? "+" : "−", x, ym - 46, { groesse: 24, farbe: q >= 0 ? FARBE.plus : FARBE.minus });
+    schreibe(ctx, q >= 0 ? "−" : "+", x, ym + 46, { groesse: 24, farbe: q >= 0 ? FARBE.minus : FARBE.plus });
+  }
+  // elektrisches Feld zwischen den Platten: Pfeile, Länge und Deckkraft wie die Ladung
+  ctx.globalAlpha = anteil;
+  for (let k = -1; k <= 1; k++) {
+    if (anteil > 0.08) pfeil(ctx, xl + k * 32, ym - 18 * Math.sign(q), xl + k * 32, ym + 18 * Math.sign(q), "#ffffff", 2, 9);
+  }
+  ctx.globalAlpha = 1;
+  schreibe(ctx, "Kondensator", xl, yu + 34, { groesse: 22, farbe: F.C });
+
+  // Spule: Windungen, Magnetfeld als Ovale, Stärke wie der Strom
+  const i = z.I / Imax;
+  ctx.strokeStyle = F.L; ctx.lineWidth = 4;
+  for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.ellipse(xr, ym - 58 + k * 23, 26, 11, 0, 0, Math.PI * 2); ctx.stroke(); }
+  const b = Math.abs(i);
+  ctx.globalAlpha = b;
+  ctx.strokeStyle = "#9dff7a"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+  for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.ellipse(xr, ym, 40 + k * 14, 85 + k * 6, 0, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+  if (b > 0.1) schreibe(ctx, i > 0 ? "N ↑" : "N ↓", xr + 92, ym, { groesse: 20, farbe: "#9dff7a" });
+  schreibe(ctx, "Spule", xr, yu + 34, { groesse: 22, farbe: F.L });
+
+  // Stromteilchen wandern im Draht: Abstand fest, Tempo wie der Strom
+  const pfad = [[xl, yo], [xr, yo], [xr, yu], [xl, yu]];
+  const umfang = 2 * (xr - xl) + 2 * (yu - yo);
+  const punktAuf = (s) => {
+    s = ((s % umfang) + umfang) % umfang;
+    for (let k = 0; k < 4; k++) {
+      const [ax, ay] = pfad[k], [bx2, by2] = pfad[(k + 1) % 4];
+      const l = Math.hypot(bx2 - ax, by2 - ay);
+      if (s <= l) return [ax + (bx2 - ax) * s / l, ay + (by2 - ay) * s / l];
+      s -= l;
+    }
+    return pfad[0];
+  };
+  for (let k = 0; k < 16; k++) {
+    const [x, y] = punktAuf(wanderung + k * umfang / 16);
+    const naheBauteil = (Math.abs(x - xl) < 2 && Math.abs(y - ym) < 60) || (Math.abs(x - xr) < 2 && Math.abs(y - ym) < 80);
+    if (naheBauteil) continue;
+    ctx.fillStyle = b > 0.05 ? F.strom : "rgba(255,216,74,0.35)";
+    ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+  }
+  if (b > 0.1) schreibe(ctx, i > 0 ? "Strom →" : "← Strom", (xl + xr) / 2, yo - 24, { groesse: 20, farbe: F.strom });
+}
+
+/** Energiebalken: liste = [[Name, Wert, Farbe], …], max = Gesamtenergie */
+function zeichneEnergieBalken(ctx, x, y, b, h, liste, max) {
+  schreibe(ctx, "Energie", x + b / 2, y - 22, { groesse: 22 });
+  const bb = b / liste.length - 14;
+  liste.forEach(([name, w, farbe], k) => {
+    const bx = x + k * (bb + 14);
+    ctx.strokeStyle = "#555a77"; ctx.lineWidth = 2;
+    ctx.strokeRect(bx, y, bb, h);
+    const hh = h * begrenze(w / max, 0, 1);
+    ctx.fillStyle = farbe;
+    ctx.fillRect(bx, y + h - hh, bb, hh);
+    schreibe(ctx, name, bx + bb / 2, y + h + 22, { groesse: 18, farbe });
+  });
+}
+
+function starteSchaukel() {
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 600;
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", "Schwingkreis aus Kondensator und Spule neben einem Federpendel");
+  $("sk-bild").append(c);
+  const { ctx, breite, hoehe } = bereiteCanvasVor(c);
+  const info = $("sk-info"), mess = $("sk-messwerte"), st = $("sk-steuerung");
+
+  const START = { L: 200, C: 20 };
+  const T_START = Physik.schwingdauer(START.L, START.C * 1e-6);
+  let t = 0, zeitlupe = 4, wanderung = 0, verlauf = [];
+
+  const rL = erstelleRegler(st, { text: "Spule L", min: 50, max: 800, schritt: 10, wert: START.L, format: v => zahl(v, 0) + " H", beiAenderung: neu });
+  const rC = erstelleRegler(st, { text: "Kondensator C", min: 5, max: 100, schritt: 1, wert: START.C, format: v => zahl(v, 0) + " µF", beiAenderung: neu });
+  const rU = erstelleRegler(st, { text: "Ladespannung U₀", min: 2, max: 12, schritt: 1, wert: 9, format: v => zahl(v, 0) + " V", beiAenderung: neu });
+  erstelleAuswahl(st, "Tempo", [{ text: "🐢 Zeitlupe ×4", wert: 4 }, { text: "⏱ Echtzeit", wert: 1 }], 4, w => { zeitlupe = w; });
+  erstelleKnopf(st, "⚡ Neu aufladen & loslassen", neu, "sim-gross");
+
+  Sterne.meldeListeAn($("sk-missionen"), [
+    ["sk1", "Stelle eine Schwingdauer von genau 1,00 Sekunden ein (± 2 %)."],
+    ["sk2", "Am Anfang ist L = 200 H und C = 20 µF. Mach die Schwingung doppelt so langsam (± 2 %)."]
+  ]);
+
+  function werte() { return { L: rL.wert, C: rC.wert * 1e-6, U0: rU.wert }; }
+
+  function neu() {
+    t = 0; verlauf = [];
+    const { L, C, U0 } = werte();
+    const T = Physik.schwingdauer(L, C);
+    setzeText(mess,
+      "<span>Schwingdauer: <b>T = " + zahl(T, 3) + " s</b></span>" +
+      "<span>Frequenz: <b>f₀ = " + zahl(1 / T, 2) + " Hz</b></span>" +
+      "<span>Gespeicherte Energie: <b>" + mitEinheit(0.5 * C * U0 * U0, "J") + "</b></span>");
+    let text = "Die Energie pendelt hin und her: erst im <b>Kondensator</b> (elektrisches Feld), dann in der <b>Spule</b> (Magnetfeld), dann wieder zurück.";
+    if (Math.abs(T - 1) < 0.02) { text = "🎉 <b>Eine Sekunde!</b> Mit L = " + rL.wert + " H und C = " + rC.wert + " µF schwingt der Kreis genau einmal pro Sekunde hin und her."; Sterne.vergeben("sk1"); }
+    if (Math.abs(T - 2 * T_START) / (2 * T_START) < 0.02) {
+      text = "🎉 <b>Doppelt so langsam!</b> Überraschung: Dafür musst du L oder C <b>vervierfachen</b>, nicht verdoppeln."; Sterne.vergeben("sk2");
+    }
+    setzeText(info, text);
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, breite, hoehe);
+    const { L, C, U0 } = werte();
+    const z = Physik.schwingkreis(t, L, C, 0, U0);
+    const Qmax = C * U0, Imax = Math.sqrt(C / L) * U0;
+    zeichneSchwingSchaltung(ctx, z, Qmax, Imax, wanderung);
+
+    // Federpendel: Auslenkung wie die Ladung, Tempo wie der Strom
+    const px = 610, decke = 30, ruhe = 200;
+    ctx.fillStyle = "#555a77"; ctx.fillRect(px - 60, decke - 10, 120, 10);
+    const y = ruhe - 80 * z.Q / Qmax;
+    ctx.strokeStyle = "#dddddd"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(px, decke);
+    const windungen = 12;
+    for (let k = 1; k <= windungen; k++) ctx.lineTo(px + (k % 2 ? 16 : -16), decke + (y - 30 - decke) * k / windungen);
+    ctx.lineTo(px, y - 30); ctx.stroke();
+    ctx.fillStyle = "#ffb347"; ctx.fillRect(px - 32, y - 30, 64, 60);
+    schreibe(ctx, "m", px, y, { groesse: 26, farbe: "#0a0f24" });
+    gestrichelt(ctx, px - 70, ruhe, px + 70, ruhe, F.achse, 2);
+    schreibe(ctx, "Federpendel", px, 336, { groesse: 22, farbe: "#ffb347" });
+    schreibe(ctx, "Feder ≈ Kondensator", px + 70, 90, { groesse: 18, farbe: F.C, ausrichtung: "left" });
+    schreibe(ctx, "Masse ≈ Spule", px + 70, 118, { groesse: 18, farbe: F.L, ausrichtung: "left" });
+    // kleines Pfeilsymbol: Tempo der Masse wie der Strom
+    if (Math.abs(z.I / Imax) > 0.1) pfeil(ctx, px + 60, y, px + 60, y - 50 * z.I / Imax, F.strom, 3, 12);
+
+    // Energiebalken
+    zeichneEnergieBalken(ctx, 40, 400, 260, 140, [
+      ["elektr.", z.Eel, F.C], ["magnet.", z.Emag, F.L], ["Summe", z.Eel + z.Emag, "#ffffff"]
+    ], z.Eges);
+
+    // Verlauf von U_C (durchgezogen) und I (gestrichelt)
+    const gx0 = 350, gx1 = 870, gy = 470, gh = 80;
+    ctx.strokeStyle = F.achse; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(gx0, gy); ctx.lineTo(gx1, gy); ctx.moveTo(gx0, gy - gh - 10); ctx.lineTo(gx0, gy + gh + 10); ctx.stroke();
+    schreibe(ctx, "Zeit →", gx1, gy + gh + 22, { groesse: 18, ausrichtung: "right", farbe: F.achse });
+    const zeichneVerlauf = (schluessel, max, farbe, gestr) => {
+      if (verlauf.length < 2) return;
+      const tEnde = verlauf[verlauf.length - 1].t, fenster = 2.5 * Physik.schwingdauer(L, C);
+      if (gestr) ctx.setLineDash([10, 7]);
+      ctx.strokeStyle = farbe; ctx.lineWidth = 3; ctx.beginPath();
+      let erst = true;
+      verlauf.forEach(p => {
+        if (p.t < tEnde - fenster) return;
+        const x = gx1 - (tEnde - p.t) / fenster * (gx1 - gx0);
+        const yy = gy - gh * p[schluessel] / max;
+        if (erst) { ctx.moveTo(x, yy); erst = false; } else ctx.lineTo(x, yy);
+      });
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    zeichneVerlauf("UC", U0, F.spannung, false);
+    zeichneVerlauf("I", Imax, F.strom, true);
+    schreibe(ctx, "━ Spannung am Kondensator", gx0 + 10, gy - gh - 22, { groesse: 18, ausrichtung: "left", farbe: F.spannung });
+    schreibe(ctx, "┅ Strom", gx0 + 330, gy - gh - 22, { groesse: 18, ausrichtung: "left", farbe: F.strom });
+  }
+
+  neu();
+  meldeSimulationAn({
+    elemente: [c],
+    aktualisiere(dt) {
+      const { L, C, U0 } = werte();
+      t += dt / zeitlupe;
+      const z = Physik.schwingkreis(t, L, C, 0, U0);
+      wanderung += 60 * dt * z.I / (Math.sqrt(C / L) * U0);
+      verlauf.push({ t, UC: z.UC, I: z.I });
+      if (verlauf.length > 1500) verlauf.shift();
+    },
+    zeichne
+  });
+}
+
+/* =====================================================================
+   TEIL 10: DÄMPFUNGS-LABOR
+   Jetzt hat der Schwingkreis einen Widerstand R. Er verwandelt bei
+   jedem Hin und Her etwas Energie in Wärme.
+   ===================================================================== */
+function starteDaempfung() {
+  const L = 320, C = 20e-6, U0 = 9;                // eigene Gerätewerte
+  const RK = Physik.grenzWiderstand(L, C);          // 8000 Ω
+  const T0 = Physik.schwingdauer(L, C);
+  const FENSTER = 3;                                // Sekunden auf der Zeitachse
+
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 520;
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", "Spannung am Kondensator über der Zeit und Energiebalken");
+  $("d-bild").append(c);
+  const { ctx, breite, hoehe } = bereiteCanvasVor(c);
+  const info = $("d-info"), mess = $("d-messwerte"), st = $("d-steuerung"), frage = $("d-frage");
+
+  let t = 0, zeitlupe = 2, laeuft = true, geist = null, letztesR = null, vergleich = false;
+
+  const rR = erstelleRegler(st, { text: "Widerstand R (Grenze bei 8000 Ω)", min: 0, max: 24000, schritt: 50, wert: 1500,
+    format: v => zahl(v, 0) + " Ω", beiAenderung: () => { vergleich = false; zeigeFall(); } });
+  rR.input.addEventListener("change", () => start(true));
+  erstelleAuswahl(st, "Tempo", [{ text: "🐢 Zeitlupe ×2", wert: 2 }, { text: "⏱ Echtzeit", wert: 1 }], 2, w => { zeitlupe = w; });
+  erstelleKnopf(st, "⚡ Laden & loslassen", () => start(true), "sim-gross");
+
+  // Frage: Welcher Fall kommt am schnellsten zur Ruhe?
+  const FAELLE = [["🌊 Schwingt (R = 3200 Ω)", 0.4], ["🎯 Grenzfall (R = 8000 Ω)", 1], ["🐌 Kriecht (R = 24000 Ω)", 3]];
+  FAELLE.forEach(([text], k) => erstelleKnopf(frage, text, () => antworte(k)));
+
+  Sterne.meldeListeAn($("d-missionen"), [
+    ["d1", "Finde das kleinste R, bei dem der Kreis gar nicht mehr schwingt (± 2,5 %), und lass los."],
+    ["d2", "Lass ihn noch schwingen, aber nach 5 Schwingungen nur noch mit weniger als 10 % des Anfangsausschlags."],
+    ["d3", "Beantworte die Frage unten: Welcher Fall kommt am schnellsten zur Ruhe?"]
+  ]);
+
+  function fallName(R) {
+    if (Math.abs(R - RK) / RK <= 0.025) return "🎯 Grenzfall";
+    return R < RK ? "🌊 Schwingt" : "🐌 Kriecht";
+  }
+
+  function zeigeFall() {
+    const R = rR.wert, d = R / (2 * L);
+    let zusatz = "";
+    if (R < RK) {
+      const w = Math.sqrt(Physik.omega0(L, C) ** 2 - d * d);
+      zusatz = "<span>Schwingdauer: <b>" + (R > 0.995 * RK ? "sehr lang" : zahl(2 * Math.PI / w, 3) + " s") + "</b> (ohne R: " + zahl(T0, 3) + " s)</span>";
+    }
+    setzeText(mess, "<span>Fall: <b>" + fallName(R) + "</b></span><span>Grenze: <b>R = 2·√(L/C) = " + zahl(RK, 0) + " Ω</b></span>" + zusatz);
+  }
+
+  /** Neuer Versuch. Sterne gibt es nur, wenn der Nutzer selbst losgelassen hat. */
+  function start(vomNutzer = false) {
+    const R = rR.wert;
+    geist = letztesR;          // die vorige Kurve bleibt blass zum Vergleichen stehen
+    letztesR = R;
+    t = 0; laeuft = true; vergleich = false;
+    zeigeFall();
+    const d = R / (2 * L);
+    let text = "";
+    if (R === 0) text = "Ohne Widerstand schwingt der Kreis ewig – das gibt es in Wirklichkeit nicht, jeder Draht bremst ein bisschen.";
+    else if (R < RK) text = "🌊 Der Kreis <b>schwingt</b>, aber jedes Mal ein bisschen schwächer. Die verlorene Energie steckt im Balken „Wärme“.";
+    else text = "Der Kreis schwingt <b>gar nicht mehr</b> – die Ladung schleicht nur zurück. Je größer R, desto langsamer.";
+    if (Math.abs(R - RK) / RK <= 0.025) { text = "🎯 <b>Genau die Grenze!</b> Kleiner darf R nicht werden, sonst schwingt der Kreis wieder. So schnell wie hier kommt er ohne Überschwingen nie zur Ruhe."; if (vomNutzer) Sterne.vergeben("d1"); }
+    if (R > 0 && R < RK) {
+      const w = Math.sqrt(Physik.omega0(L, C) ** 2 - d * d);
+      const rest = Math.exp(-d * 5 * 2 * Math.PI / w);
+      if (rest < 0.1) { text = "🎉 Nach 5 Schwingungen sind nur noch <b>" + zahl(rest * 100, 1) + " %</b> übrig – aber er schwingt noch!"; if (vomNutzer) Sterne.vergeben("d2"); }
+      else text += " Nach 5 Schwingungen sind noch " + zahl(rest * 100, 0) + " % übrig.";
+    }
+    setzeText(info, text);
+  }
+
+  function antworte(k) {
+    const knoepfe = [...frage.querySelectorAll("button")];
+    knoepfe.forEach((kn, j) => { kn.classList.toggle("sim-richtig", j === 1); kn.classList.toggle("sim-falsch", j === k && k !== 1); });
+    vergleich = true;
+    if (k === 1) {
+      setzeText(info, "🎉 <b>Richtig: der Grenzfall!</b> Schau dir die drei Kurven an: Er erreicht die Nulllinie am schnellsten, ohne darüber hinauszuschwingen.");
+      Sterne.vergeben("d3");
+    } else {
+      setzeText(info, "🤔 <b>Schau genau hin:</b> Die drei Kurven zeigen es. Der Grenzfall ist am schnellsten fast bei null – der Schwingfall pendelt noch, der Kriechfall schleicht.");
+    }
+  }
+
+  // Wie lange dauert es, bis |Q| dauerhaft unter 2 % bleibt?
+  function ruheZeit(R) {
+    let letzte = 0;
+    for (let s = 0; s < 6; s += 0.002) if (Math.abs(Physik.schwingkreis(s, L, C, R, U0).Q) > 0.02 * C * U0) letzte = s;
+    return letzte;
+  }
+  const RUHE = FAELLE.map(([, fak]) => ruheZeit(fak * RK));
+
+  function zeichneKurve(R, tBis, farbe, breiteLinie, muster, x0, x1, ym, h) {
+    ctx.setLineDash(muster); ctx.strokeStyle = farbe; ctx.lineWidth = breiteLinie;
+    ctx.beginPath();
+    for (let x = x0; x <= x1; x += 2) {
+      const s = (x - x0) / (x1 - x0) * FENSTER;
+      if (s > tBis) break;
+      const y = ym - h * Physik.schwingkreis(s, L, C, R, U0).UC / U0;
+      if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, breite, hoehe);
+    const x0 = 70, x1 = 630, ym = 220, h = 160;
+    // Achsen
+    ctx.strokeStyle = F.gitter; ctx.lineWidth = 1;
+    for (let s = 0; s <= FENSTER; s += 0.5) { const x = x0 + s / FENSTER * (x1 - x0); ctx.beginPath(); ctx.moveTo(x, ym - h - 10); ctx.lineTo(x, ym + h + 10); ctx.stroke(); schreibe(ctx, zahl(s, 1), x, ym + h + 30, { groesse: 18, farbe: F.achse, fett: false }); }
+    ctx.strokeStyle = F.achse; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, ym); ctx.lineTo(x1, ym); ctx.moveTo(x0, ym - h - 10); ctx.lineTo(x0, ym + h + 10); ctx.stroke();
+    schreibe(ctx, "Zeit in s", x1, ym + h + 56, { groesse: 18, ausrichtung: "right", farbe: F.achse });
+    schreibe(ctx, "Spannung am Kondensator", x0 + 6, 26, { groesse: 20, ausrichtung: "left", farbe: F.spannung });
+    // Hüllkurve als Hilfe im Schwingfall
+    const R = rR.wert;
+
+    if (vergleich) {
+      const stile = [[F.spannung, [], "🌊"], ["#ffffff", [14, 8], "🎯"], ["#ffb347", [4, 6], "🐌"]];
+      FAELLE.forEach(([, fak], k) => {
+        zeichneKurve(fak * RK, FENSTER, stile[k][0], 4, stile[k][1], x0, x1, ym, h);
+        const xr = x0 + RUHE[k] / FENSTER * (x1 - x0);
+        ctx.fillStyle = stile[k][0];
+        ctx.beginPath(); ctx.arc(xr, ym, 8, 0, Math.PI * 2); ctx.fill();
+        schreibe(ctx, stile[k][2] + " Ruhe nach " + zahl(RUHE[k], 2) + " s", x1 + 20, 90 + k * 50, { groesse: 20, ausrichtung: "left", farbe: stile[k][0] });
+      });
+      schreibe(ctx, "Punkt = ab hier unter 2 %", x1 + 20, 250, { groesse: 18, ausrichtung: "left", farbe: F.achse, fett: false });
+      return;
+    }
+
+    if (geist !== null && geist !== R) zeichneKurve(geist, FENSTER, "rgba(200,200,220,0.3)", 3, [6, 6], x0, x1, ym, h);
+    if (R > 0 && R < RK) {
+      const d = R / (2 * L);
+      ctx.setLineDash([3, 6]); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 2;
+      for (const v of [1, -1]) {
+        ctx.beginPath();
+        for (let x = x0; x <= x1; x += 4) { const s = (x - x0) / (x1 - x0) * FENSTER; const y = ym - v * h * Math.exp(-d * s); if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    zeichneKurve(R, t, F.spannung, 5, [], x0, x1, ym, h);
+
+    // Energiebalken rechts
+    const z = Physik.schwingkreis(Math.min(t, FENSTER), L, C, R, U0);
+    zeichneEnergieBalken(ctx, 670, 90, 210, 220, [["elektr.", z.Eel, F.C], ["magnet.", z.Emag, F.L], ["Wärme", z.Ewaerme, "#ff6b6b"]], z.Eges);
+    schreibe(ctx, fallName(R), 775, 400, { groesse: 30 });
+
+    // Skala für R mit Markierung der Grenze
+    const sx0 = 670, sx1 = 880, sy = 460;
+    ctx.strokeStyle = F.achse; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(sx0, sy); ctx.lineTo(sx1, sy); ctx.stroke();
+    const xg = sx0 + RK / 24000 * (sx1 - sx0), xr = sx0 + R / 24000 * (sx1 - sx0);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(xg - 2, sy - 16, 4, 32);
+    schreibe(ctx, "Grenze", xg, sy + 32, { groesse: 16 });
+    ctx.fillStyle = F.spannung; ctx.beginPath(); ctx.moveTo(xr, sy - 6); ctx.lineTo(xr - 10, sy - 24); ctx.lineTo(xr + 10, sy - 24); ctx.closePath(); ctx.fill();
+    schreibe(ctx, "R", sx0 - 14, sy, { groesse: 18, farbe: F.achse });
+  }
+
+  zeigeFall();
+  start();
+  meldeSimulationAn({
+    elemente: [c],
+    aktualisiere(dt) {
+      if (!laeuft) return;
+      t += dt / zeitlupe;
+      if (t >= FENSTER) { t = FENSTER; laeuft = false; }
+    },
+    zeichne
+  });
+}
+
+/* =====================================================================
+   TEIL 11: RADIO-ABSTIMMER (angeregter Schwingkreis)
+   Die Antenne empfängt viele Sender gleichzeitig. Der Schwingkreis
+   reagiert stark nur auf den Sender, der zu seiner Eigenfrequenz passt.
+   ===================================================================== */
+function starteRadio() {
+  const L = 200e-6;                       // Spule: 200 µH
+  const R_BEZUG = 30;                     // bei 30 Ω reicht die Kurve bis ganz oben
+  const F_MIN = 450e3, F_MAX = 1500e3;    // Mittelwelle, sichtbarer Bereich
+  const SENDER = [
+    { name: "Möwen-Radio", f: 612e3, zeichen: "●" },
+    { name: "Hafenwelle", f: 963e3, zeichen: "■" },
+    { name: "Leuchtturm-Funk", f: 1017e3, zeichen: "▲" }
+  ];
+
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 560;
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", "Resonanzkurve des Schwingkreises mit drei Sendern und Lautstärkebalken");
+  $("r-bild").append(c);
+  const { ctx, breite, hoehe } = bereiteCanvasVor(c);
+  const info = $("r-info"), mess = $("r-messwerte"), st = $("r-steuerung");
+
+  let gewaehlt = 0, blind = false, geheim = null;
+
+  const rC = erstelleRegler(st, { text: "Drehkondensator C", min: 50, max: 650, schritt: 0.5, wert: 300, format: v => zahl(v, 1) + " pF", beiAenderung: aktualisiere });
+  const fein = document.createElement("div");
+  fein.className = "sim-gruppe";
+  erstelleKnopf(fein, "− 0,5 pF", () => { rC.setze(begrenze(rC.wert - 0.5, 50, 650)); aktualisiere(); });
+  erstelleKnopf(fein, "+ 0,5 pF", () => { rC.setze(begrenze(rC.wert + 0.5, 50, 650)); aktualisiere(); });
+  st.append(fein);
+  const rR = erstelleRegler(st, { text: "Dämpfung R", min: 30, max: 300, schritt: 1, wert: 60, format: v => zahl(v, 0) + " Ω", beiAenderung: aktualisiere });
+  erstelleAuswahl(st, "Zeiger und Werte für", SENDER.map((s, k) => ({ text: s.zeichen + " " + s.name, wert: k })), 0, w => { gewaehlt = w; aktualisiere(); });
+  const blindKnopf = erstelleKnopf(st, "🙈 Geheimsender-Spiel starten", () => {
+    blind = !blind;
+    if (blind) geheim = 500e3 + Math.random() * 950e3;
+    blindKnopf.textContent = blind ? "👀 Spiel beenden" : "🙈 Geheimsender-Spiel starten";
+    aktualisiere();
+  });
+
+  Sterne.meldeListeAn($("r-missionen"), [
+    ["r1", "Stimme das Radio auf das ● Möwen-Radio (612 kHz) ab: Die Eigenfrequenz muss auf ± 2 % passen."],
+    ["r2", "Hol die ■ Hafenwelle mindestens 80 % laut rein – und drück den ▲ Leuchtturm-Funk unter 30 %."],
+    ["r3", "Geheimsender-Spiel: Finde den versteckten Sender nur mit dem Lautstärkebalken (mindestens 90 %)."]
+  ]);
+
+  const f0 = () => Physik.eigenfrequenz(L, rC.wert * 1e-12);
+  // Lautstärke = Strom im Schwingkreis im Vergleich zum Strom bei 30 Ω in Resonanz
+  const laut = (f) => Physik.reihenkreis(f, rR.wert, L, rC.wert * 1e-12, 1).I * R_BEZUG;
+
+  function aktualisiere() {
+    const fe = f0();
+    const s = SENDER[gewaehlt];
+    const w = Physik.reihenkreis(s.f, rR.wert, L, rC.wert * 1e-12, 1);
+    setzeText(mess,
+      "<span>Eigenfrequenz: <b>f₀ = " + (blind ? "???" : zahl(fe / 1000, 0) + " kHz") + "</b></span>" +
+      "<span>Bei " + s.zeichen + " " + s.name + ": Strom <b>" + zahl(100 * w.I * R_BEZUG, 0) + " %</b></span>" +
+      "<span>Verschiebung: <b>" + zahl(w.phi * 180 / Math.PI, 0) + "°</b></span>" +
+      "<span>U_C ist <b>" + runde(w.UC) + "-mal</b> so groß wie die Antennenspannung</span>");
+
+    let text;
+    if (blind) {
+      const anteil = laut(geheim) / (R_BEZUG / rR.wert);    // im Vergleich zum Bestwert bei diesem R
+      text = "🙈 Irgendwo sendet ein Geheimsender. Dreh am Kondensator, bis der Balken fast voll ist. Jetzt: <b>" + zahl(anteil * 100, 0) + " %</b>.";
+      if (anteil >= 0.9) {
+        text = "🎉 <b>Gefunden!</b> Der Geheimsender funkt auf " + zahl(geheim / 1000, 0) + " kHz – deine Eigenfrequenz ist " + zahl(fe / 1000, 0) + " kHz.";
+        Sterne.vergeben("r3");
+      }
+    } else {
+      text = "Die Kurve zeigt, wie stark der Schwingkreis bei jeder Frequenz mitschwingt. Ihre Spitze liegt bei der Eigenfrequenz – dort ist <b>Resonanz</b>.";
+      if (Math.abs(fe - SENDER[0].f) / SENDER[0].f < 0.02) { text = "🎉 <b>Möwen-Radio ist drin!</b> Kreis und Sender schwingen im gleichen Takt."; Sterne.vergeben("r1"); }
+      const hafen = laut(SENDER[1].f), turm = laut(SENDER[2].f);
+      if (hafen >= 0.8 && turm < 0.3) { text = "🎉 <b>Glasklar!</b> Hafenwelle " + zahl(hafen * 100, 0) + " %, Leuchtturm-Funk nur " + zahl(turm * 100, 0) + " %. Mit kleinem R wird die Spitze schmal – darum stört der Nachbar nicht."; Sterne.vergeben("r2"); }
+      else if (hafen >= 0.5 && turm >= 0.3) text += " Hafenwelle und Leuchtturm-Funk sind beide zu hören. Versuch eine <b>schmalere</b> Spitze.";
+    }
+    setzeText(info, text);
+  }
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, breite, hoehe);
+    const x0 = 70, x1 = 600, y0 = 320, h = 250;
+    const xVon = (f) => x0 + (f - F_MIN) / (F_MAX - F_MIN) * (x1 - x0);
+    // Achsen
+    ctx.strokeStyle = F.achse; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, y0 - h - 10); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+    for (let f = 500e3; f <= 1500e3; f += 250e3) { const x = xVon(f); ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + 8); ctx.stroke(); schreibe(ctx, zahl(f / 1000, 0), x, y0 + 26, { groesse: 18, farbe: F.achse, fett: false }); }
+    schreibe(ctx, "Frequenz in kHz", x1, y0 + 52, { groesse: 18, ausrichtung: "right", farbe: F.achse });
+    schreibe(ctx, "Strom im Kreis", x0 + 6, y0 - h - 22, { groesse: 18, ausrichtung: "left", farbe: F.achse });
+
+    if (!blind) {
+      // Sender als senkrechte Linien mit Zeichen
+      SENDER.forEach((s, k) => {
+        const x = xVon(s.f);
+        gestrichelt(ctx, x, y0, x, y0 - h, "rgba(255,255,255,0.35)", 2, [4, 6]);
+        schreibe(ctx, s.zeichen, x, y0 - h - 6 - (k === 2 ? 22 : 0), { groesse: 22, farbe: k === gewaehlt ? F.strom : "#ffffff" });
+      });
+      // Resonanzkurve
+      ctx.strokeStyle = F.strom; ctx.lineWidth = 4; ctx.beginPath();
+      for (let x = x0; x <= x1; x += 1) {
+        const f = F_MIN + (x - x0) / (x1 - x0) * (F_MAX - F_MIN);
+        const y = y0 - h * Math.min(1.02, laut(f));
+        if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      const xf = xVon(f0());
+      if (xf >= x0 && xf <= x1) schreibe(ctx, "f₀", xf, y0 + 70, { groesse: 20, farbe: F.strom });
+    } else {
+      schreibe(ctx, "🙈 Kurve versteckt", (x0 + x1) / 2, y0 - h / 2, { groesse: 28 });
+    }
+
+    // Lautstärkebalken unten
+    const by = 420, bh = 26;
+    const liste = blind ? [{ name: "Geheimsender", f: geheim, zeichen: "?" }] : SENDER;
+    liste.forEach((s, k) => {
+      const y = by + k * 44;
+      const a = blind ? laut(s.f) / (R_BEZUG / rR.wert) : laut(s.f);
+      schreibe(ctx, s.zeichen + " " + s.name, x0 + 170, y + bh / 2, { groesse: 20, ausrichtung: "right" });
+      ctx.strokeStyle = "#555a77"; ctx.lineWidth = 2; ctx.strokeRect(x0 + 185, y, 340, bh);
+      ctx.fillStyle = blind ? "#7dffb0" : F.strom;
+      ctx.fillRect(x0 + 185, y, 340 * begrenze(a, 0, 1), bh);
+      schreibe(ctx, zahl(100 * Math.min(a, 1), 0) + " %", x0 + 540, y + bh / 2, { groesse: 20, ausrichtung: "left" });
+    });
+
+    // Zeigerkette für den gewählten Sender (rechts oben)
+    if (!blind) {
+      const s = SENDER[gewaehlt];
+      const w = Physik.reihenkreis(s.f, rR.wert, L, rC.wert * 1e-12, 1);
+      const ox = 765, oy = 190;
+      schreibe(ctx, "Zeiger bei " + s.zeichen, ox, 40, { groesse: 20 });
+      const sk = 110 / kettenReichweite(w);
+      zeichneZeigerKette(ctx, ox - 40, oy, sk, w, 0, true);
+      [["U_R", F.R], ["U_L", F.L], ["U_C", F.C], ["U", "#ffffff"]].forEach(([n, farbe], k) => schreibe(ctx, n, 660 + k * 62, 350, { groesse: 18, farbe }));
+    }
+  }
+
+  aktualisiere();
+  meldeSimulationAn({ elemente: [c], aktualisiere: () => {}, zeichne });
+}
+
+/* =====================================================================
+   TEIL 12: ERST RATEN, DANN TESTEN
+   Vier Vorhersagen. Nach dem Tippen rechnet die Seite nach und zeigt
+   "vorher" und "nachher" als Balken oder Kurven.
+   ===================================================================== */
+function starteVorhersage() {
+  const frageEl = $("vh-frage"), optEl = $("vh-optionen"), info = $("vh-info"), st = $("vh-steuerung"), nummer = $("vh-nummer");
+  const c = document.createElement("canvas");
+  c.width = 800; c.height = 320;
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", "Vergleich vorher und nachher");
+  $("vh-bild").append(c);
+  const { ctx, breite, hoehe } = bereiteCanvasVor(c);
+
+  const FRAGEN = [
+    { frage: "Ein Kondensator (22 µF) hängt an 100 Hz. Jetzt wird die Frequenz auf <b>200 Hz verdoppelt</b>. Sein Wechselstromwiderstand wird …",
+      optionen: ["… doppelt so groß.", "… halb so groß.", "… gleich bleiben."], richtig: 1,
+      werte: [["100 Hz", Physik.xC(100, 22e-6)], ["200 Hz", Physik.xC(200, 22e-6)]], einheit: "Ω",
+      erkl: "Beim Kondensator gilt: doppelte Frequenz, halber Widerstand. Je schneller die Spannung wechselt, desto leichter fließt Strom hin und her." },
+    { frage: "Eine Spule (150 mH) hängt an 100 Hz. Jetzt wird die Frequenz auf <b>200 Hz verdoppelt</b>. Ihr Wechselstromwiderstand wird …",
+      optionen: ["… doppelt so groß.", "… halb so groß.", "… gleich bleiben."], richtig: 0,
+      werte: [["100 Hz", Physik.xL(100, 0.15)], ["200 Hz", Physik.xL(200, 0.15)]], einheit: "Ω",
+      erkl: "Bei der Spule ist es genau andersherum: doppelte Frequenz, doppelter Widerstand. Schnelle Wechsel mag die Spule gar nicht." },
+    { frage: "Im Schwingkreis wird der Kondensator gegen einen <b>viermal so großen</b> getauscht (20 µF → 80 µF). Die Schwingdauer …",
+      optionen: ["… wird viermal so lang.", "… wird doppelt so lang.", "… bleibt gleich."], richtig: 1,
+      werte: [["20 µF", Physik.schwingdauer(200, 20e-6)], ["80 µF", Physik.schwingdauer(200, 80e-6)]], einheit: "s",
+      erkl: "In der Formel für die Schwingdauer steht eine Wurzel. Vierfaches C macht die Schwingung deshalb nur doppelt so lang." },
+    { frage: "Beim Radio wird der Widerstand R <b>größer</b> gemacht. Was passiert mit der Spitze der Resonanzkurve?",
+      optionen: ["Sie wird höher und schmaler.", "Sie wird niedriger und breiter.", "Sie wandert zu einer anderen Frequenz."], richtig: 1,
+      kurven: [30, 120],
+      erkl: "Ein größerer Widerstand bremst stärker: Die Spitze wird niedriger und breiter. Sie bleibt aber bei derselben Frequenz – die hängt nur von L und C ab." }
+  ];
+
+  let nr = 0, timer = null, zeigeErgebnis = false;
+
+  function zeichne() {
+    ctx.fillStyle = "#070b1c";
+    ctx.fillRect(0, 0, breite, hoehe);
+    const f = FRAGEN[nr];
+    if (!zeigeErgebnis) {
+      schreibe(ctx, "🧪 Hier erscheint gleich das Ergebnis …", breite / 2, hoehe / 2, { groesse: 26, farbe: F.achse });
+      return;
+    }
+    if (f.werte) {
+      const max = Math.max(...f.werte.map(w => w[1]));
+      f.werte.forEach(([name, w], k) => {
+        const x = 200 + k * 300, hh = 200 * w / max;
+        ctx.fillStyle = k === 0 ? "#8890b0" : F.strom;
+        ctx.fillRect(x - 60, 260 - hh, 120, hh);
+        schreibe(ctx, runde(w) + " " + f.einheit, x, 240 - hh, { groesse: 24 });
+        schreibe(ctx, (k === 0 ? "vorher: " : "nachher: ") + name, x, 290, { groesse: 22 });
+      });
+    } else {
+      const L = 200e-6, C = 136e-12, f0 = Physik.eigenfrequenz(L, C);
+      [[f.kurven[0], "#8890b0", [], "vorher: R = 30 Ω"], [f.kurven[1], F.strom, [12, 8], "nachher: R = 120 Ω"]].forEach(([R, farbe, muster, text], k) => {
+        ctx.setLineDash(muster); ctx.strokeStyle = farbe; ctx.lineWidth = 4; ctx.beginPath();
+        for (let x = 60; x <= 740; x += 2) {
+          const fr = f0 * (0.7 + 0.6 * (x - 60) / 680);
+          const y = 270 - 220 * Physik.reihenkreis(fr, R, L, C, 1).I * 30;
+          if (x === 60) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+        schreibe(ctx, text, 600, 50 + k * 34, { groesse: 20, farbe, ausrichtung: "left" });
+      });
+      ctx.strokeStyle = F.achse; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(60, 272); ctx.lineTo(740, 272); ctx.stroke();
+      schreibe(ctx, "Frequenz →", 740, 298, { groesse: 18, ausrichtung: "right", farbe: F.achse });
+    }
+  }
+
+  function zeigeFrage(i) {
+    clearTimeout(timer);
+    nr = i; zeigeErgebnis = false;
+    const f = FRAGEN[i];
+    nummer.textContent = "Vorhersage " + (i + 1) + " von " + FRAGEN.length;
+    frageEl.innerHTML = f.frage;
+    optEl.innerHTML = ""; st.innerHTML = "";
+    setzeText(info, "Was glaubst du? Wähle eine Antwort.");
+    f.optionen.forEach((text, j) => erstelleKnopf(optEl, text, () => antworte(j)));
+    zeichne();
+  }
+
+  function antworte(j) {
+    const f = FRAGEN[nr];
+    const knoepfe = [...optEl.querySelectorAll("button")];
+    knoepfe.forEach(k => { k.disabled = true; });
+    knoepfe[j].classList.add("sim-aktiv");
+    setzeText(info, "Deine Vermutung ist notiert. Jetzt rechnet die Seite nach … 🧪");
+    timer = setTimeout(() => {
+      zeigeErgebnis = true; zeichne();
+      const richtig = j === f.richtig;
+      knoepfe[j].classList.remove("sim-aktiv");
+      knoepfe[f.richtig].classList.add("sim-richtig");
+      if (!richtig) knoepfe[j].classList.add("sim-falsch");
+      setzeText(info, (richtig ? "🎉 <b>Richtig vermutet!</b> " : "🤔 <b>Gute Idee, aber es kommt anders.</b> ") + f.erkl);
+      if (richtig) Sterne.vergeben("v" + (nr + 1));
+      st.innerHTML = "";
+      if (!richtig) erstelleKnopf(st, "↺ Nochmal versuchen", () => zeigeFrage(nr));
+      if (nr < FRAGEN.length - 1) erstelleKnopf(st, "Nächste Vorhersage ▶", () => zeigeFrage(nr + 1), "sim-gross");
+      else erstelleKnopf(st, "Von vorn ↺", () => zeigeFrage(0), "sim-gross");
+    }, 1200);
+  }
+
+  zeigeFrage(0);
+}
+
+
+/* =====================================================================
+   TEIL 13: STECKBRIEFE ZUORDNEN
+   Zu jedem Bauteil gehören eine Formel und eine Phasenverschiebung.
+   ===================================================================== */
+function starteZuordnen() {
+  const box = $("zu-tabelle"), info = $("zu-info");
+  // [Name, Nummer der richtigen Formel, Nummer der richtigen Verschiebung] – Reihenfolge der Listen ist gemischt
+  const BAUTEILE = [["▭ Widerstand", 1, 2], ["⊣⊢ Kondensator", 2, 1], ["〰 Spule", 0, 0]];
+  const FORMELN = ["X = ω·L", "X = R", "X = 1 / (ω·C)"];
+  const PHASEN = ["+90° (Spannung früher)", "−90° (Spannung später)", "0° (Gleichtakt)"];
+  const auswahl = BAUTEILE.map(([name], i) => {
+    const p = document.createElement("p");
+    p.className = "sim-satz";
+    const marke = document.createElement("span");
+    const mk = (liste, text) => {
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", text + " für " + name);
+      sel.innerHTML = '<option value="">' + text + " …</option>" + liste.map((w, j) => '<option value="' + j + '">' + w + "</option>").join("");
+      return sel;
+    };
+    const s1 = mk(FORMELN, "Formel"), s2 = mk(PHASEN, "Verschiebung");
+    p.append(marke, " ", name + ": ", s1, " ", s2);
+    box.append(p);
+    return { marke, s1, s2, i };
+  });
+  $("zu-pruefen").addEventListener("click", () => {
+    let richtig = 0;
+    auswahl.forEach(({ marke, s1, s2, i }) => {
+      const ok = Number(s1.value) === BAUTEILE[i][1] && s1.value !== "" && Number(s2.value) === BAUTEILE[i][2] && s2.value !== "";
+      marke.textContent = ok ? "✅" : "❌";
+      if (ok) richtig++;
+    });
+    if (richtig === 3) { setzeText(info, "🏆 <b>Alle Steckbriefe stimmen!</b> Das ist das Wichtigste der Wechselstromlehre auf einen Blick."); Sterne.vergeben("zuordnen"); }
+    else setzeText(info, richtig + " von 3 Steckbriefen stimmen. Tipp: Probier die Bauteile im Wechselstrom-Labor noch einmal aus.");
+  });
+}
+
+
+/* =====================================================================
+   TEIL 14: JE–DESTO-BAUKASTEN
+   ===================================================================== */
+function starteJeDesto() {
+  const box = $("jedesto-saetze");
+  const info = $("jedesto-info");
+  const SAETZE = [
+    ["Je höher die Frequenz, desto", ["größer", "kleiner"], 1, "ist der Wechselstromwiderstand eines Kondensators."],
+    ["Je höher die Frequenz, desto", ["größer", "kleiner"], 0, "ist der Wechselstromwiderstand einer Spule."],
+    ["Je größer L und C im Schwingkreis, desto", ["schneller", "langsamer"], 1, "schwingt er."],
+    ["Je größer der Widerstand R im Schwingkreis, desto", ["schneller", "langsamer"], 0, "wird die Schwingung kleiner."],
+    ["Je kleiner R im Radio-Schwingkreis, desto", ["breiter", "schmaler"], 1, "ist die Resonanzspitze."]
+  ];
+  const auswahlen = SAETZE.map(([anfang, woerter, , ende], i) => {
+    const p = document.createElement("p");
+    p.className = "sim-satz";
+    const marke = document.createElement("span");
+    const sel = document.createElement("select");
+    sel.setAttribute("aria-label", "Lücke in Satz " + (i + 1));
+    sel.innerHTML = '<option value="">… ?</option>' + woerter.map((w, j) => '<option value="' + j + '">' + w + "</option>").join("");
+    p.append(marke, anfang + " ", sel, " " + ende);
+    box.append(p);
+    return { sel, marke };
+  });
+
+  $("jedesto-pruefen").addEventListener("click", () => {
+    let richtig = 0;
+    auswahlen.forEach(({ sel, marke }, i) => {
+      const ok = sel.value !== "" && Number(sel.value) === SAETZE[i][2];
+      marke.textContent = sel.value === "" ? "❔ " : ok ? "✅ " : "❌ ";
+      if (ok) richtig++;
+    });
+    if (richtig === SAETZE.length) {
+      setzeText(info, "🏆 <b>Alle " + richtig + " Sätze stimmen!</b> Damit hast du die wichtigsten Regeln im Kopf.");
+      Sterne.vergeben("jedesto");
+    } else {
+      setzeText(info, richtig + " von " + SAETZE.length + " richtig. Schau dir die ❌ noch einmal an – die Simulationen helfen dir!");
+    }
+  });
+}
+
+
+/* =====================================================================
+   TEIL 15: QUIZ
+   ===================================================================== */
+function starteQuiz() {
+  const FRAGEN = [
+    { f: "Was bedeutet „50 Hertz“ bei der Steckdose?",
+      o: ["Die Spannung ist 50 Volt.", "Die Spannung wechselt 50-mal pro Sekunde einmal ganz hin und her.", "Es fließen 50 Ampere."], r: 1,
+      e: "Hertz zählt Schwingungen pro Sekunde. 50 Hz heißt: 50 komplette Hin-und-Her-Wechsel in jeder Sekunde." },
+    { f: "Die Steckdose hat 230 V Effektivwert. Wie groß ist die Spannung in der Spitze?",
+      o: ["Genau 230 V", "Etwa 325 V", "Etwa 160 V"], r: 1,
+      e: "Der Scheitelwert ist √2-mal so groß wie der Effektivwert: 230 V · 1,41 ≈ 325 V." },
+    { f: "Was ist der Effektivwert einer Wechselspannung?",
+      o: ["Der größte Wert, den sie erreicht", "Die Gleichspannung, die eine Lampe genauso hell leuchten lässt", "Der Durchschnitt aus Plus und Minus – also null"], r: 1,
+      e: "Der Effektivwert sagt, welche Gleichspannung dieselbe Energie liefern würde – gleiche Lampe, gleich hell." },
+    { f: "Die Frequenz wird größer. Was passiert beim Kondensator?",
+      o: ["Sein Wechselstromwiderstand wird kleiner.", "Sein Wechselstromwiderstand wird größer.", "Nichts."], r: 0,
+      e: "X_C = 1/(ω·C): mehr Frequenz, weniger Widerstand." },
+    { f: "Bei welchem Bauteil ist die Spannung dem Strom eine Viertelschwingung voraus?",
+      o: ["Beim Widerstand", "Beim Kondensator", "Bei der Spule"], r: 2,
+      e: "Bei der Spule ist die Spannung 90° voraus (+90°). Beim Kondensator kommt sie 90° später (−90°)." },
+    { f: "Wo liest man im Zeigerdiagramm den Momentanwert ab?",
+      o: ["An der Länge des Zeigers", "An der Höhe der Zeigerspitze über der waagerechten Achse", "Am Winkel zur senkrechten Achse"], r: 1,
+      e: "Die Länge ist der Scheitelwert. Der aktuelle Wert ist die Höhe der Spitze, während sich der Zeiger dreht." },
+    { f: "In einem Schwingkreis ohne Widerstand ist der Kondensator gerade leer. Wo steckt die Energie?",
+      o: ["Im Magnetfeld der Spule", "Sie ist verschwunden.", "In der Batterie"], r: 0,
+      e: "Genau dann fließt der größte Strom, und die ganze Energie steckt im Magnetfeld der Spule." },
+    { f: "Wie verändert sich die Schwingdauer, wenn man die Induktivität L vervierfacht?",
+      o: ["Sie wird viermal so lang.", "Sie wird doppelt so lang.", "Sie wird halb so lang."], r: 1,
+      e: "T = 2π·√(L·C). Wegen der Wurzel bewirkt vierfaches L nur doppelte Schwingdauer." },
+    { f: "Warum wird die Schwingung in einem echten Schwingkreis immer kleiner?",
+      o: ["Weil der Kondensator kaputtgeht", "Weil der Widerstand der Drähte Energie in Wärme umwandelt", "Weil die Spule Strom verschluckt"], r: 1,
+      e: "Jeder Draht hat einen Widerstand. Er macht aus einem Teil der Energie bei jedem Hin und Her Wärme." },
+    { f: "Ein Radio stellt man mit einem Drehkondensator auf einen Sender ein. Was macht man dabei?",
+      o: ["Man macht den Sender lauter.", "Man stellt die Eigenfrequenz des Schwingkreises auf die Senderfrequenz.", "Man ändert die Frequenz des Senders."], r: 1,
+      e: "Ändert man C, ändert sich die Eigenfrequenz. Passt sie zum Sender, schwingt der Kreis stark mit: Resonanz." }
+  ];
+
+  const frageEl = $("quiz-frage"), optEl = $("quiz-optionen"), info = $("quiz-info"),
+        st = $("quiz-steuerung"), fortschritt = $("quiz-fortschritt");
+  let nr = 0, punkte = 0;
+
+  function zeige() {
+    if (nr >= FRAGEN.length) return ende();
+    const q = FRAGEN[nr];
+    fortschritt.textContent = "Frage " + (nr + 1) + " von " + FRAGEN.length + " · Punkte: " + punkte;
+    frageEl.textContent = q.f;
+    optEl.innerHTML = "";
+    st.innerHTML = "";
+    setzeText(info, "");
+    q.o.forEach((text, j) => erstelleKnopf(optEl, text, () => antworte(j)));
+  }
+
+  function antworte(j) {
+    const q = FRAGEN[nr];
+    const knoepfe = [...optEl.querySelectorAll("button")];
+    knoepfe.forEach(k => { k.disabled = true; });
+    knoepfe[q.r].classList.add("sim-richtig");
+    const richtig = j === q.r;
+    if (richtig) punkte++;
+    else knoepfe[j].classList.add("sim-falsch");
+    fortschritt.textContent = "Frage " + (nr + 1) + " von " + FRAGEN.length + " · Punkte: " + punkte;
+    setzeText(info, (richtig ? "✅ <b>Richtig!</b> " : "❌ <b>Leider nicht.</b> ") + q.e);
+    erstelleKnopf(st, nr < FRAGEN.length - 1 ? "Weiter ▶" : "Ergebnis ansehen ▶", () => { nr++; zeige(); }, "sim-gross");
+  }
+
+  function ende() {
+    fortschritt.textContent = "Fertig!";
+    optEl.innerHTML = "";
+    let urteil = "Schau dir die Simulationen noch einmal an und versuch es nochmal!";
+    if (punkte >= 8) urteil = "Super! Du bist ein echter Schwingkreis-Profi! 🏆";
+    else if (punkte >= 5) urteil = "Gut gemacht! Mit ein bisschen Üben schaffst du alle.";
+    frageEl.innerHTML = "Du hast <b>" + punkte + " von " + FRAGEN.length + "</b> Punkten.";
+    setzeText(info, urteil);
+    if (punkte >= 8) Sterne.vergeben("quiz");
+    st.innerHTML = "";
+    erstelleKnopf(st, "↺ Nochmal spielen", () => { nr = 0; punkte = 0; zeige(); }, "sim-gross");
+  }
+
+  zeige();
+}
+/* =====================================================================
+   TEIL 16: NAVIGATION
+   Die Einträge in der Leiste oben sind <div>s. Hier bekommen sie ihr
+   Klick-Verhalten. Das Dropdown öffnet sich auch per Antippen.
+   ===================================================================== */
+function starteNavigation() {
+  const nav = document.querySelector("nav");
+  const karte = document.querySelector(".card");
+  const dropdown = $("nav-dropdown");
+  const inhalt = $("nav-dropdown-inhalt");
+
+  function springeZu(id) {
+    const ziel = $(id);
+    if (!ziel) return;
+    const y = ziel.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 12;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  }
+
+  const schliesse = () => { inhalt.style.display = ""; dropdown.setAttribute("aria-expanded", "false"); };
+
+  document.querySelectorAll("[data-ziel]").forEach(el => {
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      springeZu(el.dataset.ziel);
+      schliesse();
+    });
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+    });
+  });
+
+  // Dropdown per Klick/Tippen öffnen und schließen (für Tablets ohne Maus)
+  dropdown.addEventListener("click", e => {
+    e.stopPropagation();
+    const offen = inhalt.style.display === "block";
+    if (offen) schliesse();
+    else { inhalt.style.display = "block"; dropdown.setAttribute("aria-expanded", "true"); }
+  });
+  dropdown.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dropdown.click(); }
+    if (e.key === "Escape") schliesse();
+  });
+  document.addEventListener("click", schliesse);
+
+  // Die Leiste ist "fixed". Wird sie auf schmalen Bildschirmen zweizeilig,
+  // darf sie die Überschrift nicht verdecken.
+  function platzSchaffen() {
+    document.body.style.paddingTop = "";
+    const ueberlappung = nav.offsetHeight - karte.getBoundingClientRect().top - window.scrollY + 8;
+    if (ueberlappung > 0) document.body.style.paddingTop = ueberlappung + "px";
+  }
+  platzSchaffen();
+  window.addEventListener("resize", platzSchaffen);
+}
+
+
+/* =====================================================================
+   TEIL 17: START
+   ===================================================================== */
+function starteAlles() {
+  Sterne.laden();
+  starteNavigation();
+  starteEffektivWaage();
+  starteWechselLabor();
+  starteBlackBox();
+  starteZeigerWerkstatt();
+  starteSchaukel();
+  starteDaempfung();
+  starteRadio();
+  starteVorhersage();
+  starteZuordnen();
+  starteJeDesto();
+  starteQuiz();
+  $("sterne-reset").addEventListener("click", () => {
+    if (Sterne.erreicht.size === 0) return;
+    Sterne.zuruecksetzen();
+    zeigeToast("Alle Sterne wurden zurückgesetzt.");
+  });
+  Sterne.anzeigen();
+  requestAnimationFrame(schleife);
+}
+
+starteAlles();
+
+  </script>
+
+</body>
+</html>

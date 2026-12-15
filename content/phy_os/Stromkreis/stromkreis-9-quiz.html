@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz – Elektrische Schaltkreise</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="stromkreis-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="9">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section>
+  <div class="card">
+    <p class="eyebrow">Schritt 9 von 9</p>
+    <h1>Wissens-Quiz</h1>
+    <p>10 Fragen, 10 Punkte pro richtiger Antwort. Du hast pro Frage einen Versuch – danach gibt es eine kurze Erklärung.</p>
+    <div class="widget" id="quiz-box"></div>
+  </div>
+</section>
+<div class="card" style="margin-top:0;"><div class="nav-buttons"><a class="btn" href="stromkreis-8-baukasten.html">← Zurück</a></div></div>
+<script src="stromkreis-common.js"></script>
+<script>
+const PUNKTE = 10;
+/* answers[0] ist immer richtig, die Reihenfolge wird gemischt */
+const FRAGEN = [
+  { text: "Wohin zeigt die technische Stromrichtung außerhalb der Quelle?", answers: ["Vom Pluspol zum Minuspol", "Vom Minuspol zum Pluspol", "Sie wechselt ständig", "Sie hängt von der Lampe ab"], erklaerung: "Die technische Stromrichtung wurde von + nach − festgelegt. Die Elektronen bewegen sich entgegengesetzt.", s: [2, "stromkreis-2-stromrichtung.html"] },
+  { text: "In welche Richtung bewegen sich die Elektronen in einem Metalldraht?", answers: ["Vom Minuspol zum Pluspol", "Vom Pluspol zum Minuspol", "Gar nicht, sie schwingen nur", "Immer nach oben"], erklaerung: "Elektronen sind negativ geladen und werden vom Pluspol angezogen.", s: [2, "stromkreis-2-stromrichtung.html"] },
+  { text: "Durch einen Draht fließen in 4 s insgesamt 12 C. Wie groß ist die Stromstärke?", answers: ["3 A", "48 A", "0,33 A", "8 A"], erklaerung: "I = Q / t = 12 C / 4 s = 3 A.", s: [3, "stromkreis-3-spannung-strom.html"] },
+  { text: "Wie wird ein Voltmeter angeschlossen?", answers: ["Parallel zum Bauteil", "In Reihe mit dem Bauteil", "Direkt an die Steckdose, ohne Bauteil", "Man schaltet es hinter den Schalter"], erklaerung: "Die Spannung misst man „an“ einem Bauteil, also parallel. Ein Amperemeter dagegen kommt in Reihe.", s: [3, "stromkreis-3-spannung-strom.html"] },
+  { text: "Ein Widerstand hat bei 6 V einen Strom von 0,3 A. Wie groß ist R?", answers: ["20 Ω", "1,8 Ω", "0,05 Ω", "200 Ω"], erklaerung: "R = U / I = 6 V / 0,3 A = 20 Ω.", s: [4, "stromkreis-4-widerstand.html"] },
+  { text: "Was geschieht mit dem Widerstand eines Glühfadens, wenn er heißer wird?", answers: ["Er wird größer", "Er wird kleiner", "Er bleibt gleich", "Er wird null"], erklaerung: "Bei höherer Temperatur schwingen die Atomrümpfe stärker, die Elektronen stoßen öfter an – R steigt. Deshalb ist die Kennlinie gekrümmt.", s: [4, "stromkreis-4-widerstand.html"] },
+  { text: "Zwei Lampen sind in Reihe geschaltet. Eine brennt durch. Was passiert mit der anderen?", answers: ["Sie geht ebenfalls aus", "Sie leuchtet heller", "Sie leuchtet unverändert", "Sie wird kälter, leuchtet aber weiter"], erklaerung: "In der Reihenschaltung gibt es nur einen Weg. Ist er unterbrochen, fließt nirgendwo mehr Strom.", s: [5, "stromkreis-5-reihe.html"] },
+  { text: "Zwei Widerstände (100 Ω und 200 Ω) liegen in Reihe an 9 V. Welche Spannung liegt am 200-Ω-Widerstand?", answers: ["6 V", "3 V", "4,5 V", "9 V"], erklaerung: "I = 9 V / 300 Ω = 30 mA, U₂ = 200 Ω · 30 mA = 6 V (Spannungsteiler).", s: [5, "stromkreis-5-reihe.html"] },
+  { text: "Zwei Widerstände von je 60 Ω liegen parallel. Wie groß ist R_ges?", answers: ["30 Ω", "120 Ω", "60 Ω", "15 Ω"], erklaerung: "Bei n gleichen parallelen Widerständen gilt R_ges = R / n = 60 Ω / 2 = 30 Ω.", s: [6, "stromkreis-6-parallel.html"] },
+  { text: "Im Knoten fließen 2 A hinein, 0,5 A fließen in den ersten Zweig. Wie viel fließt in den zweiten Zweig?", answers: ["1,5 A", "2,5 A", "0,5 A", "4 A"], erklaerung: "Knotenregel: zufließender Strom = Summe der abfließenden Ströme, also 2 A − 0,5 A = 1,5 A.", s: [7, "stromkreis-7-gemischt.html"] }
+];
+let reihe, idx, punkte, falsche, fertig;
+const mischen = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+function start() { reihe = mischen(FRAGEN); idx = 0; punkte = 0; falsche = []; frage(); }
+
+function frage() {
+  fertig = false;
+  const box = $("quiz-box"); box.innerHTML = "";
+  const f = reihe[idx];
+  const kopf = el("div", "quiz-progress");
+  kopf.appendChild(el("span", "", "Frage " + (idx + 1) + " von " + reihe.length));
+  kopf.appendChild(el("span", "quiz-score", "Punkte: " + punkte + " / " + reihe.length * PUNKTE));
+  box.appendChild(kopf);
+  const bar = el("div", "quiz-bar"), fill = el("div", "quiz-bar-fill");
+  fill.style.width = (idx / reihe.length * 100) + "%"; bar.appendChild(fill); box.appendChild(bar);
+  box.appendChild(el("h3", "quiz-question", f.text));
+  const liste = el("div", "quiz-options");
+  mischen(f.answers.map((t, i) => ({ t, r: i === 0 }))).forEach(o => {
+    const b = el("button", "quiz-option", o.t);
+    b.dataset.r = o.r ? "1" : "0";
+    b.addEventListener("click", () => antwort(b, o.r, liste, f));
+    liste.appendChild(b);
+  });
+  box.appendChild(liste);
+  const fb = el("div", "info-box"); fb.id = "fb"; fb.style.display = "none"; box.appendChild(fb);
+  const next = el("button", "btn", idx === reihe.length - 1 ? "Ergebnis ansehen" : "Nächste Frage →");
+  next.id = "next"; next.style.display = "none";
+  next.addEventListener("click", () => { idx++; if (idx < reihe.length) frage(); else ergebnis(); });
+  box.appendChild(next);
+}
+
+function antwort(btn, r, liste, f) {
+  if (fertig) return; fertig = true;
+  liste.querySelectorAll(".quiz-option").forEach(b => { b.disabled = true; if (b.dataset.r === "1") b.classList.add("correct"); });
+  const fb = $("fb");
+  if (r) { punkte += PUNKTE; fb.className = "info-box success"; fb.textContent = "✅ Richtig! +" + PUNKTE + " Punkte. " + f.erklaerung; }
+  else { btn.classList.add("wrong"); falsche.push(f); fb.className = "info-box danger"; fb.textContent = "❌ Leider falsch. " + f.erklaerung; }
+  fb.style.display = "block"; $("next").style.display = "inline-block";
+  document.querySelector(".quiz-score").textContent = "Punkte: " + punkte + " / " + reihe.length * PUNKTE;
+}
+
+function ergebnis() {
+  const box = $("quiz-box"); box.innerHTML = "";
+  const max = reihe.length * PUNKTE, a = punkte / max;
+  const [titel, text] = a >= .9 ? ["🏆 Schaltkreis-Profi", "Hervorragend! Du hast Reihen-, Parallel- und gemischte Schaltungen im Griff."]
+    : a >= .7 ? ["👍 Sehr gut", "Solide Leistung – ein paar Details sitzen noch nicht ganz."]
+    : a >= .5 ? ["🙂 Ganz ordentlich", "Die Grundideen sitzen. Schau dir die Themen unten noch einmal an."]
+    : ["📚 Noch etwas Übung", "Kein Problem – lies die markierten Seiten noch einmal und probiere das Quiz erneut."];
+  box.appendChild(el("h3", "", titel));
+  box.appendChild(el("p", "quiz-final", punkte + " von " + max + " Punkten"));
+  box.appendChild(el("p", "", text));
+  if (falsche.length) {
+    const h = el("div", "tip-box"); h.appendChild(el("div", "", "Zum Nachlesen:"));
+    const gesehen = {};
+    falsche.forEach(f => { if (gesehen[f.s[1]]) return; gesehen[f.s[1]] = 1; const l = el("a", "quiz-link", "→ Schritt " + f.s[0]); l.href = f.s[1]; h.appendChild(l); });
+    box.appendChild(h);
+  }
+  const neu = el("button", "btn", "Quiz neu starten"); neu.addEventListener("click", start); box.appendChild(neu);
+}
+start();
+</script>
+</body>
+</html>

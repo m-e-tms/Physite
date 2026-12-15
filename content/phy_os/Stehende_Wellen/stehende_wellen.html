@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stehende Wellen</title>
+  <link rel="stylesheet" href="../../../resources/Vorlage_Standard/test.css">
+  <link rel="stylesheet" href="stehende_wellen.css">
+  <link rel="stylesheet" href="../../../resources/nav/physite-nav.css" data-physite-nav-css>
+  <script src="../../../resources/nav/physite-nav.js" defer data-physite-nav></script>
+</head>
+<body>
+
+  <nav class="physite-nav" aria-label="Physite"></nav>
+
+<div class="card">
+  <h1>Stehende Wellen</h1>
+
+  <div class="widget">
+    <h2>Reflexion am Ende</h2>
+    <p>
+      Eine Welle läuft von der Schwingungsquelle weg. Am Ende des Mediums wird sie reflektiert und kommt zurück. Die einlaufende und die reflektierte Welle sind dann gleichzeitig da und überlagern sich.
+    </p>
+    <p>
+      Am <strong>geschlossenen Ende</strong> (festes Ende) ist das Seil eingespannt. Es kann dort nicht schwingen. Die Reflexion hat einen Phasensprung von π: Ein Wellenberg läuft als Wellental zurück. Die Auslenkung am Ende bleibt immer null. Dort liegt ein <strong>Schwingungsknoten</strong>.
+    </p>
+    <p>
+      Am <strong>offenen Ende</strong> (loses Ende) hängt das Seil frei. Es gibt keinen Phasensprung, ein Berg bleibt ein Berg. Das Ende schwingt mit großer Amplitude mit. Dort liegt ein <strong>Schwingungsbauch</strong>.
+    </p>
+  </div>
+
+  <div class="widget">
+    <h2>Stehende Welle</h2>
+    <p>
+      Links schwingt die Quelle mit kleiner Amplitude und gibt die Frequenz vor. Rechts wird reflektiert. Blau ist die hinlaufende Welle, violett die reflektierte, weiß die Überlagerung — also das, was man am Seil sieht. In den Bäuchen verstärken sich die Wellen, in den Knoten heben sie sich auf.
+    </p>
+    <p>
+      Nur bei passender Frequenz schaukelt sich das auf. Dann entsteht eine stehende Welle: Knoten bleiben in Ruhe, die Bäuche dazwischen schwingen stark. Benachbarte Knoten haben den Abstand λ/2.
+    </p>
+
+    <div class="slider-container">
+      <div class="mode-row">
+        <button type="button" class="mode-btn active" id="modeClosed" aria-pressed="true">
+          Geschlossenes Ende
+          <small>Phasensprung π · Knoten</small>
+        </button>
+        <button type="button" class="mode-btn" id="modeOpen" aria-pressed="false">
+          Offenes Ende
+          <small>kein Phasensprung · Bauch</small>
+        </button>
+      </div>
+      <div class="mode-hint" id="modeHint"></div>
+    </div>
+
+    <canvas id="stehendeCanvas" aria-label="Simulation einer stehenden Welle mit hinlaufender Welle, reflektierter Welle und Überlagerung"></canvas>
+
+    <div class="readout" id="readout"></div>
+
+    <div class="slider-container">
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span class="slider-name">
+            <span class="slider-name-dot"></span>
+            Frequenz
+          </span>
+          <span class="slider-value"><span id="freqValue">1,00</span> Hz</span>
+        </div>
+        <input type="range" id="freqSlider" min="0.30" max="4.25" step="0.01" value="1.00" class="custom-slider" aria-label="Frequenz">
+        <div class="freq-scale" id="freqTicks"></div>
+      </div>
+
+      <div class="chip-label">Eigenschwingungen</div>
+      <div class="chip-row" id="modeChips"></div>
+
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span class="slider-name">
+            <span class="slider-name-dot tempo"></span>
+            Tempo
+          </span>
+          <span class="slider-value tempo"><span id="tempoValue">2,0</span>×</span>
+        </div>
+        <input type="range" id="tempoSlider" min="0.4" max="3" step="0.1" value="2" class="custom-slider" aria-label="Abspieltempo">
+        <div class="hint-line">Nur die Darstellung. Frequenz, Wellenlänge und Ausbreitungsgeschwindigkeit bleiben gleich.</div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="wave-toggles">
+          <label class="wave-toggle"><input type="checkbox" id="showInc" checked> Hinlaufend</label>
+          <label class="wave-toggle ref"><input type="checkbox" id="showRef" checked> Reflektiert</label>
+          <label class="wave-toggle sum"><input type="checkbox" id="showSum" checked> Überlagerung</label>
+        </div>
+        <button type="button" class="pause-btn" id="pauseBtn">Pause</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget">
+    <h2>Eigenfrequenzen</h2>
+    <table border="1" cellspacing="0" cellpadding="5" align="center">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Geschlossenes Ende</th>
+          <th>Offenes Ende</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Am Ende</td>
+          <td>Knoten</td>
+          <td>Bauch</td>
+        </tr>
+        <tr>
+          <td>Phasensprung</td>
+          <td>π</td>
+          <td>keiner</td>
+        </tr>
+        <tr>
+          <td>Resonanz</td>
+          <td>L = n · λ/2</td>
+          <td>L = (2n − 1) · λ/4</td>
+        </tr>
+        <tr>
+          <td>Frequenzen</td>
+          <td>f<sub>n</sub> = n · c / (2L)</td>
+          <td>f<sub>n</sub> = (2n − 1) · c / (4L)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      n = 1, 2, 3, … nummeriert die Eigenschwingungen. c ist die Ausbreitungsgeschwindigkeit im Medium, L die Länge des Seils. Am geschlossenen Ende passt eine ganze Zahl von Halbwellen auf das Seil, am offenen Ende eine ungerade Zahl von Viertelwellen.
+    </p>
+    <p>
+      In der Simulation gilt L = 1 m und c = 2 m/s. Die erste Resonanz liegt deshalb bei 1 Hz (geschlossen) bzw. bei 0,5 Hz (offen). Die gelben Marken am Frequenzregler sind diese Frequenzen.
+    </p>
+    <p><a href="../Schwingungen_und_Wellen/Schwingungen_und_Wellen.html">Mehr zu Schwingungen und Wellen</a></p>
+  </div>
+
+</div>
+
+<script src="stehende_wellen.js"></script>
+</body>
+</html>

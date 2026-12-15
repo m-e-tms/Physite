@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plattenkondensator</title>
+<style>
+:root{--paper:#fbfaf5;--line:#d3dbe8;--ink:#1d2433;--soft:#5b6578;--pos:#cf3b3b;--posf:#f6d5d5;--neg:#2f9a43;--negf:#d6efd9;--pen:#2f5fb3;--zero:#8a8f99;--zerof:#e6e8ec;--field:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1c1f26;--line:#2d3342;--ink:#ecebe6;--soft:#9aa3b5;--pos:#ff7b72;--posf:#4a2a2c;--neg:#5fd275;--negf:#233a29;--pen:#7fa8ff;--zero:#8a8f99;--zerof:#2b2f38;--field:#262a33;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#1c1f26;--line:#2d3342;--ink:#ecebe6;--soft:#9aa3b5;--pos:#ff7b72;--posf:#4a2a2c;--neg:#5fd275;--negf:#233a29;--pen:#7fa8ff;--zero:#8a8f99;--zerof:#2b2f38;--field:#262a33;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/24px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:12px 20px 40px}
+h1{font-size:28px;line-height:34px;margin:10px 0 14px;font-weight:650}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+.sq{width:34px;height:34px;border:2px solid var(--ink);background:var(--field);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;border-radius:3px;line-height:1}
+.sq[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.sq:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+#stage{width:100%;aspect-ratio:5/3;display:block;border:2px solid var(--ink);background:var(--paper);margin:10px 0 4px}
+.small{font-size:14px;color:var(--soft);line-height:20px}
+.box{display:inline-block;border:2px solid var(--ink);border-radius:3px;padding:0 10px;margin:10px 0 4px;font-weight:600}
+.ctl{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.ctl .lab{min-width:112px;white-space:nowrap}
+.ctl .end{min-width:62px;white-space:nowrap}
+.ctl .end.l{text-align:right}
+.val{display:inline-block;min-width:130px;border:2px solid var(--ink);background:var(--field);padding:0 8px;height:36px;border-radius:3px;white-space:nowrap}
+input{font:inherit;width:130px;height:36px;border:2px solid var(--ink);background:var(--field);color:var(--ink);padding:0 8px;border-radius:3px;min-width:0}
+.btn{font:inherit;border:2px solid var(--ink);background:var(--field);color:var(--ink);padding:0 14px;height:36px;border-radius:18px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--pen);color:#fff;border-color:var(--pen)}
+.btn:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.tag{font-size:13px;color:var(--soft);white-space:normal}
+.f{display:flex;align-items:center;gap:8px;white-space:nowrap;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;margin:10px 0}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px}
+.sw{display:inline-block;width:34px;height:0;vertical-align:middle;margin-right:6px}
+sub{font-size:.7em}
+</style>
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body>
+<nav class="physite-nav" aria-label="Physite"></nav>
+<main>
+<h1>Plattenkondensator</h1>
+
+<canvas id="stage" aria-label="Geladene Kugel zwischen zwei Kondensatorplatten mit Kraftpfeilen"></canvas>
+
+<div class="row">
+  <button class="btn" id="play" aria-pressed="false">Bewegung starten</button>
+  <button class="btn" id="reset">Zurücksetzen</button>
+  <span class="f">t = <span class="val" id="tv">0</span> s</span>
+</div>
+<div class="small" id="info" style="min-height:20px"></div>
+
+<div class="box">Eingaben</div>
+<div class="grid">
+  <label class="f">F<sub>el</sub> = <input id="F" inputmode="decimal" aria-label="Elektrische Kraft in Newton"> N <span class="tag" id="ft"></span></label>
+  <label class="f">d = <input id="D" inputmode="decimal" aria-label="Plattenabstand d in Meter"> m</label>
+  <label class="f">m = <input id="M" inputmode="decimal" aria-label="Masse der Kugel in Kilogramm"> kg</label>
+  <label class="f">W = <input id="W" inputmode="decimal" aria-label="Arbeit an der Kugel in Joule"> J <span class="tag" id="wt"></span></label>
+  <label class="f">Q = <input id="QB" inputmode="decimal" aria-label="Ladung der Kugel Q in Coulomb"> C <span class="tag" id="qt"></span></label>
+</div>
+
+<div class="box">Energie der Kugel</div>
+<div class="grid">
+  <label class="f">E<sub>pot</sub> = <input id="EP" inputmode="decimal" aria-label="Potenzielle Energie in Joule"> J</label>
+  <label class="f">E<sub>kin</sub> = <input id="EK" inputmode="decimal" aria-label="Kinetische Energie in Joule"> J</label>
+</div>
+
+<div class="legend small">
+  <span><span class="sw" style="border-top:3px solid var(--pen)"></span>elektrische Kraft F<sub>el</sub></span>
+  <span><span class="sw" style="border-top:3px solid var(--ink)"></span>Arbeit W (als Kraft W/d)</span>
+  <span id="scale"></span>
+</div>
+</main>
+
+<script>
+let F=2e-3, d=0.1, qk=1e-6, m=1e-3, W=0, ep0=null, ek0=0, tsim=0, done=false, playing=false, last=0, hit=0;
+const $=id=>document.getElementById(id), cv=$('stage'), ctx=cv.getContext('2d');
+const css=getComputedStyle(document.documentElement), C=v=>css.getPropertyValue(v).trim();
+const sgn=q=>q>0?1:q<0?-1:0;
+const fmt=(x,n)=>(x<0?'−':'')+Math.abs(x).toFixed(n).replace('.',',');
+const sup={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function fmtE(x){ if(x===0||!isFinite(x)) return x===0?'0':'∞'; const [mm,e]=Math.abs(x).toExponential(3).split('e');
+  return (x<0?'−':'')+mm.replace('.',',')+'·10'+String(+e).split('').map(c=>sup[c]).join(''); }
+const num=el=>parseFloat(el.value.trim().replace(/\s/g,'').replace('−','-').replace(/[·*]10\^?/,'e').replace(',','.'));
+
+function bad(el,b){ el.style.borderColor=b?'var(--pos)':''; }
+function tags(){ $('qt').textContent=qk>0?'positiv':qk<0?'negativ':'neutral';
+  $('ft').textContent=F>0?'(nach unten)':F<0?'(nach oben)':'';
+  $('wt').textContent=W>0?'(wirkt gegen F_el)':W<0?'(wirkt wie F_el)':''; }
+function reset(){ tsim=0;done=false;hit=0;playing=false;$('play').setAttribute('aria-pressed',false);$('play').textContent='Bewegung starten'; }
+// Keine Eingabebeschränkung; nur Zahlen, d > 0 und m > 0 sind mathematisch nötig
+function field(id,ok,apply){ $(id).oninput=e=>{const v=num(e.target);const good=isFinite(v)&&ok(v);bad(e.target,!good);if(good){apply(v);reset();tags()}}; }
+field('F',()=>true,v=>{F=v});
+field('D',v=>v>0,v=>{d=v});
+field('M',v=>v>0,v=>{m=v});
+field('W',()=>true,v=>{W=v});
+field('QB',()=>true,v=>{qk=v});
+field('EP',()=>true,v=>{ep0=v});
+field('EK',()=>true,v=>{ek0=v});
+const short=x=>String(+x.toPrecision(4)).replace('.',',');
+function setIf(id,x){const el=$(id);if(document.activeElement!==el){el.value=short(x);bad(el,false)}}
+$('F').value='2e-3';$('D').value='0,1';$('M').value='1e-3';$('W').value='0';$('QB').value='1e-6';tags();
+
+// Physik: Start bei E_pot (legt die Position fest) und E_kin (legt die Anfangsgeschwindigkeit fest), beides in Richtung von F_el.
+// F_el > 0 zeigt nach unten, F_el < 0 nach oben. W > 0 wirkt gegen F_el, W < 0 mit F_el; als Kraft W/d.
+// Koordinate s: Abstand von der Mitte, positiv in Richtung der Platte, auf die F_el zeigt; Platten bei ±d/2.
+function phys(){
+  const dir=sgn(F), dir0=dir||1, Fel=Math.abs(F), Fw=W/d;
+  const a=dir?(Fel-Fw)/m:0;
+  const x0=(dir&&ep0!==null)?ep0/Fel:d/2; // E_pot = |F_el|·(Abstand zur Platte in F_el-Richtung)
+  const s0=Math.max(-d/2,Math.min(d/2,d/2-x0));
+  const v0=Math.sign(ek0)*Math.sqrt(2*Math.abs(ek0)/m);
+  let tth=null;
+  for(const T of [d/2,-d/2]){ const A=.5*a,B=v0,Cc=s0-T, ts=[];
+    if(Math.abs(A)<1e-300){ if(B) ts.push(-Cc/B); }
+    else { const D=B*B-4*A*Cc; if(D>=0){ts.push((-B+Math.sqrt(D))/(2*A),(-B-Math.sqrt(D))/(2*A))} }
+    for(const t of ts) if(t>1e-12&&(tth===null||t<tth)) tth=t; }
+  return {dir,dir0,Fel,Fw,a,s0,v0,tth};
+}
+function arrow(x1,y1,x2,y2,col,w){ const a=Math.atan2(y2-y1,x2-x1), h=6+w*2;
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-Math.cos(a)*h*.6,y2-Math.sin(a)*h*.6);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));ctx.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));ctx.closePath();ctx.fill(); }
+function resize(){ const dp=devicePixelRatio||1, w=cv.clientWidth; cv.width=w*dp;cv.height=w*.6*dp;ctx.setTransform(dp,0,0,dp,0,0); }
+addEventListener('resize',resize);
+function plate(x,y,w,h,s){
+  ctx.fillStyle=C(s>0?'--posf':s<0?'--negf':'--zerof');ctx.strokeStyle=C(s>0?'--pos':s<0?'--neg':'--zero');ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.rect(x,y,w,h);ctx.fill();ctx.stroke();
+  ctx.fillStyle=C(s>0?'--pos':s<0?'--neg':'--zero');ctx.font='700 '+Math.round(h*.8)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  if(s) for(let i=1;i<14;i++) ctx.fillText(s>0?'+':'−',x+w*i/14,y+h/2+1);
+}
+$('play').onclick=()=>{ const P=phys(); if(P.tth===null)return; if(done)reset(); playing=!playing;
+  $('play').setAttribute('aria-pressed',playing);$('play').textContent=playing?'Bewegung stoppen':'Bewegung starten'; };
+$('reset').onclick=reset;
+
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  const P=phys(), w=cv.clientWidth,h=w*.6; ctx.clearRect(0,0,w,h);
+  // Wiedergabe: Echtzeit, bei sehr kurzer/langer Dauer Zeitlupe/Zeitraffer; angezeigte Zeit bleibt die physikalische
+  const moving=P.tth!==null, dur=Math.min(8,Math.max(.8,P.tth||1)), scale=moving?P.tth/dur:1;
+  const posAt=t=>Math.max(-d/2,Math.min(d/2,P.s0+P.v0*t+.5*P.a*t*t));
+  if(playing&&moving){ tsim+=dt*scale; if(tsim>=P.tth){tsim=P.tth;done=true;playing=false;hit=(posAt(P.tth)>0?1:-1)*P.dir0;
+    $('play').setAttribute('aria-pressed',false);$('play').textContent='Bewegung starten';} }
+  const sNow=moving?posAt(tsim):P.s0, off=P.dir0*sNow; // off: + = nach unten
+  const v=P.v0+P.a*tsim;
+  $('tv').textContent=fmtE(tsim);
+  setIf('EK',.5*m*v*v);
+  setIf('EP',P.dir?P.Fel*(d/2-sNow):0);
+  $('info').textContent=done?'Die Kugel trifft nach t = '+fmtE(P.tth)+' s auf die '+(hit>0?'untere':'obere')+' Platte.'
+    :!moving?(!P.dir?'Ohne elektrische Kraft bleibt die Kugel in Ruhe.':'Die Kugel bleibt in Ruhe (Kräfte im Gleichgewicht oder Kugel liegt an der Platte).')
+    :'Zeit bis zum Aufprall (berechnet): '+fmtE(P.tth)+' s · Wiedergabe: '+(scale<.999?'Zeitlupe 1 : '+fmt(1/scale,1):scale>1.001?'Zeitraffer '+fmt(scale,1)+' : 1':'Echtzeit');
+
+  const px=w*.14,pw=w*.72,ph=Math.max(16,h*.07),cx=w/2;
+  const G=h*(.15+.57*d/(d+.1)), y0=(h-(G+2*ph))/2, gT=y0+ph, gB=gT+G; // Plattenabstand sättigend dargestellt, gilt für jedes d > 0
+  const R=Math.max(10,w*.02), sT=P.dir; // Polarität der Platten folgt nur aus der Richtung von F_el, unabhängig von der Ladung der Kugel
+  const cy=gT+R+(G-2*R)*(.5+off/d);
+
+  if(sT){ ctx.strokeStyle=C('--line');ctx.lineWidth=1.5;
+    for(let i=1;i<10;i++){const x=px+pw*i/10, y1=gT+4, y2=gB-4; if(Math.abs(x-cx)<R*1.6)continue;
+      ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y2);ctx.stroke();
+      const mm=(y1+y2)/2,dd=sT>0?1:-1;ctx.beginPath();ctx.moveTo(x,mm+dd*6);ctx.lineTo(x-4,mm-dd*3);ctx.lineTo(x+4,mm-dd*3);ctx.closePath();ctx.fillStyle=C('--line');ctx.fill();}}
+  plate(px,y0,pw,ph,sT); plate(px,gB,pw,ph,-sT);
+
+  const mx=px-w*.05; ctx.strokeStyle=C('--soft');ctx.fillStyle=C('--soft');ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(mx,gT);ctx.lineTo(mx,gB);ctx.moveTo(mx-5,gT);ctx.lineTo(mx+5,gT);ctx.moveTo(mx-5,gB);ctx.lineTo(mx+5,gB);ctx.stroke();
+  ctx.font='italic 600 '+Math.round(Math.max(13,w*.024))+'px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText('d',mx-8,(gT+gB)/2);
+
+  ctx.setLineDash([9,7]);ctx.strokeStyle=C('--soft');ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(px*.6,(gT+gB)/2);ctx.lineTo(w-px*.6,(gT+gB)/2);ctx.stroke();ctx.setLineDash([]);
+
+  const maxLen=h*.22, fs=Math.round(Math.max(14,w*.026)); let maxF=0;
+  if(P.dir){ maxF=Math.max(P.Fel,Math.abs(P.Fw));
+    const k=maxF?maxLen/maxF:0;
+    const draw=(x,dir,Fv,col,lw,lab,sub)=>{ if(!Fv)return; const L=Math.max(3,Fv*k), ys=cy+dir*R*1.2, ye=ys+dir*L;
+      arrow(x,ys,x,ye,col,lw);
+      ctx.fillStyle=C('--ink');ctx.font='700 '+fs+'px system-ui,sans-serif';ctx.textBaseline='middle';
+      const ym=(ys+ye)/2, sw=ctx.measureText(lab).width;
+      ctx.textAlign='left';ctx.fillText(lab,x+10,ym);
+      if(sub){ctx.font='700 '+Math.round(fs*.7)+'px system-ui,sans-serif';ctx.fillText(sub,x+10+sw+1,ym+6);} };
+    draw(cx-R*2.2,P.dir,P.Fel,C('--pen'),3,'F','el');
+    if(W) draw(cx+R*2.2,W>0?-P.dir:P.dir,Math.abs(P.Fw),C('--ink'),3,'W','');
+  }
+  $('scale').textContent=maxF?'Maßstab: längster Pfeil = '+fmtE(maxF)+' N':'';
+
+  ctx.beginPath();ctx.arc(cx,cy,R,0,7);const kq=sgn(qk);
+  ctx.fillStyle=C(kq>0?'--posf':kq<0?'--negf':'--zerof');ctx.fill();
+  ctx.lineWidth=2.5;ctx.strokeStyle=C(kq>0?'--pos':kq<0?'--neg':'--zero');ctx.stroke();
+  ctx.fillStyle=C(kq>0?'--pos':kq<0?'--neg':'--zero');ctx.font='700 '+Math.round(R*1.3)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(kq>0?'+':kq<0?'−':'0',cx,cy+1);
+  requestAnimationFrame(frame);
+}
+resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satellitenbahnen – Physik Lernen</title>
+    <link rel="stylesheet" href="test.css">
+    <link rel="stylesheet" href="satellitenbahnen.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+
+<body>
+
+<nav>
+    <a class="element" href="#theorie">📖 Theorie</a>
+    <a class="element" href="#formeln">🔢 Formeln</a>
+    <a class="element" href="#simulation">🛰️ Simulation</a>
+    <a class="element no-border" href="#aufgaben">✏️ Aufgaben</a>
+</nav>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<main>
+
+    <header class="sb-hero">
+        <div class="untertitel">Physik Lernen</div>
+        <h1>Satellitenbahnen</h1>
+        <p>Lerne, wie die Gravitation wirkt</p>
+    </header>
+
+    <!-- ==================== THEORIE ==================== -->
+
+    <div class="card" id="theorie">
+        <h2>🛰️ Was ist eine Satellitenbahn?</h2>
+        <p>
+            Eine Satellitenbahn ist der Weg, den ein Satellit um die Erde beschreibt.
+            Dabei hält nicht ein Motor den Satelliten „in der Luft“, sondern die Gravitationskraft der Erde
+            sorgt dafür, dass er nicht ins All davonfliegt.
+        </p>
+        <p>
+            Satelliten sind überall im Alltag wichtig:
+            GPS, Wettervorhersage, Fernsehsatelliten oder Raumsonden – all das funktioniert nur,
+            weil Satelliten bestimmte Bahnen um die Erde einhalten.
+        </p>
+        <p>
+            Ein Satellit bewegt sich also nicht einfach geradeaus, sondern wird ständig von der Erde angezogen.
+            Genau dadurch entsteht seine Bahn.
+        </p>
+
+        <div class="widget">
+            <h3>🏀 Warum fällt ein Satellit nicht herunter?</h3>
+            <p>
+                Stell dir vor, du wirfst einen Ball waagerecht. Er bewegt sich nach vorne und fällt gleichzeitig zur Erde.
+            </p>
+            <p>
+                Ein Satellit macht <b>genau dasselbe</b> – aber er bewegt sich so schnell, dass die Erdoberfläche
+                unter ihm wegkrümmt. Er fällt <i>ständig um die Erde herum</i>.
+            </p>
+            <p class="sb-hint">
+                💡 In der <a href="#simulation" style="color:#8fd3ff">Simulation</a> kannst du die Startgeschwindigkeit verändern:
+                Zu langsam → Absturz. Zu schnell → der Satellit entkommt.
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🌍 Kreisbahn oder Ellipsenbahn?</h2>
+        <p>
+            Satelliten bewegen sich meistens auf Kreisbahnen oder Ellipsenbahnen.
+        </p>
+
+        <div class="widget">
+            <h4>✅ Kreisbahn</h4>
+            <p>
+                Bei einer Kreisbahn ist der Abstand zur Erde immer gleich.
+                Der Satellit fliegt mit konstanter Entfernung um die Erde.
+            </p>
+        </div>
+
+        <div class="widget">
+            <h4>✅ Ellipsenbahn</h4>
+            <p>Die wichtigsten Punkte heißen:</p>
+            <p>
+                <b>Perigäum:</b> erdnächster Punkt<br>
+                <b>Apogäum:</b> erdfernster Punkt
+            </p>
+            <p>Im Perigäum ist der Satellit schneller, im Apogäum langsamer.</p>
+        </div>
+
+        <div class="widget">
+            <h3>⚡ Warum bleibt der Satellit auf seiner Bahn?</h3>
+            <p>
+                Die Erde zieht den Satelliten mit der Gravitationskraft an.
+                Diese Kraft wirkt immer zum Erdmittelpunkt hin und hält den Satelliten auf seiner Bahn.
+                Man sagt auch: Die Gravitationskraft liefert die Zentripetalkraft.
+            </p>
+            <p>
+                Ohne diese Kraft würde der Satellit nicht weiter kreisen, sondern sich geradlinig vom Orbit entfernen.
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="widget">
+            <h2>📐 Die wichtigste Kraft: Gravitationskraft</h2>
+            <span class="box">F = G · M · m / r²</span>
+        </div>
+
+        <div class="widget">
+            <div class="sb-scroll">
+                <table class="sb-table">
+                    <tr>
+                        <th>Symbol</th>
+                        <th>Name</th>
+                        <th>Einheit</th>
+                        <th>Bedeutung</th>
+                    </tr>
+                    <tr>
+                        <td>F</td>
+                        <td>Gravitationskraft</td>
+                        <td>N</td>
+                        <td>Anziehungskraft zwischen Erde und Satellit</td>
+                    </tr>
+                    <tr>
+                        <td>G</td>
+                        <td>Gravitationskonstante</td>
+                        <td>N·m²/kg²</td>
+                        <td>Naturkonstante</td>
+                    </tr>
+                    <tr>
+                        <td>M</td>
+                        <td>Masse der Erde</td>
+                        <td>kg</td>
+                        <td>Masse des Planeten</td>
+                    </tr>
+                    <tr>
+                        <td>m</td>
+                        <td>Masse des Satelliten</td>
+                        <td>kg</td>
+                        <td>Masse des Satelliten</td>
+                    </tr>
+                    <tr>
+                        <td>r</td>
+                        <td>Abstand vom Erdmittelpunkt</td>
+                        <td>m</td>
+                        <td>Entfernung zum Zentrum der Erde</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="widget">
+            <h2>🚀 Warum ist der Satellit mal schneller und mal langsamer?</h2>
+            <p>Ein Satellit ist im Perigäum am schnellsten und im Apogäum am langsamsten.</p>
+            <p>
+                Das liegt daran, dass sich bei einer Ellipsenbahn ständig Energie zwischen
+                Bewegungsenergie und Lageenergie umwandelt:
+            </p>
+            <ul>
+                <li>Nähe zur Erde → größere Geschwindigkeit</li>
+                <li>größere Entfernung → kleinere Geschwindigkeit</li>
+            </ul>
+            <p>Die Geschwindigkeit auf einer Kreisbahn kann man berechnen mit:</p>
+            <span class="box">v = &radic;(G · M / r)</span>
+        </div>
+    </div>
+
+    <div class="card" id="formeln">
+        <div class="widget">
+            <h2>🔢 Die wichtigsten Formeln</h2>
+            <span class="box"><p><b>Gravitationskraft</b></p>
+                <p>F = G · M · m / r²</p></span>
+            <span class="box"><p><b>Kreisbahngeschwindigkeit</b></p>
+                <p>v = &radic;(G · M / r)</p></span>
+            <span class="box"><p><b>Fluchtgeschwindigkeit</b></p>
+                <p>v = &radic;(2 · G · M / r)</p></span>
+            <span class="box"><p><b>Kinetische Energie</b></p>
+                <p>E<sub>kin</sub> = ½ · m · v²</p></span>
+            <span class="box"><p><b>Potentielle Energie im Gravitationsfeld</b></p>
+                <p>E<sub>pot</sub> = −G · M · m / r</p></span>
+            <span class="box"><p><b>Gesamtenergie (Kreisbahn)</b></p>
+                <p>E<sub>ges</sub> = −½ · G · M · m / r</p></span>
+            <span class="box"><p><b>Umlaufzeit einer Kreisbahn</b></p>
+                <p>T = 2&pi; · &radic;(r³ / (G · M))</p></span>
+        </div>
+
+        <div class="widget">
+            <h2>📖 Erklärung der Variablen</h2>
+            <div class="sb-scroll">
+                <table class="sb-table">
+                    <tr>
+                        <th>Symbol</th>
+                        <th>Name</th>
+                        <th>Einheit</th>
+                        <th>Bedeutung</th>
+                    </tr>
+                    <tr><td>G</td><td>Gravitationskonstante</td><td>N·m²/kg²</td><td>Naturkonstante</td></tr>
+                    <tr><td>M</td><td>Masse der Erde</td><td>kg</td><td>Masse der Erde</td></tr>
+                    <tr><td>m</td><td>Masse des Satelliten</td><td>kg</td><td>Masse des Satelliten</td></tr>
+                    <tr><td>r</td><td>Abstand</td><td>m</td><td>Entfernung zum Erdmittelpunkt</td></tr>
+                    <tr><td>v</td><td>Geschwindigkeit</td><td>m/s</td><td>Geschwindigkeit des Satelliten</td></tr>
+                    <tr><td>F</td><td>Kraft</td><td>N</td><td>Gravitationskraft</td></tr>
+                    <tr><td>T</td><td>Umlaufzeit</td><td>s</td><td>Zeit für einen vollständigen Umlauf</td></tr>
+                    <tr><td>E<sub>kin</sub></td><td>kinetische Energie</td><td>J</td><td>Bewegungsenergie</td></tr>
+                    <tr><td>E<sub>pot</sub></td><td>potentielle Energie</td><td>J</td><td>Lageenergie im Gravitationsfeld</td></tr>
+                    <tr><td>E<sub>ges</sub></td><td>Gesamtenergie</td><td>J</td><td>Summe aus kinetischer und potentieller Energie</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="widget">
+            <h2>✨ Wichtige Merksätze</h2>
+            <ul>
+                <li>Die Erde hält den Satelliten mit ihrer Gravitationskraft auf der Bahn.</li>
+                <li>Bei einer Kreisbahn bleibt der Abstand zur Erde gleich.</li>
+                <li>Bei einer Ellipsenbahn ändert sich der Abstand ständig.</li>
+                <li>Im Perigäum ist die Geschwindigkeit am größten.</li>
+                <li>Im Apogäum ist die Geschwindigkeit am kleinsten.</li>
+                <li>Die potentielle Energie im Gravitationsfeld ist negativ.</li>
+                <li>Je weiter der Satellit von der Erde entfernt ist, desto kleiner ist die Gravitationskraft.</li>
+            </ul>
+        </div>
+
+        <div class="widget">
+            <h2>🧭 Sonderfall: Geostationäre Bahn</h2>
+            <p>
+                Ein geostationärer Satellit umkreist die Erde so, dass er für Beobachter am
+                Boden scheinbar an einer Stelle bleibt.
+                Er benötigt dafür genau die passende Umlaufzeit und Höhe.
+            </p>
+            <p>
+                Solche Satelliten werden zum Beispiel für Fernsehübertragung und
+                Wetterbeobachtung genutzt.
+            </p>
+            <p class="sb-hint">💡 In der Simulation gibt es dafür eine Schnellauswahl.</p>
+
+            <div class="widget">
+                <h2>Hinweis zum Vorzeichen</h2>
+                <p>
+                    Bei Satellitenbahnen wird der Abstand r immer positiv angegeben, weil er eine
+                    Entfernung ist. Geschwindigkeit und Energie können sich jedoch je nach
+                    Bahnabschnitt ändern.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SIMULATION ==================== -->
+
+    <section class="sb-sim" id="simulation">
+        <h2>🛰️ Simulation</h2>
+        <p class="sb-lead">
+            Wähle Planet, Abstand, Geschwindigkeit und Richtung – dann starte den Satelliten.
+            Ein Klick auf den Satelliten zeigt den Rechenweg für die aktuelle Position.
+        </p>
+
+        <div class="sb-grid">
+
+            <!-- Steuerung -->
+            <aside class="sb-controls">
+
+                <div class="sb-panel">
+                    <div class="sb-panel-head">Schnellauswahl</div>
+                    <div class="sb-panel-body">
+                        <div class="sb-presets">
+                            <button class="sb-btn small" data-preset="kreis">⊙ Kreisbahn</button>
+                            <button class="sb-btn small" data-preset="ellipse">○ Ellipse</button>
+                            <button class="sb-btn small" data-preset="geo">🧭 Geostationär</button>
+                            <button class="sb-btn small" data-preset="flucht">✦ Flucht</button>
+                            <button class="sb-btn small" data-preset="absturz">⚠ Absturz</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sb-panel">
+                    <div class="sb-panel-head">Planet</div>
+                    <div class="sb-panel-body">
+                        <label>Auswahl
+                            <select id="planetSelect">
+                                <option value="erde">🌍 Erde</option>
+                                <option value="mars">🔴 Mars</option>
+                                <option value="jupiter">🟤 Jupiter</option>
+                                <option value="mond">⚫ Mond</option>
+                                <option value="custom">⚙️ Eigener Planet</option>
+                            </select>
+                        </label>
+                        <div class="sb-row"><span>Masse M</span><span class="sb-mono" id="dispMasse">—</span></div>
+                        <div class="sb-row"><span>Radius R</span><span class="sb-mono" id="dispRadius">—</span></div>
+                        <div id="customRow" style="display:none">
+                            <label>Masse (× 10²⁴ kg)
+                                <input type="range" id="customMass" min="0.1" max="2000" step="0.1" value="5.972">
+                                <span class="sb-mono" id="customMassVal">—</span>
+                            </label>
+                            <div class="sb-note">Der eigene Planet hat den Radius der Erde.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sb-panel">
+                    <div class="sb-panel-head">Startbedingungen</div>
+                    <div class="sb-panel-body">
+                        <label>Abstand r₀ vom Mittelpunkt
+                            <input type="range" id="distSlider" min="0" max="1000" step="1" value="0">
+                            <div class="sb-row"><span></span><span class="sb-mono" id="distVal">—</span></div>
+                        </label>
+                        <label>Startgeschwindigkeit v₀
+                            <input type="range" id="velSlider" min="0.2" max="1.6" step="0.005" value="1">
+                            <div class="sb-row"><span></span><span class="sb-mono" id="velVal">—</span></div>
+                        </label>
+                        <label>Richtung θ von v₀
+                            <input type="range" id="angleSlider" min="0" max="360" step="1" value="90">
+                            <div class="sb-row"><span></span><span class="sb-mono" id="angleVal">—</span></div>
+                        </label>
+                        <div class="sb-note">θ = 90° zeigt senkrecht zum Radius (tangential), θ = 0° vom Planeten weg.</div>
+                        <hr class="sb-sep">
+                        <div class="sb-row"><span>Kreisbahngeschw. v<sub>c</sub></span><span class="sb-mono" id="vcVal">—</span></div>
+                        <div class="sb-row"><span>Fluchtgeschw. v<sub>F</sub></span><span class="sb-mono" id="vescVal">—</span></div>
+                        <div class="sb-row"><span>v₀ / v<sub>c</sub></span><span class="sb-mono" id="ratioVal">—</span></div>
+                    </div>
+                </div>
+
+                <div class="sb-panel">
+                    <div class="sb-panel-head">Anzeige</div>
+                    <div class="sb-panel-body">
+                        <label class="sb-check"><input type="checkbox" id="showVec" checked> Kraft F<sub>G</sub></label>
+                        <label class="sb-check"><input type="checkbox" id="showVel" checked> Geschwindigkeit v</label>
+                        <label class="sb-check"><input type="checkbox" id="showTrail" checked> Spur des Satelliten</label>
+                        <label class="sb-check"><input type="checkbox" id="showOrbit" checked> Berechnete Bahn</label>
+                        <label class="sb-check"><input type="checkbox" id="showApsides"> Perigäum / Apogäum</label>
+                        <label>Ablaufgeschwindigkeit
+                            <input type="range" id="speedSlider" min="0.25" max="4" step="0.25" value="1">
+                            <div class="sb-row"><span></span><span class="sb-mono" id="speedVal">1×</span></div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="sb-panel">
+                    <div class="sb-panel-head">Satellitenmasse</div>
+                    <div class="sb-panel-body">
+                        <label>m
+                            <input type="range" id="satMass" min="100" max="5000" step="100" value="1000">
+                            <div class="sb-row"><span></span><span class="sb-mono" id="satMassVal">1.000 kg</span></div>
+                        </label>
+                        <div class="sb-note">Die Masse ändert die Bahn nicht (sie kürzt sich heraus) – aber Kraft und Energien.</div>
+                    </div>
+                </div>
+
+                <div class="sb-btn-row">
+                    <button class="sb-btn primary" id="startBtn">▶ Start</button>
+                    <button class="sb-btn danger" id="resetBtn">↺ Reset</button>
+                </div>
+            </aside>
+
+            <!-- Bühne -->
+            <div class="sb-stage">
+                <div class="sb-canvas-wrap" id="canvasWrap">
+                    <canvas id="simCanvas"></canvas>
+                    <div class="sb-msg" id="simMsg"></div>
+                    <div class="sb-overlay-label" id="orbitLabel"></div>
+                    <div id="tooltip"></div>
+                </div>
+
+                <div class="sb-data">
+                    <div class="sb-panel">
+                        <div class="sb-panel-head">Live-Daten</div>
+                        <div class="sb-panel-body">
+                            <div class="sb-row"><span>Zeit t</span><span class="sb-mono" id="hud-t">—</span></div>
+                            <div class="sb-row"><span>Abstand r</span><span class="sb-mono" id="hud-r">—</span></div>
+                            <div class="sb-row"><span>Höhe über Oberfläche</span><span class="sb-mono" id="hud-h">—</span></div>
+                            <div class="sb-row"><span>Geschwindigkeit v</span><span class="sb-mono" id="hud-v">—</span></div>
+                            <div class="sb-row"><span>Kraft F<sub>G</sub></span><span class="sb-mono orange" id="hud-f">—</span></div>
+                            <div class="sb-row"><span>Beschleunigung a</span><span class="sb-mono orange" id="hud-a">—</span></div>
+                        </div>
+                    </div>
+
+                    <div class="sb-panel">
+                        <div class="sb-panel-head">Energien</div>
+                        <div class="sb-panel-body">
+                            <div class="sb-row"><span>E<sub>kin</sub></span><span class="sb-mono green" id="hud-ekin">—</span></div>
+                            <div class="sb-row"><span>E<sub>pot</sub></span><span class="sb-mono orange" id="hud-epot">—</span></div>
+                            <div class="sb-row"><span>E<sub>ges</sub></span><span class="sb-mono yellow" id="hud-eges">—</span></div>
+                            <div class="sb-note">Anteil E<sub>kin</sub> (grün) und |E<sub>pot</sub>| (orange):</div>
+                            <div class="sb-bar"><div class="kin" id="ekinBar" style="width:50%"></div></div>
+                            <div class="sb-bar"><div class="pot" id="epotBar" style="width:50%"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="sb-panel">
+                        <div class="sb-panel-head">Bahndaten</div>
+                        <div class="sb-panel-body">
+                            <div class="sb-row"><span>Umlaufzeit T</span><span class="sb-mono purple" id="kep-T">—</span></div>
+                            <div class="sb-row"><span>Perigäum r<sub>P</sub></span><span class="sb-mono purple" id="kep-rp">—</span></div>
+                            <div class="sb-row"><span>Apogäum r<sub>A</sub></span><span class="sb-mono purple" id="kep-ra">—</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== AUFGABEN ==================== -->
+
+    <section class="sb-tasks" id="aufgaben">
+        <h2>✏️ Aufgaben</h2>
+        <p class="sb-lead">Rechne selbst nach – die Werte werden jedes Mal neu gewürfelt (Erde, G = 6,674·10⁻¹¹ N·m²/kg²).</p>
+
+        <div class="sb-task-box">
+            <div class="sb-task-header">
+                <span class="sb-badge easy" id="taskBadge">Leicht</span>
+                <strong id="taskTitle">Aufgabe</strong>
+                <span style="margin-left:auto;font-size:13px;color:#9fa8ff" id="taskScore">0 / 0 richtig</span>
+            </div>
+            <div class="sb-task-q" id="taskQ"></div>
+            <div class="sb-task-input-row">
+                <input type="text" id="taskInput" inputmode="decimal" placeholder="Deine Antwort" autocomplete="off">
+                <span class="sb-unit" id="taskUnit"></span>
+                <button class="sb-btn primary" id="taskCheck" style="flex:none;padding:10px 18px">Prüfen</button>
+            </div>
+            <div class="sb-task-result" id="taskResult"></div>
+            <div class="sb-task-steps" id="taskSteps"></div>
+            <div class="sb-task-controls">
+                <button class="sb-btn" id="taskNext">Neue Aufgabe →</button>
+                <button class="sb-btn" id="taskSolution">Lösungsweg</button>
+                <select id="taskDiff" title="Schwierigkeit">
+                    <option value="all">Alle Schwierigkeiten</option>
+                    <option value="easy">Leicht</option>
+                    <option value="medium">Mittel</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Rechenweg-Pop-up -->
+<div class="sb-overlay" id="rwOverlay" hidden>
+    <div class="sb-modal">
+        <button class="close" id="rwClose" aria-label="Schließen">×</button>
+        <h3>📐 Rechenweg – aktuelle Position</h3>
+        <div id="rwContent"></div>
+    </div>
+</div>
+
+<footer>
+    <p>📘 Physik Lernplattform – Satellitenbahnen</p>
+    <p style="margin-top: 6px;">Für Schülerinnen und Schüler</p>
+</footer>
+
+<script src="satellitenbahnen.js"></script>
+</body>
+</html>

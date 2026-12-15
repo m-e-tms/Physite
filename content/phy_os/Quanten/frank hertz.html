@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Franck-Hertz-Versuch – Interaktive Lernumgebung</title>
+  <link rel="stylesheet" href="test.css">
+
+  <style>
+    /* ──────────────────────────────────────────────────────────────
+       Ergänzungen zu test.css – nur für Elemente, die test.css nicht
+       kennt (Regler, Buttons, Messkacheln, Tabellen) sowie für
+       Smartphone-Darstellung. Farben/Radien stammen aus test.css.
+       ────────────────────────────────────────────────────────────── */
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+    /* Fließtext lesbar halten (die 32px der .card gelten für Überschriften/Formeln weiter) */
+    .card p, .card li, .card td, .card th { font-size: clamp(16px, 1.7vw, 22px); line-height: 1.65; }
+    .card h2 { font-family: Arial; }
+    .card .left-text { text-align: left; }
+    .card .note {
+      text-align: left; font-family: Arial; border-left: 4px solid #ffb74d;
+      background: #1a1408; padding: 10px 16px; border-radius: 0 10px 10px 0;
+      font-size: clamp(15px, 1.5vw, 19px); line-height: 1.55; margin: 20px 0;
+    }
+    .card .scroll { overflow-x: auto; padding: 0; }
+    .card .scroll > canvas, .card .scroll > svg {
+      display: block; margin: 0 auto; width: 100%; max-width: 900px; min-width: 640px; height: auto;
+    }
+    .card .scroll > svg { background: #0b0b12; border-radius: 10px; }
+
+    /* Bedienelemente */
+    .card .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 8px 30px; text-align: left; }
+    .card .ctrl { padding: 4px 6px; }
+    .card .ctrl label { display: flex; justify-content: space-between; align-items: baseline; font-family: Arial; font-size: clamp(15px, 1.5vw, 19px); line-height: 1.4; }
+    .card .ctrl output { font-weight: bold; color: #80deea; }
+    .card input[type=range] { width: 100%; accent-color: #4dd0e1; cursor: pointer; margin: 6px 0 2px; }
+    .card .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 8px 0 0; }
+    .card .btn {
+      font-family: Arial; font-size: clamp(15px, 1.5vw, 19px); line-height: 1.2; color: #ffffff;
+      background: #444444; border: 2px solid #666666; border-radius: 10px;
+      padding: 12px 24px; cursor: pointer;
+    }
+    .card .btn:hover { background: #333333; border-color: #ffffff; }
+    .card .btn:focus-visible, .card input[type=range]:focus-visible { outline: 3px solid #4dd0e1; outline-offset: 2px; }
+    .card .btn.on { background: #2a4a6a; border-color: #80deea; }
+
+    /* Messkacheln */
+    .card .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; padding: 0; }
+    .card .tile { background: #111111; border: 2px solid #666666; border-radius: 10px; padding: 8px 12px; text-align: left; line-height: 1.3; }
+    .card .tile .k { display: block; font-family: Arial; font-size: 14px; color: #aaaaaa; }
+    .card .tile .v { display: block; font-family: Arial; font-size: clamp(18px, 2vw, 25px); color: #ffffff; }
+    .card .tile .s { display: block; font-family: Arial; font-size: 13px; color: #9aa0aa; min-height: 1.3em; }
+    .card .tile.wide { grid-column: span 2; }
+    .card .lamp { display: inline-block; width: 14px; height: 14px; padding: 0; border-radius: 50%; background: #333333; border: 1px solid #888888; margin-right: 8px; vertical-align: middle; }
+    .card .lamp.on { background: #ffd54f; box-shadow: 0 0 14px #ffd54f; }
+    .card .log { text-align: left; font-family: Arial; font-size: 15px; line-height: 1.5; min-height: 9em; background: #111111; border: 2px solid #666666; border-radius: 10px; padding: 8px 14px; }
+    .card .log div { padding: 0; }
+    .card .dot { display: inline-block; width: 10px; height: 10px; padding: 0; border-radius: 50%; margin-right: 8px; }
+
+    .card .plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; padding: 0; }
+    .card .plots canvas { width: 100%; max-width: 100%; min-width: 0; height: auto; }
+
+    /* Tabellen */
+    .card table { margin: 10px auto; border-collapse: collapse; font-family: Arial; }
+    .card th, .card td { border: 1px solid #666666; padding: 6px 14px; }
+    .card th { background: #222222; }
+    .card tr.main td { color: #80deea; font-weight: bold; }
+    .card ul.items { text-align: left; font-family: Arial; display: inline-block; }
+    .card .legend-sw { display: inline-block; width: 14px; height: 14px; padding: 0; border-radius: 3px; margin-right: 8px; vertical-align: middle; }
+    sub, sup { line-height: 0; }
+
+    /* Dropdown aus test.css: am rechten Rand nicht aus dem Fenster laufen lassen, per Tastatur/Touch erreichbar */
+    .dropdown-content { left: auto; right: 0; text-align: left; }
+    .dropdown:focus-within .dropdown-content { display: block; }
+
+
+    /* Hover-Anzeige der Messwerte: schwebende Ansicht über der Röhre.
+       position:absolute -> kein Einfluss auf das Layout, die Messwert-Kacheln bleiben an ihrer Stelle. */
+    .card .tube-wrap { position: relative !important; }
+    .card .tube-wrap .hud {
+      position: absolute !important; top: 10px; right: 10px; z-index: 50; pointer-events: none;
+      display: grid !important; grid-template-columns: auto auto; gap: 2px 14px; padding: 8px 12px; margin: 0;
+      background: rgba(17,17,17,.92); border: 2px solid #666666; border-radius: 10px;
+      font-family: Arial; font-size: 14px; line-height: 1.35; text-align: left; color: #aaaaaa;
+      opacity: 0 !important; transform: translateY(-6px); transition: opacity .15s ease, transform .15s ease;
+    }
+    .card .tube-wrap .hud span, .card .tube-wrap .hud b { font-family: Arial; font-size: 14px; line-height: 1.35; padding: 0; margin: 0; }
+    .card .tube-wrap .hud b { color: #ffffff; text-align: right; font-weight: bold; }
+    .card .tube-wrap:hover .hud, .card .tube-wrap:focus-within .hud { opacity: 1 !important; transform: none; }
+    @media (hover: none) { .card .tube-wrap .hud { opacity: 1 !important; transform: none; } }  /* Touch: immer sichtbar */
+
+    @media (max-width: 700px) {
+      .card { margin: 64px 3% 4%; padding: 4%; font-size: 20px; border-radius: 20px; }
+      .card .widget { padding: 14px; margin: 5% 0; }
+      nav .element { padding: 12px 8px; font-size: 13px; }
+      .card .tile.wide { grid-column: span 1; }
+    }
+  </style>
+
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+  <nav>
+    <div class="element" data-target="einfuehrung" role="link" tabindex="0">Einführung</div>
+    <div class="element" data-target="aufbau" role="link" tabindex="0">Aufbau</div>
+    <div class="element" data-target="simulation" role="link" tabindex="0">Simulation</div>
+    <div class="element no-border dropdown" tabindex="0">
+      Hintergrund ▾
+      <div class="dropdown-content">
+        <button data-target="ionisierung">Info: Ionisierung</button>
+        <button data-target="theorie">Theorie</button>
+        <button data-target="auswertung">Auswertung</button>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ═══════════════ A. EINFÜHRUNG ═══════════════ -->
+  <div class="card" id="einfuehrung">
+
+    <h1>Der Franck-Hertz-Versuch</h1>
+
+    <div class="widget">
+      <h2>Einführung</h2>
+
+      <p>Der Franck-Hertz-Versuch wurde 1914 von James Franck und Gustav Hertz durchgeführt (Nobelpreis für Physik 1925).
+      Er zeigt direkt, dass Atome Energie nicht in beliebigen Mengen, sondern nur in festen Portionen aufnehmen können.</p>
+
+      <p><b>Die Frage:</b> Kann ein Elektron beim Zusammenstoß mit einem Gasatom beliebig viel Energie abgeben?
+      Nach der klassischen Physik wäre das möglich. Der Versuch zeigt etwas anderes.</p>
+
+      <p><b>Die Idee:</b> Elektronen werden von einer Glühkathode aus durch eine einstellbare Spannung beschleunigt und
+      fliegen durch ein verdünntes Gas. Hinter dem Gitter misst man den Strom der Elektronen, die noch genug Energie haben,
+      um eine kleine Gegenspannung zu überwinden. Steigert man die Beschleunigungsspannung, bricht dieser Strom
+      <b>immer wieder</b> ein und steigt danach erneut an.</p>
+
+      <p><b>Die Deutung:</b> Erreichen die Elektronen eine bestimmte Energie, können sie ihre Energie bei einem
+      <b>inelastischen Stoß</b> an ein Atom abgeben – aber nur genau so viel, wie das Atom für den Sprung auf ein höheres
+      Energieniveau braucht. Der Abstand der Stromeinbrüche entspricht dieser Anregungsenergie.</p>
+
+      <p><b>Die Bedeutung:</b> Der Versuch bestätigt, dass Atome <b>diskrete (quantisierte) Energieniveaus</b> besitzen –
+      eine Grundlage des Bohr’schen Atommodells und der Quantenphysik.</p>
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════ B. VERSUCHSAUFBAU ═══════════════ -->
+  <div class="card" id="aufbau">
+
+    <h1>Versuchsaufbau</h1>
+
+    <div class="widget">
+      <h2>Schaltbild der Röhre</h2>
+
+      <div class="scroll">
+      <svg viewBox="0 0 900 480" role="img" aria-label="Schaltbild des Franck-Hertz-Versuchs mit Glühkathode, Gitter, Auffänger, Spannungsquellen und Strommessgerät" font-family="Arial" font-size="16" fill="#ffffff">
+        <defs>
+          <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#ffd54f"/></marker>
+        </defs>
+
+        <!-- Glasröhre -->
+        <rect x="140" y="70" width="620" height="230" rx="40" fill="#10101a" stroke="#8a8a96" stroke-width="3"/>
+
+        <!-- Gasatome -->
+        <g fill="none" stroke="#6f7886" stroke-width="1.6">
+          <circle cx="285" cy="100" r="5"/><circle cx="330" cy="130" r="5"/><circle cx="375" cy="98" r="5"/>
+          <circle cx="415" cy="140" r="5"/><circle cx="455" cy="105" r="5"/><circle cx="495" cy="135" r="5"/>
+          <circle cx="525" cy="98" r="5"/><circle cx="300" cy="235" r="5"/><circle cx="345" cy="260" r="5"/>
+          <circle cx="390" cy="228" r="5"/><circle cx="430" cy="262" r="5"/><circle cx="470" cy="236" r="5"/>
+          <circle cx="510" cy="262" r="5"/><circle cx="535" cy="228" r="5"/><circle cx="300" cy="170" r="5"/>
+          <circle cx="470" cy="205" r="5"/><circle cx="615" cy="120" r="5"/><circle cx="630" cy="235" r="5"/>
+          <circle cx="598" cy="265" r="5"/><circle cx="650" cy="150" r="5"/><circle cx="725" cy="235" r="5"/>
+          <circle cx="352" cy="205" r="5"/><circle cx="560" cy="150" r="0"/>
+        </g>
+        <text x="445" y="292" text-anchor="middle" fill="#9aa0aa" font-size="15">gasgefüllter Raum (Neon-Atome, niedriger Druck)</text>
+
+        <!-- Glühkathode -->
+        <path d="M215,150 l-12,6 l24,6 l-24,6 l24,6 l-24,6 l24,6 l-12,6" fill="none" stroke="#ff7043" stroke-width="3"/>
+        <line x1="238" y1="140" x2="238" y2="202" stroke="#cfd8dc" stroke-width="6"/>
+        <text x="215" y="36" text-anchor="middle" font-weight="bold">Glühkathode K</text>
+        <line x1="222" y1="44" x2="228" y2="132" stroke="#999" stroke-width="1.2"/>
+
+        <!-- Gitter -->
+        <line x1="560" y1="100" x2="560" y2="272" stroke="#e0e0e0" stroke-width="4" stroke-dasharray="3 7"/>
+        <text x="560" y="34" text-anchor="middle" font-weight="bold">Beschleunigungs-</text>
+        <text x="560" y="53" text-anchor="middle" font-weight="bold">elektrode G (Gitter)</text>
+        <line x1="560" y1="60" x2="560" y2="96" stroke="#999" stroke-width="1.2"/>
+
+        <!-- Auffänger -->
+        <line x1="690" y1="110" x2="690" y2="262" stroke="#cfd8dc" stroke-width="7"/>
+        <text x="718" y="34" text-anchor="middle" font-weight="bold">Auffänger-</text>
+        <text x="718" y="53" text-anchor="middle" font-weight="bold">elektrode A</text>
+        <line x1="700" y1="60" x2="692" y2="104" stroke="#999" stroke-width="1.2"/>
+
+        <!-- Weg der Elektronen -->
+        <path id="ep" d="M246,185 H686" fill="none" stroke="#ffd54f" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#arr)"/>
+        <text x="400" y="176" text-anchor="middle" fill="#ffd54f" font-size="15">Weg der Elektronen  K → G → A</text>
+        <g fill="#80d8ff">
+          <circle r="5"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".6 0 .9 .5"><mpath href="#ep"/></animateMotion></circle>
+          <circle r="5"><animateMotion dur="4s" begin="1s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".6 0 .9 .5"><mpath href="#ep"/></animateMotion></circle>
+          <circle r="5"><animateMotion dur="4s" begin="2s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".6 0 .9 .5"><mpath href="#ep"/></animateMotion></circle>
+          <circle r="5"><animateMotion dur="4s" begin="3s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".6 0 .9 .5"><mpath href="#ep"/></animateMotion></circle>
+        </g>
+
+        <!-- Verdrahtung -->
+        <g fill="none" stroke="#b0b0b8" stroke-width="2">
+          <!-- Heizkreis -->
+          <path d="M215,150 V122 H165 V420 H180"/>
+          <path d="M196,420 H215 V192"/>
+          <!-- Beschleunigungsspannung K → G -->
+          <path d="M215,370 H373"/>
+          <path d="M397,370 H560 V272"/>
+          <!-- gemeinsamer Knoten, Gegenspannung G → Strommesser → A -->
+          <path d="M560,370 H688"/>
+          <path d="M712,370 H870 V185 H852"/>
+          <path d="M808,185 H690"/>
+        </g>
+        <circle cx="560" cy="370" r="4" fill="#b0b0b8"/>
+        <circle cx="215" cy="370" r="4" fill="#b0b0b8"/>
+
+        <!-- Heizspannung U_H -->
+        <line x1="180" y1="408" x2="180" y2="432" stroke="#fff" stroke-width="3"/>
+        <line x1="196" y1="398" x2="196" y2="442" stroke="#fff" stroke-width="2"/>
+        <text x="188" y="466" text-anchor="middle" fill="#ffd54f">Heizspannung U<tspan font-size="12" dy="4">H</tspan></text>
+
+        <!-- Beschleunigungsspannung U_B (einstellbar) -->
+        <line x1="373" y1="358" x2="373" y2="382" stroke="#fff" stroke-width="4"/>
+        <line x1="397" y1="346" x2="397" y2="394" stroke="#fff" stroke-width="2"/>
+        <line x1="360" y1="396" x2="412" y2="344" stroke="#ffd54f" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="410" y="336" fill="#ffd54f" font-size="15">+</text>
+        <text x="385" y="425" text-anchor="middle" fill="#ffd54f">Beschleunigungsspannung U<tspan font-size="12" dy="4">B</tspan></text>
+
+        <!-- Gegenspannung U_G -->
+        <line x1="688" y1="346" x2="688" y2="394" stroke="#fff" stroke-width="2"/>
+        <line x1="712" y1="358" x2="712" y2="382" stroke="#fff" stroke-width="4"/>
+        <text x="676" y="336" fill="#ffd54f" font-size="15">+</text>
+        <text x="724" y="336" fill="#ffd54f" font-size="15">−</text>
+        <text x="700" y="425" text-anchor="middle" fill="#ffd54f">Gegenspannung U<tspan font-size="12" dy="4">G</tspan></text>
+
+        <!-- Strommessgerät -->
+        <circle cx="830" cy="185" r="22" fill="#10101a" stroke="#ffffff" stroke-width="2.5"/>
+        <text x="830" y="192" text-anchor="middle" font-weight="bold" font-size="20">A</text>
+        <text x="830" y="140" text-anchor="middle" font-weight="bold">Strommessgerät</text>
+        <text x="830" y="158" text-anchor="middle" fill="#9aa0aa" font-size="14">(Auffängerstrom I<tspan font-size="11" dy="3">A</tspan><tspan dy="-3">)</tspan></text>
+      </svg>
+      </div>
+
+      <p>Die Beschriftung zeigt alle wichtigen Bauteile. Die gelben Punkte veranschaulichen den Weg der Elektronen von
+      der Kathode über das Gitter bis zum Auffänger – sie werden unterwegs immer schneller.</p>
+    </div>
+
+    <div class="widget">
+      <h2>Die Bauteile</h2>
+      <ul class="items">
+        <li><b>Glühkathode (K):</b> wird durch die <b>Heizspannung U<sub>H</sub></b> zum Glühen gebracht und sendet Elektronen aus.</li>
+        <li><b>Beschleunigungselektrode (Gitter G):</b> zwischen K und G liegt die einstellbare <b>Beschleunigungsspannung U<sub>B</sub></b>.</li>
+        <li><b>Gasgefüllter Raum:</b> verdünntes Gas; hier stoßen die Elektronen mit Atomen zusammen.</li>
+        <li><b>Auffängerelektrode (A):</b> sammelt die Elektronen, die das Gitter passieren und das Gegenfeld überwinden.</li>
+        <li><b>Gegenspannung U<sub>G</sub>:</b> bremst Elektronen zwischen G und A ab. Nur Elektronen mit E<sub>kin</sub> ≥ e · U<sub>G</sub> erreichen A.</li>
+        <li><b>Strommessgerät:</b> misst den Auffängerstrom I<sub>A</sub> in Abhängigkeit von U<sub>B</sub>.</li>
+      </ul>
+    </div>
+
+    <div class="note">
+      <b>Hinweis zum Gas:</b> Das historische Experiment von 1914 nutzte Quecksilberdampf (Anregungsenergie 4,9 eV).
+      Diese Lernumgebung rechnet – wie in der Aufgabenstellung vorgegeben – mit den Energien <b>16,6 eV</b> und
+      <b>18,9 eV</b>. Diese Werte entsprechen den Anregungsenergien von <b>Neon</b> (3s- und 3p-Niveaus); deshalb ist das Füllgas
+      hier Neon. Das Prinzip des Versuchs ist bei beiden Gasen identisch.
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════ C. SIMULATION ═══════════════ -->
+  <div class="card" id="simulation">
+
+    <h1>Interaktive Simulation</h1>
+
+    <div class="widget">
+      <h2>Der Versuch – zum Mitmachen</h2>
+
+      <div class="tube-wrap">
+        <div class="scroll"><canvas id="cvTube" aria-label="Simulation: Elektronen fliegen von der Glühkathode durch das Neongas zum Auffänger"></canvas></div>
+        <div class="hud" aria-hidden="true">
+          <span>U<sub>B</sub></span><b data-src="rU"></b>
+          <span>E<sub>kin</sub> Ø / max</span><b data-src="rE"></b>
+          <span>Markiertes e<sup>−</sup></span><b data-src="rState"></b>
+          <span>I<sub>A</sub> (rel.)</span><b data-src="rI"></b>
+          <span>Inelast. Stöße</span><b data-src="rInel"></b>
+          <span>Anregung</span><b data-src="rEx"></b>
+          <span>Photonen</span><b data-src="rPh"></b>
+        </div>
+      </div>
+
+      <p class="left-text" style="font-size:clamp(14px,1.4vw,18px)">
+        <b>So liest du das Bild:</b>
+        Elektronen starten an der Glühkathode (K) und werden zum Gitter (G) beschleunigt. Die Farbe zeigt ihre Energie
+        (blau = wenig, gelb = viel). Das <b>weiß umrandete Elektron</b> wird mit Spur verfolgt.
+        Ein Stoß mit Energieverlust erscheint als <b>„−16,6 eV“ / „−18,9 eV“</b> am Elektron, das getroffene Atom
+        leuchtet im Farbton seines Niveaus (<span class="legend-sw" style="background:#4dd0e1"></span>3s,
+        <span class="legend-sw" style="background:#ffb74d"></span>3p). Beim Zurückfallen sendet es ein Photon aus:
+        <b>sichtbares Licht</b> als Farbblitz, <b>UV-Strahlung</b> als gestrichelter Ring mit „UV“-Marke.
+      </p>
+    </div>
+
+    <div class="widget">
+      <h2>Bedienung</h2>
+
+      <div class="ctrl-grid">
+        <div class="ctrl">
+          <label for="rngU"><span>Beschleunigungsspannung U<sub>B</sub></span><output id="outU">30,0 V</output></label>
+          <input type="range" id="rngU" min="0" max="80" step="0.1" value="30">
+        </div>
+        <div class="ctrl">
+          <label for="rngUg"><span>Gegenspannung U<sub>G</sub></span><output id="outUg">2,5 V</output></label>
+          <input type="range" id="rngUg" min="0.5" max="5" step="0.1" value="2.5">
+        </div>
+        <div class="ctrl">
+          <label for="rngGas"><span>Gasdruck (relativ)</span><output id="outGas">1,0</output></label>
+          <input type="range" id="rngGas" min="0.4" max="2" step="0.1" value="1">
+        </div>
+        <div class="ctrl">
+          <label for="rngN"><span>Elektronenanzahl</span><output id="outN">60</output></label>
+          <input type="range" id="rngN" min="10" max="150" step="5" value="60">
+        </div>
+        <div class="ctrl">
+          <label for="rngSpeed"><span>Simulationsgeschwindigkeit</span><output id="outSpeed">1,0×</output></label>
+          <input type="range" id="rngSpeed" min="0.25" max="4" step="0.25" value="1">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btnStart" type="button">▶ Start</button>
+        <button class="btn" id="btnReset" type="button">↺ Reset</button>
+        <button class="btn" id="btnSweep" type="button" title="Die Spannung fährt automatisch von 0 V bis 80 V hoch – so nimmt man die Kennlinie auf">⇗ Durchlauf 0 → 80 V</button>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h2>Messwerte in Echtzeit</h2>
+
+      <div class="tiles">
+        <div class="tile"><span class="k">Beschleunigungsspannung U<sub>B</sub></span><span class="v" id="rU">30,0 V</span><span class="s" id="rUs">&nbsp;</span></div>
+        <div class="tile"><span class="k">Kinetische Energie der Elektronen (Ø / max)</span><span class="v" id="rE">–</span><span class="s" id="rEs">&nbsp;</span></div>
+        <div class="tile"><span class="k">Inelastische Stöße (gesamt)</span><span class="v" id="rInel">0</span><span class="s" id="rInelS">3s: 0 · 3p: 0</span></div>
+        <div class="tile"><span class="k">Elastische Stöße (ohne Energieverlust)</span><span class="v" id="rEl">0</span><span class="s">Richtungsänderung, ΔE ≈ 0</span></div>
+        <div class="tile"><span class="k">Auffängerstrom I<sub>A</sub> (Modell, rel.)</span><span class="v" id="rI">0,00</span><span class="s" id="rIs">&nbsp;</span></div>
+        <div class="tile"><span class="k">Anregung findet statt?</span><span class="v"><span class="lamp" id="lamp"></span><span id="rEx">nein</span></span><span class="s" id="rExS">&nbsp;</span></div>
+        <div class="tile wide"><span class="k">Energiezustand des markierten Elektrons</span><span class="v" id="rState">–</span><span class="s" id="rStateS">&nbsp;</span></div>
+        <div class="tile wide"><span class="k">Emittierte Photonen</span><span class="v" id="rPh">sichtbar: 0 · UV: 0</span><span class="s" id="rPhS">noch kein Photon emittiert</span></div>
+      </div>
+
+      <p style="margin-top:16px"><b>Ereignisse</b></p>
+      <div class="log" id="log" aria-live="off"></div>
+    </div>
+
+    <div class="widget">
+      <h2>Lichtemission: sichtbar oder UV?</h2>
+      <div class="scroll"><canvas id="cvSpec" aria-label="Spektrum mit UV-Bereich und sichtbarem Bereich"></canvas></div>
+      <p>Die Wellenlänge folgt aus der Übergangsenergie: λ = h · c / E. Unter etwa 380 nm liegt UV-Strahlung –
+      sie ist unsichtbar und wird in der Simulation deshalb <b>nicht</b> als Lichtfarbe, sondern als markierter
+      gestrichelter Ring dargestellt.</p>
+    </div>
+
+    <div class="widget">
+      <h2>Strom-Spannungs-Kennlinie und Energie entlang der Röhre</h2>
+      <div class="plots">
+        <canvas id="cvIU" aria-label="Kennlinie: Auffängerstrom über Beschleunigungsspannung"></canvas>
+        <canvas id="cvEx" aria-label="Kinetische Energie der Elektronen über dem Ort"></canvas>
+      </div>
+      <p>Links: Die helle Kurve ist die bis zur eingestellten Spannung „aufgenommene“ Kennlinie, der Punkt zeigt die
+      aktuelle Position. Die kleinen Dreiecke oben markieren Vielfache von 16,6 V (<span class="legend-sw" style="background:#4dd0e1"></span>)
+      und 18,9 V (<span class="legend-sw" style="background:#ffb74d"></span>).
+      Rechts: Jeder Punkt ist ein Elektron. Die Energie wächst entlang der gestrichelten Linie und „fällt“ bei jedem
+      Stoß um genau 16,6 eV bzw. 18,9 eV.</p>
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════ INFOSEITE: IONISIERUNG ═══════════════ -->
+  <div class="card" id="ionisierung">
+
+    <h1>Info: Ionisierung</h1>
+
+    <div class="widget">
+      <h2>Anregung und Ionisierung im Vergleich</h2>
+
+      <div class="scroll">
+      <svg viewBox="0 0 900 430" role="img" aria-label="Vergleich von Anregung und Ionisierung mit Energieniveaudiagramm" font-family="Arial" font-size="16" fill="#ffffff">
+        <defs>
+          <marker id="arr2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#ffd54f"/></marker>
+          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#555" stroke-width="2"/></pattern>
+        </defs>
+
+        <!-- Links: Anregung -->
+        <text x="130" y="40" text-anchor="middle" font-weight="bold" font-size="20" fill="#4dd0e1">Anregung</text>
+        <circle cx="130" cy="210" r="30" fill="none" stroke="#666" stroke-dasharray="4 4"/>
+        <circle cx="130" cy="210" r="62" fill="none" stroke="#666" stroke-dasharray="4 4"/>
+        <circle cx="130" cy="210" r="10" fill="#c62828"/>
+        <circle cx="100" cy="210" r="6" fill="none" stroke="#aaa" stroke-width="2" stroke-dasharray="2 2"/>
+        <circle cx="130" cy="148" r="7" fill="#4dd0e1"/>
+        <path d="M104,200 Q112,170 126,154" fill="none" stroke="#ffd54f" stroke-width="2.5" marker-end="url(#arr2)"/>
+        <text x="130" y="300" text-anchor="middle">Das Elektron bleibt im Atom</text>
+        <text x="130" y="322" text-anchor="middle">gebunden, wechselt aber auf</text>
+        <text x="130" y="344" text-anchor="middle">ein höheres Niveau.</text>
+        <text x="130" y="380" text-anchor="middle" fill="#9aa0aa">Atom bleibt neutral (Ne*)</text>
+
+        <!-- Mitte: Energieniveaus -->
+        <text x="450" y="40" text-anchor="middle" font-weight="bold" font-size="20">Energieniveaus (Neon)</text>
+        <rect x="320" y="60" width="130" height="38" fill="url(#hatch)" opacity="0.8"/>
+        <line x1="320" y1="360" x2="450" y2="360" stroke="#fff" stroke-width="3"/>
+        <line x1="320" y1="144" x2="450" y2="144" stroke="#4dd0e1" stroke-width="3"/>
+        <line x1="320" y1="114" x2="450" y2="114" stroke="#ffb74d" stroke-width="3"/>
+        <line x1="320" y1="98" x2="450" y2="98" stroke="#ff8a80" stroke-width="3" stroke-dasharray="8 5"/>
+        <line x1="312" y1="360" x2="312" y2="60" stroke="#888" stroke-width="2" marker-end="url(#arr2)"/>
+        <text x="300" y="215" transform="rotate(-90 300 215)" text-anchor="middle" fill="#aaa" font-size="14">Energie E</text>
+        <g font-size="15">
+          <text x="458" y="365">Grundzustand (0 eV)</text>
+          <text x="458" y="149" fill="#4dd0e1">3s-Niveau ≈ 16,6 eV</text>
+          <text x="458" y="119" fill="#ffb74d">3p-Niveau ≈ 18,9 eV</text>
+          <text x="458" y="102" fill="#ff8a80">Ionisierungsenergie ≈ 21,6 eV</text>
+          <text x="385" y="80" text-anchor="middle" fill="#bbb" font-size="13">Kontinuum (freies Elektron)</text>
+        </g>
+        <!-- Pfeile -->
+        <line x1="340" y1="356" x2="340" y2="150" stroke="#4dd0e1" stroke-width="3" marker-end="url(#arr2)"/>
+        <line x1="378" y1="356" x2="378" y2="120" stroke="#ffb74d" stroke-width="3" marker-end="url(#arr2)"/>
+        <line x1="416" y1="356" x2="416" y2="66" stroke="#ff8a80" stroke-width="3" marker-end="url(#arr2)"/>
+
+        <!-- Rechts: Ionisierung -->
+        <text x="770" y="40" text-anchor="middle" font-weight="bold" font-size="20" fill="#ff8a80">Ionisierung</text>
+        <circle cx="720" cy="210" r="30" fill="none" stroke="#666" stroke-dasharray="4 4"/>
+        <circle cx="720" cy="210" r="62" fill="none" stroke="#666" stroke-dasharray="4 4"/>
+        <circle cx="720" cy="210" r="10" fill="#c62828"/>
+        <text x="720" y="215" text-anchor="middle" font-weight="bold" font-size="14">+</text>
+        <circle cx="690" cy="210" r="6" fill="none" stroke="#aaa" stroke-width="2" stroke-dasharray="2 2"/>
+        <circle cx="850" cy="140" r="7" fill="#ff8a80"/>
+        <path d="M698,200 Q770,120 836,138" fill="none" stroke="#ffd54f" stroke-width="2.5" marker-end="url(#arr2)"/>
+        <text x="850" y="122" text-anchor="middle" font-size="14" fill="#ff8a80">freies Elektron</text>
+        <text x="770" y="300" text-anchor="middle">Das Elektron wird vollständig</text>
+        <text x="770" y="322" text-anchor="middle">aus dem Atom entfernt.</text>
+        <text x="770" y="380" text-anchor="middle" fill="#9aa0aa">Zurück bleibt ein positives Ion (Ne⁺)</text>
+      </svg>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h2>Was bedeutet Ionisierung?</h2>
+      <p>Bei der <b>Ionisierung</b> erhält ein gebundenes Elektron so viel Energie, dass es das Atom <b>vollständig verlässt</b>.
+      Zurück bleibt ein positiv geladenes <b>Ion</b>, und es entsteht ein freies Elektron. Die dafür nötige Mindestenergie heißt
+      <b>Ionisierungsenergie</b>.</p>
+      <p>Bei der <b>Anregung</b> dagegen bleibt das Elektron im Atom gebunden und springt nur auf ein höheres, ebenfalls
+      diskretes Energieniveau. Das angeregte Atom bleibt neutral und fällt nach sehr kurzer Zeit (Größenordnung Nanosekunden)
+      unter Aussendung eines Photons zurück.</p>
+    </div>
+
+    <div class="widget">
+      <h2>Warum untersucht der Versuch vor allem die Anregung?</h2>
+      <p>Der Franck-Hertz-Versuch will zeigen, dass Atome nur <b>bestimmte</b> Energieportionen aufnehmen. Das lässt sich an den
+      wiederkehrenden Stromeinbrüchen ablesen, die durch Anregungsstöße entstehen.</p>
+      <p>Ionisierung würde zusätzliche Ladungsträger erzeugen. Der Strom würde dadurch unkontrolliert ansteigen (Gasentladung) und
+      die klare Struktur der Kennlinie überdecken. Deshalb wählt man den Aufbau so, dass überwiegend Anregung beobachtet wird.</p>
+
+      <h2>Warum ist die Ionisierungsenergie höher?</h2>
+      <p>Für die Ionisierung muss das Elektron die elektrische Anziehung des Atomkerns vollständig überwinden. Bei der Anregung
+      wird es nur auf ein weiter außen liegendes, aber noch gebundenes Niveau gehoben. Alle angeregten Niveaus liegen deshalb
+      <b>unterhalb</b> der Ionisierungsgrenze; je höher ein Niveau, desto dichter rücken sie an diese Grenze heran.</p>
+    </div>
+
+    <div class="note">
+      <b>Hinweis zum Modell:</b> Die Ionisierungsenergie von Neon (≈ 21,6 eV) liegt zwischen den beiden Anregungsenergien und
+      ihren Vielfachen. In einem realen Neonrohr tritt bei höheren Spannungen daher zusätzlich Ionisation auf. Die Simulation
+      auf dieser Seite blendet sie bewusst aus und untersucht ausschließlich die Anregung.
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════ 6. THEORIE ═══════════════ -->
+  <div class="card" id="theorie">
+
+    <h1>Theoretischer Hintergrund</h1>
+
+    <div class="widget">
+      <h2>1. Quantisierte Energie, diskrete Niveaus</h2>
+      <p>Ein gebundenes Elektron im Atom kann nicht jede beliebige Energie haben, sondern nur ganz bestimmte Werte
+      E<sub>0</sub> (Grundzustand), E<sub>1</sub>, E<sub>2</sub>, … Ein Atom kann daher nur Energieportionen aufnehmen,
+      die genau der Differenz zweier Niveaus entsprechen:</p>
+      <p><span class="box">ΔE = E<sub>n</sub> − E<sub>0</sub></span></p>
+      <p>In dieser Simulation sind die beiden betrachteten Anregungsenergien ΔE<sub>3s</sub> = 16,6 eV und ΔE<sub>3p</sub> = 18,9 eV.
+      Es sind <b>zwei verschiedene mögliche Übergänge</b> – nicht zwei aufeinanderfolgende Schwellen desselben Stoßes.
+      Ein Elektron kann bei einem Stoß entweder die eine oder die andere Energie abgeben.</p>
+    </div>
+
+    <div class="widget">
+      <h2>2. Beschleunigungsspannung und kinetische Energie</h2>
+      <p>Ein Elektron (Ladung e), das eine Spannung U durchläuft, gewinnt die Energie</p>
+      <p><span class="box">E<sub>kin</sub> = e · U</span></p>
+      <p>Mit der Einheit 1 eV = 1,602 · 10<sup>−19</sup> J gilt: Nach U = 16,6 V hat das Elektron E<sub>kin</sub> = 16,6 eV.
+      Für die Geschwindigkeit (nichtrelativistisch) folgt</p>
+      <p><span class="box">v = √(2 · e · U / m<sub>e</sub>)</span></p>
+      <p>Bei 16,6 V sind das etwa 2,4 · 10<sup>6</sup> m/s. Die <b>Beschleunigungsspannung</b> (in V), die <b>Elektronenenergie</b>
+      (in eV) und die <b>Anregungsenergie</b> des Atoms (in eV) sind drei verschiedene Größen, die im Versuch verglichen werden.</p>
+    </div>
+
+    <div class="widget">
+      <h2>3. Elastische Stöße</h2>
+      <p>Beim elastischen Stoß ändert das Elektron nur seine Richtung. Weil ein Neonatom etwa 37 000-mal schwerer ist als ein
+      Elektron, überträgt das Elektron höchstens den Bruchteil</p>
+      <p><span class="box">ΔE<sub>max</sub> ≈ 2 · m<sub>e</sub> / M · E<sub>kin</sub> ≈ 5 · 10<sup>−5</sup> · E<sub>kin</sub></span></p>
+      <p>seiner Energie. Elastische Stöße sind daher praktisch verlustfrei und im Diagramm „Energie über Ort“ nicht zu sehen.</p>
+    </div>
+
+    <div class="widget">
+      <h2>4. Inelastische Stöße und Anregung</h2>
+      <p>Ein inelastischer Stoß ist nur möglich, wenn das Elektron mindestens die Anregungsenergie besitzt:</p>
+      <p><span class="box">E<sub>kin</sub> ≥ ΔE</span></p>
+      <p>Dann gibt es <b>genau</b> ΔE an das Atom ab und behält E′<sub>kin</sub> = E<sub>kin</sub> − ΔE. Danach wird es im elektrischen
+      Feld erneut beschleunigt. Nach n Stößen mit ΔE<sub>3s</sub> und m Stößen mit ΔE<sub>3p</sub> hat ein Elektron insgesamt
+      n · 16,6 eV + m · 18,9 eV abgegeben. Deshalb treten die Stromeinbrüche bei den Vielfachen auf:
+      16,6 V, 18,9 V, 33,2 V, 35,5 V, 37,8 V, 49,8 V, 56,7 V …</p>
+    </div>
+
+    <div class="widget">
+      <h2>5. Rückkehr in den Grundzustand und Photonen</h2>
+      <p>Das angeregte Atom gibt die aufgenommene Energie als Photon wieder ab. Die Photonenenergie entspricht der
+      Energiedifferenz der beteiligten Niveaus:</p>
+      <p><span class="box">E<sub>Ph</sub> = h · f = h · c / λ</span></p>
+      <p>Umgestellt: <span class="box">λ = 1239,84 eV·nm / E<sub>Ph</sub></span></p>
+      <p>Sichtbares Licht liegt bei etwa 380–780 nm, darunter beginnt die UV-Strahlung. Ein Atom im 3s-Zustand (16,6 eV) sendet
+      beim Rückfall in den Grundzustand ein Photon mit λ ≈ 75 nm aus – <b>UV-Strahlung</b>. Ein Atom im 3p-Zustand fällt
+      in diesem Modell zunächst auf das 3s-Niveau (ΔE = 2,3 eV, λ ≈ 539 nm, <b>sichtbar</b>) und anschließend mit einem
+      UV-Photon in den Grundzustand.</p>
+    </div>
+
+    <div class="widget">
+      <h2>6. Zusammenhang mit der Kennlinie</h2>
+      <p>Der Auffängerstrom I<sub>A</sub> zählt nur Elektronen, die am Gitter noch mindestens e · U<sub>G</sub> besitzen. Verliert ein Elektron
+      kurz vor dem Gitter seine Energie bei einem Stoß, reicht sie nicht mehr aus: Der Strom <b>sinkt</b>. Steigt U<sub>B</sub> weiter,
+      wandert der Ort des Stoßes in Richtung Kathode, das Elektron gewinnt danach wieder Energie: Der Strom <b>steigt</b> erneut,
+      bis der nächste Stoß nahe am Gitter stattfindet. Der Abstand benachbarter Minima ist daher etwa</p>
+      <p><span class="box">ΔU ≈ ΔE / e</span></p>
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════ 7. AUSWERTUNG ═══════════════ -->
+  <div class="card" id="auswertung">
+
+    <h1>Auswertung</h1>
+
+    <div class="widget">
+      <h2>Charakteristische Energien und Spannungen</h2>
+      <p>Ein Elektron kann bei mehreren Stößen die Energien 16,6 eV (3s) und 18,9 eV (3p) in jeder Kombination abgeben.
+      Die Tabelle zeigt, ab welcher Beschleunigungsspannung die jeweilige Gesamtabgabe möglich ist
+      (<span style="color:#80deea">hervorgehoben:</span> reine Vielfache).</p>
+      <div class="scroll"><table id="tblComb"></table></div>
+    </div>
+
+    <div class="widget">
+      <h2>Kennlinie der aktuellen Einstellung</h2>
+      <p>Die Tabelle wird aus der Kennlinie berechnet und passt sich an U<sub>G</sub> und Gasdruck aus der Simulation an.</p>
+      <div class="scroll"><table id="tblMin"></table></div>
+      <p id="evalSummary"></p>
+    </div>
+
+    <div class="widget">
+      <h2>Photonenenergie, Frequenz und Wellenlänge</h2>
+      <div class="scroll"><table id="tblPh"></table></div>
+      <p>Aus E = h · f folgt f = E / h mit h = 4,136 · 10<sup>−15</sup> eV·s. Je größer die Übergangsenergie, desto höher die Frequenz und
+      desto kürzer die Wellenlänge.</p>
+      <div class="note">
+        <b>Vereinfachung im Modell:</b> Das 3p-Niveau wird durch einen einzelnen Wert (18,9 eV) dargestellt, daher ergibt der Übergang
+        3p → 3s rechnerisch 2,3 eV (grünlich-gelb, 539 nm). Im realen Neon gibt es mehrere 3p-Niveaus mit
+        Linien zwischen etwa 540 und 725 nm; der bekannte orange-rote Leuchteindruck entsteht durch die stärksten Linien im roten Bereich.
+      </div>
+    </div>
+
+    <div class="widget">
+      <h2>Stoßhistogramm aus deiner Simulation</h2>
+      <div class="scroll"><canvas id="cvHist" aria-label="Histogramm: Orte der Anregungsstöße nach der bis dahin aufgenommenen Feldenergie"></canvas></div>
+      <p>Jeder Balken zählt die Stöße nach der Energie, die das Elektron bis zum Stoß aus dem Feld aufgenommen hat
+      (E<sub>kin</sub> + bisherige Verluste). Die Stöße häufen sich knapp oberhalb von 16,6 eV, 33,2 eV, 49,8 eV … –
+      Energieverluste treten nie bei beliebigen Energien auf. Starte die Simulation (am besten mit „Durchlauf“), um das Histogramm zu füllen.</p>
+      <p>Stöße nach Ordnung: 1. Stoß: <b id="ord1">0</b> · 2. Stoß: <b id="ord2">0</b> · 3. Stoß: <b id="ord3">0</b> · ≥ 4. Stoß: <b id="ord4">0</b></p>
+    </div>
+
+    <div class="widget">
+      <h2>Wie folgt aus der Kennlinie auf diskrete Niveaus?</h2>
+      <p>Wären die Energieniveaus des Atoms kontinuierlich, könnte jedes Elektron ab beliebig kleiner Energie Energie abgeben,
+      und der Strom würde gleichmäßig ansteigen. Beobachtet man stattdessen <b>periodisch wiederkehrende Einbrüche</b> im
+      Abstand ΔU, dann können Elektronen offenbar erst ab einer bestimmten Energie Energie verlieren – und zwar immer
+      dieselbe Portion ΔE = e · ΔU. Das ist nur mit diskreten Energieniveaus erklärbar.</p>
+      <p>Dass die Minima hier etwas verschoben liegen und mit steigender Spannung flacher werden, hat Gründe: die Gegenspannung U<sub>G</sub>
+      verschiebt die Lage, und die Energien der Elektronen sind nicht ganz einheitlich. Entscheidend für die Auswertung
+      sind die <b>Abstände</b>, nicht die absolute Lage.</p>
+    </div>
+
+  </div>
+
+
+<script>
+(() => {
+'use strict';
+
+/* ════════════════════════════════════════════════════════════════════
+   Konstanten und Hilfsfunktionen
+   ════════════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const HC = 1239.84198;               // h·c in eV·nm
+const H_PL = 6.62607015e-34;         // J·s
+const QE = 1.602176634e-19;          // C
+
+const LV = {
+  s: { key: 's', label: '3s', E: 16.6, color: '#4dd0e1' },   // charakteristischer Sprung 1
+  p: { key: 'p', label: '3p', E: 18.9, color: '#ffb74d' },   // charakteristischer Sprung 2
+};
+const E_PS = +(LV.p.E - LV.s.E).toFixed(1);                  // Übergang 3p → 3s: 2,3 eV
+const UMAX = 80;
+const DEF = { U: 30, Ug: 2.5, gas: 1, N: 60, speed: 1 };
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const fmt = (x, d = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function photon(E) { const lam = HC / E; return { E, lam, f: E * QE / H_PL, vis: lam >= 380 && lam <= 780 }; }
+const PH_UV  = photon(LV.s.E);     // 3s → Grundzustand
+const PH_VIS = photon(E_PS);       // 3p → 3s
+
+function wavelengthToRGB(wl) {
+  let r = 0, g = 0, b = 0;
+  if (wl >= 380 && wl < 440) { r = -(wl - 440) / 60; b = 1; }
+  else if (wl < 490) { g = (wl - 440) / 50; b = 1; }
+  else if (wl < 510) { g = 1; b = -(wl - 510) / 20; }
+  else if (wl < 580) { r = (wl - 510) / 70; g = 1; }
+  else if (wl < 645) { r = 1; g = -(wl - 645) / 65; }
+  else if (wl <= 780) { r = 1; }
+  let f = 1;
+  if (wl < 420) f = 0.3 + 0.7 * (wl - 380) / 40; else if (wl > 700) f = 0.3 + 0.7 * (780 - wl) / 80;
+  const c = v => Math.round(255 * Math.pow(Math.max(0, v) * f, 0.8));
+  return [c(r), c(g), c(b)];
+}
+const rgb = (a, al = 1) => `rgba(${a[0]},${a[1]},${a[2]},${al})`;
+const VIS_RGB = wavelengthToRGB(PH_VIS.lam);
+
+function eColor(E) { const t = clamp(E / 25, 0, 1); return `hsl(${210 - 150 * t},95%,${55 + 15 * t}%)`; }
+
+function prep(cv, w, h) {
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+  return c;
+}
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   Physikalisches Modell
+   – Inelastische Stöße nur bei 16,6 eV (3s) und 18,9 eV (3p) Verlust
+   – Stoßwahrscheinlichkeit steigt oberhalb der Schwelle glatt an
+   – gleiches Modell für Live-Simulation und Kennlinie
+   ════════════════════════════════════════════════════════════════════ */
+const Model = {
+  K0: 30,        // Stoßrate pro Röhrenlänge bei Gasdruck 1
+  W: 2.0,        // Breite des Anstiegs über der Schwelle (eV)
+  A_S: 1.0,      // relative Stärke 3s
+  A_P: 1.2,      // relative Stärke 3p
+  E0: 0.5,       // mittlere Startenergie (eV)
+  SIG: 1.2,      // Energiebreite (eV) → Weichzeichnen der Kennlinie
+  K_EL: 40,      // elastische Stoßrate (nur Richtungsänderung)
+
+  rates(E, p) {
+    const s = E > LV.s.E ? this.A_S * this.K0 * p * (1 - Math.exp(-(E - LV.s.E) / this.W)) : 0;
+    const q = E > LV.p.E ? this.A_P * this.K0 * p * (1 - Math.exp(-(E - LV.p.E) / this.W)) : 0;
+    return [s, q];
+  },
+
+  // Auffängerstrom (relativ) bei Beschleunigungsspannung U:
+  // Wahrscheinlichkeiten für (n × 3s, m × 3p) entlang der Röhre, dann Gegenfeld-Filter am Gitter
+  current(U, Ug, p) {
+    const N = 400, dx = 1 / N, M = 5;
+    const P = []; for (let n = 0; n < M; n++) P.push(new Float64Array(M));
+    P[0][0] = 1;
+    for (let i = 0; i < N; i++) {
+      const x = (i + 0.5) * dx;
+      for (let t = M - 2; t >= 0; t--) {
+        for (let n = 0; n <= t; n++) {
+          const m = t - n, w = P[n][m];
+          if (w < 1e-12) continue;
+          const E = this.E0 + U * x - LV.s.E * n - LV.p.E * m;
+          if (E <= LV.s.E) continue;
+          const [rs, rq] = this.rates(E, p), r = rs + rq;
+          const mv = w * (1 - Math.exp(-r * dx));
+          P[n][m] -= mv; P[n + 1][m] += mv * rs / r; P[n][m + 1] += mv * rq / r;
+        }
+      }
+    }
+    let sum = 0;
+    for (let n = 0; n < M; n++) for (let m = 0; n + m < M; m++) {
+      const Eg = this.E0 + U - LV.s.E * n - LV.p.E * m;
+      sum += P[n][m] / (1 + Math.exp(-1.702 * (Eg - Ug) / this.SIG));
+    }
+    const space = 1 - Math.exp(-Math.pow(U / 8, 1.5));      // Raumladung: anfänglicher Anstieg
+    const env = 0.6 + 0.4 * U / UMAX;                       // leicht ansteigende Einhüllende
+    return space * env * Math.exp(-0.25 * (p - 1)) * sum;
+  },
+};
+
+function findExtrema(U, I, thr = 0.02) {
+  const out = []; let dir = 1, ext = 0;
+  for (let i = 1; i < I.length; i++) {
+    if (dir === 1) {
+      if (I[i] > I[ext]) ext = i;
+      else if (I[i] < I[ext] - thr) { out.push({ t: 'max', U: U[ext], I: I[ext] }); dir = -1; ext = i; }
+    } else {
+      if (I[i] < I[ext]) ext = i;
+      else if (I[i] > I[ext] + thr) { out.push({ t: 'min', U: U[ext], I: I[ext] }); dir = 1; ext = i; }
+    }
+  }
+  return out;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   Geometrie der Röhre (Canvas-Koordinaten)
+   ════════════════════════════════════════════════════════════════════ */
+const G = { W: 900, H: 420, xK: 80, xG: 560, xA: 660, top: 95, bot: 310, gl: 30, gr: 700 };
+const V0 = 0.45;          // Anzeigegeschwindigkeit (Röhrenlängen pro s bei 10 eV)
+const GAP = (G.xA - G.xG) / (G.xG - G.xK);   // Länge Gegenfeldraum relativ zur Beschleunigungsstrecke
+const TAU = 0.35;         // Lebensdauer angeregter Zustände (Simulationszeit, s) – nur für die Anzeige
+
+/* ════════════════════════════════════════════════════════════════════
+   Simulation
+   ════════════════════════════════════════════════════════════════════ */
+class FranckHertzSimulation {
+  constructor() {
+    this.cv = $('cvTube'); this.c = prep(this.cv, G.W, G.H);
+    this.spec = prep($('cvSpec'), 900, 160);
+    this.iu = prep($('cvIU'), 600, 420);
+    this.ex = prep($('cvEx'), 600, 420);
+    this.hi = prep($('cvHist'), 900, 300);
+
+    this.p = { ...DEF };
+    this.running = false; this.started = false; this.sweeping = false;
+    this.electrons = []; this.atoms = []; this.fx = []; this.log = [];
+    this.simT = 0; this.spawnAcc = 0; this.nextId = 1;
+    this.tr = null; this.trMode = 'acc'; this.trT = 0;
+    this.flash = { uv: 0, vis: 0, xs: 0, xp: 0, ea: 0 };
+    this.exFlash = 0; this.exText = '';
+    this.lastPhoton = null;
+    this.domT = 0; this.histT = 0; this.logDirty = true; this.dirtyCurve = true;
+    this.resetStats(); this.makeAtoms();
+    this.recompute();
+    this.last = performance.now();
+    this.frame = this.frame.bind(this);
+    requestAnimationFrame(this.frame);
+  }
+
+  resetStats() {
+    this.nInel = 0; this.nS = 0; this.nP = 0; this.nEl = 0; this.nColl = 0; this.nVis = 0; this.nUV = 0;
+    this.ord = [0, 0, 0, 0]; this.hS = new Float64Array(UMAX); this.hP = new Float64Array(UMAX);
+  }
+
+  makeAtoms() {
+    this.atoms = [];
+    for (let x = G.xK + 34; x < G.xG - 8; x += 34)
+      for (let y = G.top + 22; y < G.bot - 10; y += 32)
+        this.atoms.push({ x: x + rand(-9, 9), y: y + rand(-8, 8), st: null, t: 0 });
+  }
+
+  /* ─── Steuerung ─── */
+  setParam(k, v) {
+    this.p[k] = v;
+    if (k === 'Ug' || k === 'gas') this.dirtyCurve = true;
+  }
+  toggle() {
+    this.running = !this.running; this.started = true;
+    if (!this.running) this.sweeping = false;
+    this.syncButtons();
+  }
+  toggleSweep() {
+    if (this.sweeping) { this.sweeping = false; }
+    else {
+      this.sweeping = true; this.running = true; this.started = true;
+      if (this.p.U >= UMAX - 0.5) this.p.U = 0;
+    }
+    this.syncButtons();
+  }
+  reset() {
+    this.running = false; this.started = false; this.sweeping = false;
+    this.electrons = []; this.fx = []; this.log = []; this.tr = null; this.simT = 0; this.spawnAcc = 0; this.nextId = 1;
+    this.flash = { uv: 0, vis: 0, xs: 0, xp: 0, ea: 0 }; this.exFlash = 0; this.lastPhoton = null;
+    this.makeAtoms(); this.resetStats();
+    this.p = { ...DEF }; this.dirtyCurve = true; this.logDirty = true;
+    window.syncControls && window.syncControls();
+    this.syncButtons();
+  }
+  syncButtons() {
+    $('btnStart').textContent = this.running ? '⏸ Pause' : (this.started ? '▶ Weiter' : '▶ Start');
+    $('btnStart').classList.toggle('on', this.running);
+    $('btnSweep').textContent = this.sweeping ? '■ Durchlauf stoppen' : '⇗ Durchlauf 0 → 80 V';
+    $('btnSweep').classList.toggle('on', this.sweeping);
+  }
+
+  recompute() {
+    const n = 321, U = new Float64Array(n), I = new Float64Array(n);
+    for (let i = 0; i < n; i++) { U[i] = i * 0.25; I[i] = Model.current(U[i], this.p.Ug, this.p.gas); }
+    this.cU = U; this.cI = I; this.ext = findExtrema(U, I);
+    this.dirtyCurve = false; this.fillEval();
+  }
+  iAt(U) {
+    const f = clamp(U, 0, UMAX) / 0.25, i = Math.min(319, Math.floor(f)), t = f - i;
+    return this.cI[i] * (1 - t) + this.cI[i + 1] * t;
+  }
+
+  /* ─── Physik pro Elektron ─── */
+  energy(e) { return e.ph === 0 ? e.E0 + this.p.U * e.x - e.L : e.Eg - this.p.Ug * e.xc; }
+  pos(e) {
+    const x = e.ph === 0 ? G.xK + e.x * (G.xG - G.xK) : G.xG + e.xc * (G.xA - G.xG);
+    return [x, e.y];
+  }
+
+  spawn() {
+    const e = { id: this.nextId++, x: 0, xc: 0, y: rand(G.top + 40, G.bot - 40), vy: rand(-25, 25),
+      E0: Math.max(0.05, Model.E0 + randn() * 0.9), L: 0, n: 0, m: 0, ph: 0, dir: 1, Eg: 0, trail: [], dead: false };
+    this.electrons.push(e);
+  }
+
+  inelastic(e, probS) {
+    const lv = Math.random() < probS ? LV.s : LV.p;
+    const field = e.E0 + this.p.U * e.x;                       // bisher aus dem Feld aufgenommene Energie
+    e.L += lv.E; if (lv === LV.s) { e.n++; this.nS++; } else { e.m++; this.nP++; }
+    this.nInel++;
+    this.ord[Math.min(e.n + e.m, 4) - 1]++;
+    const bin = clamp(Math.floor(field), 0, UMAX - 1); (lv === LV.s ? this.hS : this.hP)[bin]++;
+
+    const [px, py] = this.pos(e);
+    // nächstgelegenes Atom im Grundzustand wählen (ein bereits angeregtes Atom wird nicht überschrieben)
+    let best = null, bd = 1e9;
+    for (const a of this.atoms) { if (a.st) continue; const d = (a.x - px) ** 2 + (a.y - py) ** 2; if (d < bd) { bd = d; best = a; } }
+    if (!best) { best = { x: px, y: py, st: null, t: 0, tmp: true }; this.atoms.push(best); }
+    best.st = lv.key; best.t = TAU;
+    const ax = best.x, ay = best.y;
+
+    this.fx.push({ k: 'ring', x: ax, y: ay, t: 0, d: 0.55, col: lv.color });
+    if (e === this.tr || this.fx.filter(f => f.k === 'loss').length < 7)
+      this.fx.push({ k: 'loss', x: px, y: py, t: 0, d: 1.1, col: lv.color, text: '−' + fmt(lv.E) + ' eV' });
+    this.flash[lv.key === 's' ? 'xs' : 'xp'] = 1;
+    this.exFlash = 0.5; this.exText = `Ne* (${lv.label}) · Elektron verliert ${fmt(lv.E)} eV`;
+    this.pushLog(lv.color, `Elektron verliert ${fmt(lv.E)} eV → Atom auf ${lv.label} angeregt`);
+    if (e === this.tr) { this.trMode = 'loss'; this.trT = 0.9; }
+  }
+
+  emit(a, kind) {
+    const ph = kind === 'uv' ? PH_UV : PH_VIS;
+    this.fx.push({ k: kind, x: a.x, y: a.y, t: 0, d: kind === 'uv' ? 1.3 : 1.0 });
+    this.lastPhoton = ph;
+    if (kind === 'uv') {
+      this.nUV++; this.flash.uv = 1;
+      this.pushLog('#b388ff', `3s → Grundzustand: UV-Photon, λ = ${fmt(ph.lam)} nm (unsichtbar)`);
+    } else {
+      this.nVis++; this.flash.vis = 1;
+      this.pushLog(rgb(VIS_RGB), `3p → 3s: sichtbares Photon, λ = ${fmt(ph.lam, 0)} nm`);
+    }
+  }
+
+  pushLog(col, text) {
+    this.log.unshift({ col, text }); if (this.log.length > 6) this.log.pop(); this.logDirty = true;
+  }
+
+  step(h) {
+    this.simT += h;
+    const U = this.p.U, Ug = this.p.Ug, gas = this.p.gas;
+
+    this.spawnAcc += Math.max(0, this.p.N - this.electrons.length) * 1.2 * h;
+    while (this.spawnAcc >= 1) { this.spawnAcc -= 1; this.spawn(); }
+
+    for (const e of this.electrons) {
+      let E = this.energy(e);
+      if (e.ph === 0) {
+        if (E < 0.05) { e.L = e.E0 + U * e.x - 0.05; E = 0.05; }         // Spannung wurde verringert
+        const dx = V0 * Math.sqrt(Math.max(E, 0.4) / 10) * h;
+        if (E > LV.s.E) {
+          const [rs, rq] = Model.rates(E, gas), r = rs + rq;
+          if (Math.random() < 1 - Math.exp(-r * dx)) this.inelastic(e, rs / r);
+        }
+        if (Math.random() < 1 - Math.exp(-Model.K_EL * gas * dx)) { e.vy = rand(-70, 70); this.nEl++; }
+        e.x += dx;
+        if (e.x >= 1) { e.ph = 1; e.xc = 0; e.dir = 1; e.Eg = e.E0 + U - e.L; }
+      } else {
+        if (E <= 0 && e.dir > 0) e.dir = -1;
+        const v = V0 * Math.sqrt(Math.max(E, 0.4) / 10) / GAP;
+        e.xc += e.dir * v * h;
+        if (e.xc >= 1) { e.dead = true; this.nColl++; this.flash.ea = 1; }
+        else if (e.xc <= 0 && e.dir < 0) e.dead = true;
+      }
+      e.y += e.vy * h;
+      if (e.y < G.top + 12) { e.y = G.top + 12; e.vy = Math.abs(e.vy); }
+      if (e.y > G.bot - 12) { e.y = G.bot - 12; e.vy = -Math.abs(e.vy); }
+      if (e === this.tr) { const [px, py] = this.pos(e); e.trail.push([px, py]); if (e.trail.length > 90) e.trail.shift(); }
+    }
+    if (this.electrons.some(e => e.dead)) {
+      this.electrons = this.electrons.filter(e => !e.dead);
+      if (this.tr && this.tr.dead) this.tr = null;
+    }
+    if (!this.tr && this.electrons.length) {
+      this.tr = this.electrons.find(e => e.ph === 0 && e.x < 0.25) || this.electrons[0];
+      this.tr.trail = []; this.trMode = 'acc';
+    }
+    if (this.trMode === 'loss') { this.trT -= h; if (this.trT <= 0) { this.trMode = 'reacc'; this.pushLog('#ffffff', 'Markiertes Elektron wird erneut beschleunigt'); } }
+
+    for (const a of this.atoms) {
+      if (!a.st) continue;
+      a.t -= h;
+      if (a.t <= 0) {
+        if (a.st === 's') { this.emit(a, 'uv'); a.st = null; }
+        else { this.emit(a, 'vis'); a.st = 's'; a.t = TAU; }
+      }
+    }
+    if (this.atoms.some(a => a.tmp && !a.st)) this.atoms = this.atoms.filter(a => !(a.tmp && !a.st));
+    for (const f of this.fx) f.t += h;
+    this.fx = this.fx.filter(f => f.t < f.d);
+    for (const k in this.flash) this.flash[k] = Math.max(0, this.flash[k] - h * 1.2);
+  }
+
+  /* ─── Hauptschleife ─── */
+  frame(ts) {
+    const dtReal = Math.min((ts - this.last) / 1000, 0.05); this.last = ts;
+    if (this.dirtyCurve) this.recompute();
+    if (this.running) {
+      const dt = dtReal * this.p.speed;
+      if (this.sweeping) {
+        this.p.U = Math.min(UMAX, this.p.U + 4 * dt);
+        window.syncControls && window.syncControls();
+        if (this.p.U >= UMAX) { this.sweeping = false; this.syncButtons(); }
+      }
+      const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
+      for (let i = 0; i < n; i++) this.step(h);
+      this.exFlash = Math.max(0, this.exFlash - dtReal);
+    }
+    this.draw();
+    this.domT += dtReal; this.histT += dtReal;
+    if (this.domT > 0.1) { this.domT = 0; this.updateDom(); }
+    if (this.histT > 0.25) { this.histT = 0; this.drawHist(); }
+    requestAnimationFrame(this.frame);
+  }
+
+  /* ─── Anzeige: Kacheln ─── */
+  updateDom() {
+    const U = this.p.U, acc = this.electrons.filter(e => e.ph === 0);
+    $('rU').textContent = fmt(U) + ' V';
+    $('rUs').innerHTML = `U<sub>G</sub> = ${fmt(this.p.Ug)} V · Druck ${fmt(this.p.gas)}`;
+    if (acc.length) {
+      let s = 0, mx = 0; for (const e of acc) { const E = this.energy(e); s += E; if (E > mx) mx = E; }
+      $('rE').textContent = `${fmt(s / acc.length)} / ${fmt(mx)} eV`;
+      $('rEs').textContent = `${acc.length} Elektronen im Beschleunigungsraum`;
+    } else { $('rE').textContent = '–'; $('rEs').textContent = this.started ? 'keine Elektronen unterwegs' : 'Start drücken'; }
+    $('rInel').textContent = this.nInel;
+    $('rInelS').textContent = `3s (16,6 eV): ${this.nS} · 3p (18,9 eV): ${this.nP}`;
+    $('rEl').textContent = this.nEl;
+    $('rI').textContent = fmt(this.iAt(U), 2);
+    $('rIs').textContent = `am Auffänger gezählt: ${this.nColl}`;
+    const on = this.exFlash > 0;
+    $('lamp').classList.toggle('on', on);
+    $('rEx').textContent = on ? 'ja' : 'nein';
+    $('rExS').textContent = on ? this.exText : 'keine Anregung im Moment';
+
+    const e = this.tr;
+    if (e) {
+      const E = this.energy(e), L = e.n * LV.s.E + e.m * LV.p.E;
+      $('rState').textContent = `${fmt(E)} eV`;
+      const mode = e.ph === 1 ? 'im Gegenfeld (Bremsraum)' : this.trMode === 'loss' ? 'Stoß! Energie abgegeben' : this.trMode === 'reacc' ? 'erneut beschleunigt' : 'wird beschleunigt';
+      $('rStateS').textContent = `${mode} · bisher abgegeben: ${fmt(L)} eV (${e.n}×3s, ${e.m}×3p)`;
+    } else { $('rState').textContent = '–'; $('rStateS').textContent = 'kein Elektron unterwegs'; }
+
+    $('rPh').textContent = `sichtbar: ${this.nVis} · UV: ${this.nUV}`;
+    if (this.lastPhoton) {
+      const ph = this.lastPhoton;
+      $('rPhS').textContent = `Letztes Photon: E = ${fmt(ph.E)} eV, λ = ${fmt(ph.lam, ph.vis ? 0 : 1)} nm → ${ph.vis ? 'sichtbares Licht' : 'UV-Strahlung (unsichtbar)'}`;
+    }
+    if (this.logDirty) {
+      this.logDirty = false;
+      $('log').innerHTML = this.log.length
+        ? this.log.map(l => `<div><span class="dot" style="background:${l.col}"></span>${l.text}</div>`).join('')
+        : '<div style="color:#9aa0aa">Noch keine Ereignisse – starte die Simulation.</div>';
+    }
+    for (let i = 0; i < 4; i++) $('ord' + (i + 1)).textContent = this.ord[i];
+  }
+
+  /* ─── Zeichnen ─── */
+  draw() { this.drawTube(); this.drawSpectrum(); this.drawIU(); this.drawEx(); }
+
+  drawTube() {
+    const c = this.c, U = this.p.U;
+    c.clearRect(0, 0, G.W, G.H);
+    c.fillStyle = '#0a0a10'; c.fillRect(0, 0, G.W, G.H);
+
+    // Glas
+    roundRect(c, G.gl, G.top - 25, G.gr - G.gl, G.bot - G.top + 50, 40);
+    c.fillStyle = '#10101a'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#8a8a96'; c.stroke();
+
+    // Atome
+    for (const a of this.atoms) {
+      if (!a.st) { c.beginPath(); c.arc(a.x, a.y, 4.5, 0, 7); c.strokeStyle = '#5b6472'; c.lineWidth = 1.4; c.stroke(); }
+      else {
+        const col = LV[a.st].color, pulse = 0.5 + 0.5 * Math.sin(this.simT * 14);
+        c.beginPath(); c.arc(a.x, a.y, 9 + 2 * pulse, 0, 7); c.fillStyle = col + '40'; c.fill();
+        c.beginPath(); c.arc(a.x, a.y, 5.5, 0, 7); c.fillStyle = col; c.fill();
+      }
+    }
+
+    // Elektroden
+    const heat = this.started ? 1 : 0.5;
+    c.strokeStyle = `rgba(255,112,67,${0.6 + 0.4 * heat})`; c.lineWidth = 3; c.beginPath();
+    let yy = G.top + 55; c.moveTo(G.xK - 6, yy);
+    for (let i = 0; i < 9; i++) { yy += 12; c.lineTo(G.xK + (i % 2 ? -6 : 6), yy); }
+    c.stroke();
+    c.fillStyle = '#cfd8dc'; c.fillRect(G.xK + 14, G.top + 40, 6, 130);
+    c.strokeStyle = '#e0e0e0'; c.lineWidth = 4; c.setLineDash([3, 7]);
+    c.beginPath(); c.moveTo(G.xG, G.top - 8); c.lineTo(G.xG, G.bot + 8); c.stroke(); c.setLineDash([]);
+    c.fillStyle = this.flash.ea > 0 ? '#ffffff' : '#cfd8dc'; c.fillRect(G.xA - 3, G.top + 10, 7, G.bot - G.top - 20);
+
+    // Beschriftung
+    c.font = 'bold 14px Arial'; c.fillStyle = '#ffffff'; c.textAlign = 'center';
+    c.fillText('Glühkathode K', G.xK + 12, 52);
+    c.fillText('Gitter G', G.xG, 52);
+    c.fillText('Auffänger A', G.xA, 52);
+    c.font = '13px Arial'; c.fillStyle = '#9aa0aa';
+    c.fillText('Neon-Gas (niedriger Druck)', (G.xK + G.xG) / 2, G.bot + 38 - 12);
+
+    // Spannungspfeile unter der Röhre
+    c.strokeStyle = '#ffd54f'; c.fillStyle = '#ffd54f'; c.lineWidth = 2;
+    const ya = G.bot + 58;
+    c.beginPath(); c.moveTo(G.xK + 12, ya); c.lineTo(G.xG, ya); c.stroke();
+    c.beginPath(); c.moveTo(G.xG, ya); c.lineTo(G.xG - 9, ya - 5); c.lineTo(G.xG - 9, ya + 5); c.closePath(); c.fill();
+    c.font = '14px Arial'; c.fillText(`U_B = ${fmt(U)} V  →  E_kin = e · U_B = ${fmt(U)} eV (ohne Stöße)`, (G.xK + G.xG) / 2 + 6, ya + 20);
+    c.beginPath(); c.moveTo(G.xG + 4, ya); c.lineTo(G.xA, ya); c.stroke();
+    c.fillText(`U_G = ${fmt(this.p.Ug)} V`, (G.xG + G.xA) / 2, ya + 20);
+
+    // Effekte hinter den Elektronen
+    for (const f of this.fx) this.drawFx(c, f, false);
+
+    // Elektronen
+    for (const e of this.electrons) {
+      const [x, y] = this.pos(e), E = this.energy(e);
+      if (e === this.tr && e.trail.length > 1) {
+        c.beginPath(); c.moveTo(e.trail[0][0], e.trail[0][1]);
+        for (const q of e.trail) c.lineTo(q[0], q[1]);
+        c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.5; c.stroke();
+      }
+      c.beginPath(); c.arc(x, y, e === this.tr ? 5.5 : 3.8, 0, 7); c.fillStyle = eColor(E); c.fill();
+      if (e === this.tr) {
+        c.beginPath(); c.arc(x, y, 9.5, 0, 7);
+        c.strokeStyle = this.trMode === 'loss' ? '#ff5252' : '#ffffff'; c.lineWidth = 2; c.stroke();
+      }
+    }
+    for (const f of this.fx) this.drawFx(c, f, true);
+
+    // Legende Elektronenenergie
+    const lx = 60, ly = G.H - 18;
+    for (let i = 0; i < 120; i++) { c.fillStyle = eColor(i / 120 * 25); c.fillRect(lx + i, ly - 8, 1.2, 10); }
+    c.fillStyle = '#9aa0aa'; c.font = '12px Arial'; c.textAlign = 'right'; c.fillText('Elektronenenergie  0 eV', lx - 6, ly + 2);
+    c.textAlign = 'left'; c.fillText('≥ 25 eV', lx + 126, ly + 2);
+
+    this.drawLevels(c);
+
+    if (!this.started) {
+      c.fillStyle = 'rgba(0,0,0,0.55)'; roundRect(c, 230, 160, 260, 46, 10); c.fill();
+      c.fillStyle = '#ffffff'; c.font = 'bold 17px Arial'; c.textAlign = 'center';
+      c.fillText('Start drücken, um den Versuch zu beginnen', 360, 188);
+    }
+    c.textAlign = 'left';
+  }
+
+  drawFx(c, f, top) {
+    const a = 1 - f.t / f.d;
+    if (!top) {
+      if (f.k === 'ring') {
+        c.beginPath(); c.arc(f.x, f.y, 6 + 20 * (f.t / f.d), 0, 7);
+        c.strokeStyle = f.col; c.globalAlpha = a; c.lineWidth = 3; c.stroke(); c.globalAlpha = 1;
+      } else if (f.k === 'vis') {
+        const r = 8 + 38 * (f.t / f.d), g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+        g.addColorStop(0, rgb(VIS_RGB, 0.95 * a)); g.addColorStop(1, rgb(VIS_RGB, 0));
+        c.fillStyle = g; c.beginPath(); c.arc(f.x, f.y, r, 0, 7); c.fill();
+        c.strokeStyle = rgb(VIS_RGB, a); c.lineWidth = 2;
+        for (let i = 0; i < 8; i++) {
+          const an = i * Math.PI / 4, r1 = 7 + 8 * (f.t / f.d), r2 = r1 + 9;
+          c.beginPath(); c.moveTo(f.x + Math.cos(an) * r1, f.y + Math.sin(an) * r1); c.lineTo(f.x + Math.cos(an) * r2, f.y + Math.sin(an) * r2); c.stroke();
+        }
+      } else if (f.k === 'uv') {
+        // UV: unsichtbar → gestrichelter Ring + Beschriftung, keine Lichtfarbe/Glühen
+        c.setLineDash([5, 4]); c.beginPath(); c.arc(f.x, f.y, 10 + 44 * (f.t / f.d), 0, 7);
+        c.strokeStyle = `rgba(179,136,255,${a})`; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
+        c.beginPath(); c.arc(f.x, f.y, 6 + 26 * (f.t / f.d), 0, 7);
+        c.strokeStyle = `rgba(179,136,255,${0.6 * a})`; c.setLineDash([2, 5]); c.stroke(); c.setLineDash([]);
+      }
+    } else {
+      if (f.k === 'loss') {
+        c.font = 'bold 14px Arial'; c.textAlign = 'center'; c.globalAlpha = a; c.fillStyle = f.col;
+        c.fillText(f.text, f.x, f.y - 14 - 16 * (f.t / f.d)); c.globalAlpha = 1;
+      } else if (f.k === 'uv') {
+        c.globalAlpha = a;
+        roundRect(c, f.x - 30, f.y - 34 - 8 * (f.t / f.d), 60, 20, 5);
+        c.fillStyle = 'rgba(30,18,60,0.92)'; c.fill(); c.setLineDash([3, 3]); c.strokeStyle = '#b388ff'; c.lineWidth = 1.5; c.stroke(); c.setLineDash([]);
+        c.fillStyle = '#d1b8ff'; c.font = 'bold 12px Arial'; c.textAlign = 'center';
+        c.fillText('UV-Strahlung', f.x, f.y - 20 - 8 * (f.t / f.d)); c.globalAlpha = 1;
+      } else if (f.k === 'vis') {
+        c.globalAlpha = a; c.font = 'bold 12px Arial'; c.textAlign = 'center'; c.fillStyle = rgb(VIS_RGB);
+        c.fillText('sichtbar', f.x, f.y - 28 - 8 * (f.t / f.d)); c.globalAlpha = 1;
+      }
+    }
+  }
+
+  drawLevels(c) {
+    const x0 = 722, w = 170, yb = 372, sc = 14, y = E => yb - E * sc;
+    roundRect(c, x0 - 10, 62, w + 18, 332, 10); c.fillStyle = '#0d0d14'; c.fill(); c.strokeStyle = '#444'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#ffffff'; c.font = 'bold 14px Arial'; c.textAlign = 'center'; c.fillText('Energieniveaus', x0 + w / 2, 82);
+
+    const lines = [[0, '#ffffff', '0 eV', 'Grundzustand'], [LV.s.E, LV.s.color, '16,6 eV', '3s'], [LV.p.E, LV.p.color, '18,9 eV', '3p']];
+    c.lineWidth = 3;
+    for (const [E, col, lab, name] of lines) {
+      c.strokeStyle = col; c.beginPath(); c.moveTo(x0 + 62, y(E)); c.lineTo(x0 + w - 4, y(E)); c.stroke();
+      c.fillStyle = col; c.font = '12px Arial'; c.textAlign = 'right'; c.fillText(lab, x0 + 56, y(E) + 4);
+      c.textAlign = 'left'; c.fillText(name, x0 + 66, y(E) - 6);
+    }
+    // Anzahl angeregter Atome
+    const ns = this.atoms.filter(a => a.st === 's').length, np = this.atoms.filter(a => a.st === 'p').length;
+    c.textAlign = 'right'; c.font = '13px Arial';
+    c.fillStyle = LV.s.color; c.fillText(`Ne*: ${ns}`, x0 + w - 6, y(LV.s.E) - 6);
+    c.fillStyle = LV.p.color; c.fillText(`Ne*: ${np}`, x0 + w - 6, y(LV.p.E) - 6);
+
+    // Anregung (Pfeile nach oben)
+    const arrowUp = (x, E, col, al) => {
+      if (al <= 0) return; c.globalAlpha = al; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(x, y(0) - 4); c.lineTo(x, y(E) + 8); c.stroke();
+      c.beginPath(); c.moveTo(x, y(E)); c.lineTo(x - 5, y(E) + 10); c.lineTo(x + 5, y(E) + 10); c.closePath(); c.fill(); c.globalAlpha = 1;
+    };
+    arrowUp(x0 + 22, LV.s.E, LV.s.color, 0.25 + 0.75 * this.flash.xs);
+    arrowUp(x0 + 40, LV.p.E, LV.p.color, 0.25 + 0.75 * this.flash.xp);
+    c.fillStyle = '#9aa0aa'; c.font = '11px Arial'; c.textAlign = 'center';
+    c.fillText('Anregung', x0 + 31, y(0) + 18);
+
+    // Emission (UV: gestrichelter violetter Pfeil, sichtbar: farbiger Wellenpfeil)
+    const uvA = 0.25 + 0.75 * this.flash.uv, visA = 0.25 + 0.75 * this.flash.vis;
+    c.globalAlpha = uvA; c.strokeStyle = '#b388ff'; c.fillStyle = '#b388ff'; c.lineWidth = 2.5; c.setLineDash([5, 4]);
+    c.beginPath(); c.moveTo(x0 + 96, y(LV.s.E) + 6); c.lineTo(x0 + 96, y(0) - 10); c.stroke(); c.setLineDash([]);
+    c.beginPath(); c.moveTo(x0 + 96, y(0) - 2); c.lineTo(x0 + 91, y(0) - 12); c.lineTo(x0 + 101, y(0) - 12); c.closePath(); c.fill();
+    c.font = 'bold 12px Arial'; c.textAlign = 'center'; c.fillText('UV', x0 + 96, y(0) + 18); c.globalAlpha = 1;
+    c.font = '11px Arial'; c.fillStyle = '#b388ff'; c.fillText('75 nm', x0 + 96, y(0) + 31);
+
+    c.globalAlpha = visA; c.strokeStyle = rgb(VIS_RGB); c.fillStyle = rgb(VIS_RGB); c.lineWidth = 2.5;
+    c.beginPath(); const xs = x0 + 132, y1 = y(LV.p.E) + 8, y2 = y(LV.s.E) - 8;
+    for (let i = 0; i <= 20; i++) { const yy = y1 + (y2 - y1) * i / 20, xx = xs + 4 * Math.sin(i * 1.3); i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+    c.stroke();
+    c.beginPath(); c.moveTo(xs, y(LV.s.E) - 2); c.lineTo(xs - 5, y(LV.s.E) - 12); c.lineTo(xs + 5, y(LV.s.E) - 12); c.closePath(); c.fill();
+    c.globalAlpha = 1; c.font = '11px Arial'; c.textAlign = 'center'; c.fillStyle = rgb(VIS_RGB);
+    c.fillText('sichtbar', x0 + 132, y(LV.s.E) + 26); c.fillText('539 nm', x0 + 132, y(LV.s.E) + 39);
+    c.textAlign = 'left';
+  }
+
+  drawSpectrum() {
+    const c = this.spec, W = 900, H = 160, pad = 30, lo = Math.log(40), hi = Math.log(900);
+    const X = lam => pad + (Math.log(lam) - lo) / (hi - lo) * (W - 2 * pad);
+    c.clearRect(0, 0, W, H); c.fillStyle = '#0a0a10'; c.fillRect(0, 0, W, H);
+    const y0 = 66, bh = 34;
+
+    // UV (unsichtbar): dunkle gestreifte Fläche statt Farbe
+    const xu0 = X(40), xu1 = X(380);
+    c.fillStyle = '#1b1230'; c.fillRect(xu0, y0, xu1 - xu0, bh);
+    c.save(); c.beginPath(); c.rect(xu0, y0, xu1 - xu0, bh); c.clip();
+    c.strokeStyle = '#3a2a66'; c.lineWidth = 2;
+    for (let x = xu0 - bh; x < xu1; x += 10) { c.beginPath(); c.moveTo(x, y0 + bh); c.lineTo(x + bh, y0); c.stroke(); }
+    c.restore();
+    c.fillStyle = '#d1b8ff'; c.font = 'bold 14px Arial'; c.textAlign = 'center';
+    c.fillText('UV-Strahlung (unsichtbar, λ < 380 nm)', (xu0 + xu1) / 2, y0 + 22);
+
+    // sichtbar
+    const xv0 = X(380), xv1 = X(780);
+    for (let x = Math.floor(xv0); x < xv1; x++) {
+      const lam = Math.exp(lo + (x - pad) / (W - 2 * pad) * (hi - lo)); c.fillStyle = rgb(wavelengthToRGB(lam)); c.fillRect(x, y0, 1.5, bh);
+    }
+    // IR
+    c.fillStyle = '#222'; c.fillRect(xv1, y0, X(900) - xv1, bh);
+    c.fillStyle = '#888'; c.font = '12px Arial'; c.fillText('IR', (xv1 + X(900)) / 2, y0 + 22);
+    c.strokeStyle = '#666'; c.lineWidth = 1; c.strokeRect(xu0, y0, X(900) - xu0, bh);
+
+    // Achse
+    c.fillStyle = '#9aa0aa'; c.font = '12px Arial';
+    for (const t of [50, 100, 200, 380, 500, 600, 780]) {
+      const x = X(t); c.strokeStyle = '#666'; c.beginPath(); c.moveTo(x, y0 + bh); c.lineTo(x, y0 + bh + 6); c.stroke();
+      c.fillText(t, x, y0 + bh + 20);
+    }
+    c.fillText('Wellenlänge λ in nm (logarithmische Achse)', W / 2, H - 8);
+    c.fillStyle = '#ddd'; c.fillText('sichtbares Licht 380–780 nm', (xv0 + xv1) / 2, y0 - 4);
+
+    // Marker der beiden Übergänge
+    const marker = (ph, col, txt1, txt2, fl, uv) => {
+      const x = X(ph.lam), al = 0.4 + 0.6 * fl;
+      c.globalAlpha = al; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = fl > 0.05 ? 3 : 2;
+      if (uv) c.setLineDash([5, 3]);
+      c.beginPath(); c.moveTo(x, 36); c.lineTo(x, y0 + bh); c.stroke(); c.setLineDash([]);
+      c.beginPath(); c.moveTo(x, y0 - 12); c.lineTo(x - 5, y0 - 22); c.lineTo(x + 5, y0 - 22); c.closePath(); c.fill();
+      c.textAlign = 'center'; c.font = 'bold 13px Arial'; c.fillText(txt1, x, 20); c.font = '12px Arial'; c.fillText(txt2, x, 34);
+      c.globalAlpha = 1;
+    };
+    marker(PH_UV, '#b388ff', '3s → Grundzustand: 16,6 eV', `λ = ${fmt(PH_UV.lam)} nm → UV`, this.flash.uv, true);
+    marker(PH_VIS, rgb(VIS_RGB), '3p → 3s: 2,3 eV', `λ = ${fmt(PH_VIS.lam, 0)} nm → sichtbar`, this.flash.vis, false);
+    c.textAlign = 'left';
+  }
+
+  frameAxes(c, W, H, m, xl, yl) {
+    c.clearRect(0, 0, W, H); c.fillStyle = '#0a0a10'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#555'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(m.l, m.t); c.lineTo(m.l, H - m.b); c.lineTo(W - m.r, H - m.b); c.stroke();
+    c.fillStyle = '#9aa0aa'; c.font = '13px Arial'; c.textAlign = 'center';
+    c.fillText(xl, m.l + (W - m.l - m.r) / 2, H - 10);
+    c.save(); c.translate(16, m.t + (H - m.t - m.b) / 2); c.rotate(-Math.PI / 2); c.fillText(yl, 0, 0); c.restore();
+  }
+
+  drawIU() {
+    const c = this.iu, W = 600, H = 420, m = { l: 62, t: 40, r: 18, b: 52 };
+    this.frameAxes(c, W, H, m, 'Beschleunigungsspannung U_B in V', 'Auffängerstrom I_A (rel. Einheiten)');
+    const pw = W - m.l - m.r, ph = H - m.t - m.b, X = u => m.l + u / UMAX * pw, Y = i => H - m.b - i / 1.05 * ph;
+
+    c.font = '12px Arial'; c.textAlign = 'center'; c.fillStyle = '#9aa0aa'; c.strokeStyle = '#222'; c.lineWidth = 1;
+    for (let u = 0; u <= UMAX; u += 10) { c.beginPath(); c.moveTo(X(u), m.t); c.lineTo(X(u), H - m.b); c.stroke(); c.fillText(u, X(u), H - m.b + 16); }
+    c.textAlign = 'right';
+    for (let i = 0; i <= 1; i += 0.25) { c.beginPath(); c.moveTo(m.l, Y(i)); c.lineTo(W - m.r, Y(i)); c.stroke(); c.fillText(fmt(i, 2), m.l - 6, Y(i) + 4); }
+
+    // Vielfache als Dreiecke
+    const tri = (u, col) => { if (u > UMAX) return; c.fillStyle = col; c.beginPath(); c.moveTo(X(u), m.t - 2); c.lineTo(X(u) - 5, m.t - 12); c.lineTo(X(u) + 5, m.t - 12); c.closePath(); c.fill(); };
+    for (let n = 1; n * LV.s.E <= UMAX; n++) tri(n * LV.s.E, LV.s.color);
+    for (let n = 1; n * LV.p.E <= UMAX; n++) tri(n * LV.p.E, LV.p.color);
+
+    // volle Kennlinie (schwach)
+    c.beginPath(); for (let i = 0; i < this.cU.length; i++) { const x = X(this.cU[i]), y = Y(this.cI[i]); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.strokeStyle = '#3d4756'; c.lineWidth = 2; c.stroke();
+    // bis zur aktuellen Spannung
+    const U = this.p.U, k = Math.floor(U / 0.25);
+    c.beginPath(); for (let i = 0; i <= k; i++) { const x = X(this.cU[i]), y = Y(this.cI[i]); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.lineTo(X(U), Y(this.iAt(U))); c.strokeStyle = '#80deea'; c.lineWidth = 3; c.stroke();
+
+    // Marker
+    const mx = X(U), my = Y(this.iAt(U));
+    c.setLineDash([4, 4]); c.strokeStyle = '#888'; c.lineWidth = 1; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx, H - m.b); c.stroke(); c.setLineDash([]);
+    c.beginPath(); c.arc(mx, my, 7, 0, 7); c.fillStyle = '#ff5252'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#fff'; c.font = 'bold 13px Arial'; c.textAlign = mx > W - 120 ? 'right' : 'left';
+    c.fillText(`U_B = ${fmt(U)} V · I_A = ${fmt(this.iAt(U), 2)}`, mx + (mx > W - 120 ? -12 : 12), my - 12);
+    c.textAlign = 'left';
+  }
+
+  drawEx() {
+    const c = this.ex, W = 600, H = 420, m = { l: 62, t: 24, r: 18, b: 52 };
+    const U = this.p.U, ymax = Math.max(25, Math.ceil((U + 4) / 5) * 5), XM = 1.2;
+    this.frameAxes(c, W, H, m, 'Ort:  Kathode K  →  Gitter G  →  Auffänger A', 'Kinetische Energie E_kin in eV');
+    const pw = W - m.l - m.r, ph = H - m.t - m.b, X = x => m.l + x / XM * pw, Y = E => H - m.b - E / ymax * ph;
+
+    c.font = '12px Arial'; c.fillStyle = '#9aa0aa'; c.strokeStyle = '#222'; c.lineWidth = 1; c.textAlign = 'right';
+    const stp = ymax > 50 ? 20 : 10;
+    for (let E = 0; E <= ymax; E += stp) { c.beginPath(); c.moveTo(m.l, Y(E)); c.lineTo(W - m.r, Y(E)); c.stroke(); c.fillText(E, m.l - 6, Y(E) + 4); }
+    c.textAlign = 'center';
+    c.fillText('K', X(0), H - m.b + 16); c.fillText('G', X(1), H - m.b + 16); c.fillText('A', X(XM), H - m.b + 16);
+    c.fillStyle = '#12161c'; c.fillRect(X(1), m.t, X(XM) - X(1), ph);
+    c.strokeStyle = '#555'; c.beginPath(); c.moveTo(X(1), m.t); c.lineTo(X(1), H - m.b); c.stroke();
+    c.fillStyle = '#6b7280'; c.fillText('Gegenfeld', (X(1) + X(XM)) / 2, m.t + 14);
+
+    // Schwellen
+    const lvl = (E, col, txt) => { if (E > ymax) return; c.strokeStyle = col; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(m.l, Y(E)); c.lineTo(X(1), Y(E)); c.stroke(); c.setLineDash([]); c.fillStyle = col; c.textAlign = 'left'; c.font = '12px Arial'; c.fillText(txt, m.l + 6, Y(E) - 4); };
+    lvl(LV.s.E, LV.s.color, '16,6 eV (3s)'); lvl(LV.p.E, LV.p.color, '18,9 eV (3p)');
+    // Energie ohne Gas
+    c.strokeStyle = '#8a8a96'; c.setLineDash([2, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(0), Y(Model.E0)); c.lineTo(X(1), Y(Model.E0 + U)); c.stroke(); c.setLineDash([]);
+
+    for (const e of this.electrons) {
+      const x = e.ph === 0 ? e.x : 1 + (XM - 1) * e.xc, E = this.energy(e);
+      c.beginPath(); c.arc(X(x), Y(clamp(E, 0, ymax)), e === this.tr ? 5 : 3, 0, 7); c.fillStyle = eColor(E); c.fill();
+      if (e === this.tr) { c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke(); }
+    }
+    c.textAlign = 'left';
+  }
+
+  drawHist() {
+    const c = this.hi, W = 900, H = 300, m = { l: 62, t: 30, r: 18, b: 52 };
+    this.frameAxes(c, W, H, m, 'bis zum Stoß aus dem Feld aufgenommene Energie in eV (≙ Beschleunigungsspannung in V)', 'Anzahl Stöße');
+    const pw = W - m.l - m.r, ph = H - m.t - m.b, X = u => m.l + u / UMAX * pw;
+    let mx = 1; for (let i = 0; i < UMAX; i++) mx = Math.max(mx, this.hS[i] + this.hP[i]);
+    const Y = v => H - m.b - v / mx * ph;
+    c.font = '12px Arial'; c.textAlign = 'center'; c.fillStyle = '#9aa0aa'; c.strokeStyle = '#222'; c.lineWidth = 1;
+    for (let u = 0; u <= UMAX; u += 10) { c.beginPath(); c.moveTo(X(u), m.t); c.lineTo(X(u), H - m.b); c.stroke(); c.fillText(u, X(u), H - m.b + 16); }
+    const bw = pw / UMAX;
+    for (let i = 0; i < UMAX; i++) {
+      c.fillStyle = LV.s.color; c.fillRect(X(i) + 1, Y(this.hS[i]), bw - 1, H - m.b - Y(this.hS[i]));
+      c.fillStyle = LV.p.color; c.fillRect(X(i) + 1, Y(this.hS[i] + this.hP[i]), bw - 1, Y(this.hS[i]) - Y(this.hS[i] + this.hP[i]));
+    }
+    const tri = (u, col) => { if (u > UMAX) return; c.fillStyle = col; c.beginPath(); c.moveTo(X(u), m.t + 2); c.lineTo(X(u) - 5, m.t - 8); c.lineTo(X(u) + 5, m.t - 8); c.closePath(); c.fill(); };
+    for (let n = 1; n * LV.s.E <= UMAX; n++) tri(n * LV.s.E, LV.s.color);
+    for (let n = 1; n * LV.p.E <= UMAX; n++) tri(n * LV.p.E, LV.p.color);
+    c.textAlign = 'left'; c.font = '13px Arial';
+    c.fillStyle = LV.s.color; c.fillRect(W - 250, 6, 12, 12); c.fillStyle = '#ddd'; c.fillText('Verlust 16,6 eV (3s)', W - 232, 17);
+    c.fillStyle = LV.p.color; c.fillRect(W - 250, 22, 12, 12); c.fillStyle = '#ddd'; c.fillText('Verlust 18,9 eV (3p)', W - 232, 33);
+  }
+
+  /* ─── Auswertungstabellen ─── */
+  fillEval() {
+    if (!this._staticEval) {
+      this._staticEval = true;
+      // Kombinationen
+      const rows = [];
+      for (let n = 0; n <= 4; n++) for (let m = 0; m <= 4; m++) {
+        if (!n && !m) continue; const E = n * LV.s.E + m * LV.p.E; if (E <= UMAX) rows.push({ n, m, E, main: !(n && m) });
+      }
+      rows.sort((a, b) => a.E - b.E);
+      $('tblComb').innerHTML = '<tr><th>Energieabgabe</th><th>Gesamtenergie</th><th>möglich ab U<sub>B</sub> ≈</th></tr>' +
+        rows.map(r => `<tr class="${r.main ? 'main' : ''}"><td>${r.n ? r.n + ' × 3s' : ''}${r.n && r.m ? ' + ' : ''}${r.m ? r.m + ' × 3p' : ''}</td><td>${fmt(r.E)} eV</td><td>${fmt(r.E)} V</td></tr>`).join('');
+      // Photonen
+      const exp = f => { const e = Math.floor(Math.log10(f)); return `${fmt(f / 10 ** e, 2)} · 10<sup>${e}</sup> Hz`; };
+      const row = (name, ph) => `<tr><td>${name}</td><td>${fmt(ph.E)} eV</td><td>${exp(ph.f)}</td><td>${fmt(ph.lam, ph.vis ? 0 : 1)} nm</td><td style="color:${ph.vis ? '#ffd54f' : '#d1b8ff'}"><b>${ph.vis ? 'sichtbar' : 'UV-Strahlung'}</b></td></tr>`;
+      $('tblPh').innerHTML = '<tr><th>Übergang</th><th>E = ΔE</th><th>f = E / h</th><th>λ = h·c / E</th><th>Bereich</th></tr>' +
+        row('3s → Grundzustand', PH_UV) + row('3p → 3s', PH_VIS);
+    }
+    const mins = this.ext.filter(e => e.t === 'min'), maxs = this.ext.filter(e => e.t === 'max');
+    let html = '<tr><th>Nr.</th><th>Maximum bei U<sub>B</sub></th><th>Minimum bei U<sub>B</sub></th><th>Abstand zum vorigen Minimum</th></tr>';
+    const spac = [];
+    for (let i = 0; i < mins.length; i++) {
+      const d = i ? mins[i].U - mins[i - 1].U : null; if (d) spac.push(d);
+      html += `<tr><td>${i + 1}</td><td>${maxs[i] ? fmt(maxs[i].U) + ' V' : '–'}</td><td>${fmt(mins[i].U)} V</td><td>${d ? fmt(d) + ' V' : '–'}</td></tr>`;
+    }
+    $('tblMin').innerHTML = html;
+    $('evalSummary').innerHTML = spac.length
+      ? `Mittlerer Abstand der Minima: <b>${fmt(spac.reduce((a, b) => a + b, 0) / spac.length)} V</b>. Er liegt zwischen 16,6 V und 18,9 V – die Elektronen
+         verlieren je nach Stoß 16,6 eV oder 18,9 eV; die Kennlinie zeigt die Mischung beider Anregungen.`
+      : 'Für diese Einstellung sind keine Minima erkennbar.';
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   Verknüpfung mit den HTML-Bedienelementen
+   ════════════════════════════════════════════════════════════════════ */
+const sim = new FranckHertzSimulation();
+const ctl = { U: $('rngU'), Ug: $('rngUg'), gas: $('rngGas'), N: $('rngN'), speed: $('rngSpeed') };
+const outs = {
+  U: [$('outU'), v => fmt(v) + ' V'], Ug: [$('outUg'), v => fmt(v) + ' V'], gas: [$('outGas'), v => fmt(v)],
+  N: [$('outN'), v => String(Math.round(v))], speed: [$('outSpeed'), v => fmt(v) + '×'],
+};
+window.syncControls = () => {
+  for (const k in ctl) { ctl[k].value = sim.p[k]; outs[k][0].textContent = outs[k][1](sim.p[k]); }
+};
+for (const k in ctl) ctl[k].addEventListener('input', () => {
+  const v = parseFloat(ctl[k].value);
+  if (k === 'U') sim.sweeping && (sim.sweeping = false, sim.syncButtons());
+  sim.setParam(k, v); outs[k][0].textContent = outs[k][1](v);
+});
+$('btnStart').addEventListener('click', () => sim.toggle());
+$('btnReset').addEventListener('click', () => sim.reset());
+$('btnSweep').addEventListener('click', () => sim.toggleSweep());
+window.syncControls(); sim.syncButtons();
+
+/* Hover-Anzeige: spiegelt die Messwert-Kacheln live (reine Anzeige, die Simulation bleibt unberührt) */
+(() => {
+  const pairs = [...document.querySelectorAll('.hud [data-src]')].map(h => [h, $(h.dataset.src)]);
+  const sync = () => pairs.forEach(([h, src]) => { if (h.textContent !== src.textContent) h.textContent = src.textContent; });
+  const obs = new MutationObserver(sync);
+  pairs.forEach(([, src]) => obs.observe(src, { childList: true, characterData: true, subtree: true }));
+  sync();
+})();
+
+/* Navigation (Sprungmarken wie in der Referenzseite: .element im nav) */
+document.querySelectorAll('[data-target]').forEach(el => {
+  const go = () => { const t = $(el.dataset.target); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  el.addEventListener('click', go);
+  el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+});
+})();
+</script>
+
+</body>
+</html>

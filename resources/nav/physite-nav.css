@@ -13,6 +13,7 @@ nav.physite-nav {
   position: fixed;
   z-index: 8000;
   top: 0;
+  bottom: auto;
   left: 0;
   right: 0;
   display: flex;

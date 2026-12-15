@@ -89,7 +89,7 @@ if($quizend==0){
 }
 else{
 
-    echo "<form action='Bahnwinkelgeschwindigkeit.php' method='post'>"; 
+    echo "<form action='BahnWinkelgeschwindigkeit.php' method='post'>"; 
 
     echo" <input type='hidden' name='score' value='$score'> ";
     echo" <input type='hidden' name='tasknumber' value='$tasknumber'> ";

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nachweis elektrischer Ladungen</title>
+  <link rel="stylesheet" href="test.css">
+  <script src="script.js" defer></script>
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body id="top">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+  <div class="card">
+
+    <h1>Nachweis elektrischer Ladungen</h1>
+
+    <div class="widget" id="grundlagen">
+      <h2>Was ist elektrische Ladung?</h2>
+      <p>Es gibt zwei Arten elektrischer Ladung: positive und negative. Protonen tragen eine positive, Elektronen eine gleich große negative Ladung, Neutronen sind ungeladen. Die Vorzeichen sind eine Konvention. Gleichnamige Ladungen stoßen sich ab, ungleichnamige ziehen sich an.</p>
+      <p>Ein Körper ist <b>neutral</b>, wenn er gleich viele positive und negative Ladungen trägt. Er ist <b>negativ geladen</b> bei Elektronenüberschuss und <b>positiv geladen</b> bei Elektronenmangel. Es werden nur Elektronen verschoben, die Atomkerne bleiben im Festkörper an ihrem Platz.</p>
+      <p>Das Formelzeichen ist <i>Q</i>, die Einheit ist das Coulomb (1&nbsp;C = 1&nbsp;A·s). Jede frei vorkommende Ladung ist ein ganzzahliges Vielfaches der Elementarladung, die seit der SI-Revision 2019 exakt festgelegt ist:</p>
+      <p class="c"><span class="box">Q = N · e &nbsp; mit &nbsp; e = 1,602&nbsp;176&nbsp;634 · 10<sup>−19</sup> C</span></p>
+      <p>Ein Coulomb entspricht etwa 6,24 · 10<sup>18</sup> Elementarladungen. Ladung geht nie verloren: Bei jedem Vorgang bleibt die Summe aller Ladungen konstant (<b>Ladungserhaltung</b>). Aufladen heißt deshalb immer Ladungen <i>trennen</i> oder <i>übertragen</i>.</p>
+      <p><b>Drei Arten der Aufladung:</b></p>
+      <ul>
+        <li><b>Reibung:</b> Reibt man zwei verschiedene Isolatoren aneinander, gehen Elektronen von einem zum anderen über. Glasstab an Seide: Glas wird positiv. Kunststoffstab (PVC) an Wolle: der Stab wird negativ. Welcher Partner Elektronen abgibt, folgt aus der triboelektrischen Spannungsreihe.</li>
+        <li><b>Berührung:</b> Ein geladener Körper gibt bei Kontakt mit einem Leiter Ladung an diesen ab.</li>
+        <li><b>Influenz:</b> Ladungstrennung allein durch die Nähe eines geladenen Körpers (siehe unten).</li>
+      </ul>
+    </div>
+
+    <div class="widget" id="elektroskop">
+      <h2>Das Elektroskop</h2>
+      <p>Ein Elektroskop weist nach, <i>ob</i> ein Körper geladen ist. Es besteht aus einem Metallstab mit Kugel oder Teller, an dem ein drehbarer Zeiger (oder zwei Metallblättchen) hängt. Das Gehäuse ist geerdet. Ladung auf dem Stab verteilt sich auf Stab und Zeiger. Weil gleichnamige Ladungen sich abstoßen, schlägt der Zeiger aus, und zwar umso weiter, je mehr Ladung vorhanden ist. Genau genommen misst der Ausschlag die Spannung zwischen Stab und Gehäuse (U = Q/C). Mit einer Skala heißt das Gerät Elektrometer.</p>
+      <p><b>Wichtig:</b> Der Ausschlag zeigt nur <i>ob</i> und <i>wie stark</i> geladen ist, nicht das Vorzeichen. Das Vorzeichen findet man durch Zusatzversuche (siehe Simulation).</p>
+
+      <h2>Simulation: Elektroskop</h2>
+      <svg id="es" viewBox="0 0 400 330" role="img" aria-label="Zeigerelektroskop">
+        <rect x="120" y="215" width="160" height="105" rx="8" fill="#ffffff22" stroke="#aaa" stroke-width="3"/>
+        <line x1="200" y1="78" x2="200" y2="262" stroke="#ddd" stroke-width="6"/>
+        <circle cx="200" cy="62" r="20" fill="#bbb" stroke="#fff" stroke-width="2"/>
+        <circle cx="200" cy="262" r="5" fill="#fff"/>
+        <line id="es-ptr" x1="200" y1="262" x2="200" y2="312" stroke="#ffcc33" stroke-width="5" stroke-linecap="round"/>
+        <text id="es-tb" x="165" y="68" fill="#fff" font-size="20" text-anchor="end" font-family="Arial"></text>
+        <text id="es-tp" x="185" y="260" fill="#fff" font-size="20" text-anchor="end" font-family="Arial"></text>
+        <g id="es-rod">
+          <line x1="0" y1="0" x2="130" y2="-45" stroke="#888" stroke-width="16" stroke-linecap="round" id="es-rodl"/>
+          <text id="es-rt" x="75" y="-30" fill="#fff" font-size="22" text-anchor="middle" font-family="Arial"></text>
+        </g>
+      </svg>
+      <div class="ctrl">
+        <div>Stab:
+          <button data-r="0" class="on">ungeladen</button>
+          <button data-r="1">positiv (Glas)</button>
+          <button data-r="-1">negativ (PVC)</button>
+        </div>
+        <div>Abstand: weit <input type="range" id="es-p" min="0" max="100" value="0"> berührt</div>
+        <div>
+          <button id="es-touch">Kugel berühren</button>
+          <button id="es-gnd">Mit Finger erden</button>
+          <button id="es-reset">Entladen</button>
+        </div>
+        <p class="c" id="es-info" style="text-align:center"></p>
+      </div>
+      <p><b>Ausprobieren:</b></p>
+      <ul>
+        <li><b>Laden durch Berührung:</b> Stab positiv wählen, ganz heranführen, „Kugel berühren“. Nach dem Entfernen bleibt der Ausschlag, das Elektroskop hat Ladung gleichen Vorzeichens.</li>
+        <li><b>Vorzeichen bestimmen:</b> Elektroskop laden. Nähert man einen gleichnamig geladenen Stab, wird der Ausschlag größer, bei ungleichnamigem Stab kleiner.</li>
+        <li><b>Laden durch Influenz:</b> Stab nähern (ohne Berührung), erden, Erdung lösen, dann Stab entfernen. Das Elektroskop trägt nun die zum Stab <i>entgegengesetzte</i> Ladung.</li>
+      </ul>
+      <p style="font-size:.45em">Vereinfachtes Modell: Die Zahlen sind relative Einheiten, die Erdung entlädt die Zeigerseite vollständig.</p>
+    </div>
+
+    <div class="widget" id="influenz">
+      <h2>Influenz und Polarisation</h2>
+      <svg viewBox="0 0 440 190" role="img" aria-label="Influenz an einer Metallkugel">
+        <rect x="20" y="75" width="130" height="30" rx="14" fill="#cc3344"/>
+        <text x="85" y="97" fill="#fff" font-size="22" text-anchor="middle" font-family="Arial">+ + + +</text>
+        <circle cx="290" cy="90" r="60" fill="#8899aa" stroke="#fff" stroke-width="2"/>
+        <text x="258" y="98" fill="#fff" font-size="26" text-anchor="middle" font-family="Arial">− −</text>
+        <text x="324" y="98" fill="#fff" font-size="26" text-anchor="middle" font-family="Arial">+ +</text>
+        <text x="290" y="175" fill="#fff" font-size="15" text-anchor="middle" font-family="Arial">neutrale, isolierte Metallkugel: Ladungstrennung</text>
+      </svg>
+      <p><b>Influenz</b> tritt bei Leitern auf. In einem Metall sind Elektronen frei beweglich. Nähert man einen positiven Stab, werden Elektronen zur Stabseite gezogen. Die nahe Seite wird negativ, die ferne positiv, die Gesamtladung bleibt null. Wird die ferne Seite geerdet, fließen Elektronen aus der Erde nach, und nach dem Lösen der Erdung bleibt eine negative Nettoladung zurück.</p>
+      <p>Bei Isolatoren verschieben sich nur gebundene Ladungen etwas: Es entstehen kleine Dipole (<b>dielektrische Polarisation</b>). Deshalb werden ungeladene Papierschnitzel von einem geriebenen Stab angezogen. Die nähere, ungleichnamige Seite wird stärker angezogen als die fernere abgestoßen. Aus demselben Grund lässt sich ein dünner Wasserstrahl ablenken.</p>
+    </div>
+
+    <div class="widget" id="coulomb">
+      <h2>Kraftwirkung: Das Coulomb'sche Gesetz</h2>
+      <p>Die Kraft zwischen zwei Punktladungen wächst mit dem Produkt der Ladungen und nimmt mit dem Quadrat des Abstands ab. Näherungsweise gilt das auch für kleine geladene Kugeln, wenn ihr Abstand groß gegen ihre Größe ist.</p>
+      <p class="c"><span class="box">F = k · Q<sub>1</sub> · Q<sub>2</sub> / r<sup>2</sup></span></p>
+      <p>mit k = 1/(4π·ε<sub>0</sub>) ≈ 8,988 · 10<sup>9</sup> N·m²/C². Diese Kraft liegt der Anzeige beim Elektroskop und beim Holundermarkkügelchen zugrunde.</p>
+      <h2>Simulation: Zwei Ladungen</h2>
+      <svg id="cs" viewBox="0 0 400 150" role="img" aria-label="Zwei Punktladungen">
+        <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffcc33"/></marker></defs>
+        <line id="a1" stroke="#ffcc33" stroke-width="5" marker-end="url(#ah)"/>
+        <line id="a2" stroke="#ffcc33" stroke-width="5" marker-end="url(#ah)"/>
+        <circle id="c1" r="20" stroke="#fff" stroke-width="2"/><circle id="c2" r="20" stroke="#fff" stroke-width="2"/>
+        <text id="t1" y="85" fill="#fff" font-size="22" text-anchor="middle" font-family="Arial"></text>
+        <text id="t2" y="85" fill="#fff" font-size="22" text-anchor="middle" font-family="Arial"></text>
+      </svg>
+      <div class="ctrl">
+        <div>Q<sub>1</sub>: <input type="range" id="q1" min="-10" max="10" value="5" step="1"> <span id="v1"></span> nC</div>
+        <div>Q<sub>2</sub>: <input type="range" id="q2" min="-10" max="10" value="5" step="1"> <span id="v2"></span> nC</div>
+        <div>Abstand r: <input type="range" id="cr" min="1" max="30" value="10"> <span id="vr"></span> cm</div>
+        <p id="cinfo" style="text-align:center"></p>
+      </div>
+      <p>Verdoppelt man den Abstand, sinkt die Kraft auf ein Viertel. Probiere es aus.</p>
+    </div>
+
+    <div class="widget" id="geraete">
+      <h2>Weitere Nachweis- und Messverfahren</h2>
+      <ul>
+        <li><b>Holundermarkkügelchen</b> an einem Faden: wird von geladenen Körpern angezogen, nach Berührung abgestoßen. Das einfachste Elektroskop.</li>
+        <li><b>Elektrometer:</b> Elektroskop mit Skala. Es zeigt die Spannung zwischen Stab und Gehäuse an.</li>
+        <li><b>Faraday-Becher:</b> Bringt man einen geladenen Körper in einen isolierten Metallbecher, der mit einem Elektroskop verbunden ist, entsteht außen Ladung gleichen Vorzeichens. Der Ausschlag ist unabhängig von der Stelle im Becher. So lässt sich Ladung von Oberflächen „löffeln“ und die Ladungsverteilung untersuchen.</li>
+        <li><b>Faraday-Käfig:</b> Im Inneren eines geschlossenen Metallkäfigs schlägt ein Elektroskop nicht aus, auch wenn außen ein starkes Feld herrscht.</li>
+        <li><b>Strommessung:</b> Fließende Ladung ist ein Strom. Die Ladung ist die Fläche unter dem I-t-Diagramm (Q = I·t bei konstantem Strom). Empfindliche Galvanometer und Messverstärker weisen so kleinste Ladungen nach.</li>
+        <li><b>Millikan-Versuch (1910):</b> Ladungen auf Öltröpfchen sind stets ganzzahlige Vielfache von e. Damit wurde die Elementarladung bestimmt.</li>
+      </ul>
+    </div>
+
+<!-- 1) Im <head>, direkt nach test.css: -->
+<link rel="stylesheet" href="quiz.css">
+<script src="script.js" defer></script>
+<script src="quiz.js" defer></script>
+
+
+<!-- 2) Quiz-Abschnitt: ersetzt das bisherige <div class="widget quiz" id="quiz"> … </div> -->
+    <div class="widget quiz" id="quiz">
+      <h2>Hast du alles verstanden?</h2>
+      <div id="quiz-app">
+        <noscript><p>Für das Quiz muss JavaScript aktiviert sein.</p></noscript>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

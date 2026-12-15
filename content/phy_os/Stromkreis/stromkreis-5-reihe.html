@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reihenschaltung – Elektrische Schaltkreise</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="stromkreis-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="5">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section>
+<div class="card">
+  <p class="eyebrow">Schritt 5 von 9</p>
+  <h1>Reihenschaltung</h1>
+  <p>Bei der Reihenschaltung hängen die Bauteile <strong>hintereinander</strong> an einem einzigen Weg. Der Strom hat keine Wahl: Er muss durch jedes Bauteil.</p>
+
+  <div class="widget">
+    <div id="sim"></div>
+    <div class="tip-box">Beobachte bei den zwei Lampen an 12 V: Jede bekommt nur die halbe Spannung. Mit „Schalter öffnen“ gehen beide gleichzeitig aus. Du kannst auch Bauteile ändern, löschen oder ergänzen – öffne dazu Seite 8 (Baukasten).</div>
+  </div>
+
+  <div class="widget">
+    <h3>Die Regeln</h3>
+    <div class="feature-grid">
+      <div class="feature-tile"><div class="icon">I</div><h4>Strom überall gleich</h4><p>I = I₁ = I₂</p></div>
+      <div class="feature-tile"><div class="icon">U</div><h4>Spannungen addieren sich</h4><p>U = U₁ + U₂</p></div>
+      <div class="feature-tile"><div class="icon">R</div><h4>Widerstände addieren sich</h4><p>R<sub>ges</sub> = R₁ + R₂</p></div>
+    </div>
+    <div class="callout key"><span class="callout-icon">⚖️</span><div class="callout-text"><strong>Spannungsteiler:</strong> Die Gesamtspannung verteilt sich im Verhältnis der Widerstände: <em>U₁ : U₂ = R₁ : R₂</em>. Das größere R bekommt die größere Spannung.</div></div>
+    <div class="callout warn"><span class="callout-icon">🎄</span><div class="callout-text"><strong>Lichterkette (alt):</strong> Früher waren alle Lämpchen in Reihe. Fiel eines aus, erlosch die ganze Kette. Moderne Ketten haben Überbrückungen oder LED-Gruppen.</div></div>
+    <details class="fold lila"><summary>Warum addieren sich die Widerstände?</summary><div class="fold-body">
+      <p>Mit U₁ = R₁·I und U₂ = R₂·I folgt U = U₁ + U₂ = (R₁ + R₂)·I. Der Gesamtstrom verhält sich also so, als gäbe es nur einen Widerstand R₁ + R₂.</p></div></details>
+    <details class="fold gelb"><summary>Und die Glühlampen?</summary><div class="fold-body">
+      <p>Bei Lampen ändert sich R mit der Leistung. Zwei gleiche Lampen teilen sich die Spannung gleichmäßig; jede glüht dann schwächer und ist <em>kälter</em>, also hat sie weniger Widerstand als im Nennbetrieb. Die Regeln gelten trotzdem in jedem Augenblick – mit dem jeweiligen Widerstandswert.</p></div></details>
+  </div>
+
+  <div class="widget"><h3>Übungen</h3><div id="ue"></div></div>
+</div>
+</section>
+<div class="card" style="margin-top:0;"><div class="nav-buttons"><a class="btn" href="stromkreis-4-widerstand.html">← Zurück</a><a class="btn" href="stromkreis-6-parallel.html">Weiter →</a></div></div>
+<script src="stromkreis-common.js"></script>
+<script>
+Sim("sim", { bl: [[R(100)], [R(50)]], U: 6, presets: [
+  { name: "2 Widerstände", bl: [[R(100)], [R(50)]], U: 6 },
+  { name: "2 Lampen an 12 V", bl: [[L()], [L()]], U: 12 },
+  { name: "Lampe + Vorwiderstand", bl: [[R(6)], [L()]], U: 9 }
+] });
+Uebungen("ue", () => {
+  const U = pick([6, 9, 12, 24, 48, 100]), a = pick([20, 30, 40, 60]), b = pick([30, 60, 100, 120]);
+  return [
+    { q: `R₁ = ${a} Ω und R₂ = ${b} Ω liegen in Reihe an ${U} V. Wie groß ist der Gesamtwiderstand? (in Ω)`, ans: a + b, u: "Ω", ex: `R_ges = R₁ + R₂`, bl: [[R(a)], [R(b)]], U },
+    { q: `Dieselbe Schaltung (${a} Ω + ${b} Ω an ${U} V): Welcher Strom fließt? (in mA)`, ans: U / (a + b) * 1000, u: "mA", ex: `I = U / R_ges = ${U} V / ${a + b} Ω`, bl: [[R(a)], [R(b)]], U },
+    { q: `Wie groß ist die Spannung an R₂ = ${b} Ω? (in V)`, ans: U / (a + b) * b, u: "V", ex: `U₂ = R₂ · I = ${b} Ω · ${komma(U / (a + b), 3)} A (oder Spannungsteiler)`, bl: [[R(a)], [R(b)]], U }
+  ];
+}, "sim");
+</script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="de">
+<head>
+<meta charset="utf-8">
+
+<link rel="stylesheet" href="test.css">
+<title>Coulombsches Gesetz</title>
+<style>
+    canvas {
+        border: 1px solid black;
+        background-color: white;
+    }
+</style>
+<meta name="author" content="USERNAME">
+<meta name="editor" content="html-editor phase 5">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+
+<body text="#000000" bgcolor="#FFFFFF" link="#FF0000" alink="#FF0000" vlink="#FF0000">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+
+
+<div class="card">
+
+
+<h2>Das Coulombsche Gesetz</h2>
+
+<div class="widget">
+
+<p>Mithilfe des Coulombschen Gesetzes kann man die Kraft, die zwei geladene K&ouml;rper aufeinander auswirken (F<sub>c</sub>),
+bestimmen und damit deren Bewegungsverhalten vorhersagen.</p>
+
+<p>Daf&uuml;r lautet allgemein die Formel:</p>
+ <div class="image-container">
+            <img src="Bilder/coulombschesgesetz.jpeg" class="quiz-image" width="35%">
+            </div>
+
+<p>wobei &pi; und &epsilon;<sub>0</sub> Naturkonstanten sind, die ebenfalls im Taschenrechner gespeichert sein sollten. Q<sub>1</sub> ist
+die Ladung des einen K&ouml;rpers, Q<sub>2</sub> die des anderen und r ist in diesem Fall der Abstand zwischen den Mittelpunkten
+beider K&ouml;rper. Zur Vereinfachung werden die K&ouml;rper oft als Punktladungen angesehen.</p>
+
+<p>Besonders wichtig ist, sich bewusst zu machen, ob die K&ouml;rper negativ oder positiv geladen sind und
+in welche Richtung dementsprechend die Kraft wirken soll. Daf&uuml;r ist die Verwendung von Kraftpfeilen hilfreich, insbesondere bei
+mehr als zwei K&ouml;rpern.
+Handelt es sich um eine negative und eine positive Ladung, m&uuml;ssen die Pfeile zueinander hinf&uuml;hren (Die Kugeln ziehen einander an).
+Handelt es sich entweder um zwei positive oder zwei negative Ladungen, sto&szlig;en sie sich hingegen ab, dementsprechend zeigen die
+Kraftpfeile in entgegengesetzte Richtungen.</p>
+
+<div class="image-container" align="center" >
+            <img src="Bilder/bewegungLadungen.jpeg" class="quiz-image" width="50%">
+            </div>
+            </div>
+
+
+
+<!-- Animation Coulombsches Gesetz -->
+
+<div id="sim-coulomb"></div>
+
+
+<template id="sim-coulomb-tpl">
+<style>
+:host{display:block;--paper:#fbfaf5;--line:#d3dbe8;--ink:#1d2433;--soft:#5b6578;--pos:#cf3b3b;--posf:#f6d5d5;--neg:#2f9a43;--negf:#d6efd9;--pen:#2f5fb3;--zero:#8a8f99;--zerof:#e6e8ec;--field:#fff}
+*{box-sizing:border-box}
+.wrap{all:initial;display:block;box-sizing:border-box;background:var(--paper);color:var(--ink);font:16px/24px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:920px;margin:0 auto;padding:12px 20px 24px;border-radius:6px}
+.title{font-size:22px;line-height:28px;margin:6px 0 12px;font-weight:650}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+.sq{min-width:34px;padding:0 8px;height:34px;border:2px solid var(--ink);background:var(--field);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;border-radius:3px;line-height:1}
+.sq[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.sq:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.btn{font:inherit;border:2px solid var(--ink);background:var(--field);color:var(--ink);padding:0 14px;height:36px;border-radius:18px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--pen);color:#fff;border-color:var(--pen)}
+#stage{width:100%;aspect-ratio:2/1;display:block;border:2px solid var(--ink);background:var(--paper);touch-action:none;margin:10px 0 4px;cursor:grab}
+.small{font-size:14px;color:var(--soft);line-height:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;margin:14px 0}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.f{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.f sub{font-size:.7em}
+input{font:inherit;width:150px;height:36px;border:2px solid var(--ink);background:var(--field);color:var(--ink);padding:0 8px;border-radius:3px;min-width:0}
+.val{display:inline-block;line-height:32px;min-width:150px;border:2px solid var(--ink);background:var(--field);padding:0 8px;height:36px;border-radius:3px;overflow:hidden}
+.val.off{opacity:.35}
+.tag{font-size:13px;color:var(--soft);white-space:normal}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px}
+.sw{display:inline-block;width:34px;height:0;vertical-align:middle;margin-right:6px}
+</style>
+<div class="wrap">
+<h3 class="title">Simulation: Coulombsches Gesetz</h3>
+
+<div class="row"><span>Anzahl geladener K&Atilde;&para;rper</span>
+<span id="nsel" class="row" style="margin:0;gap:6px"></span></div>
+
+<canvas id="stage" aria-label="Geladene K&Atilde;&para;rper in einem Feld; per Ziehen verschiebbar"></canvas>
+<div class="row">
+  <button class="btn" id="play" aria-pressed="false">Bewegung starten</button>
+  <button class="btn" id="reset">Zur&Atilde;&frac14;cksetzen</button>
+  <span class="small">K&Atilde;&para;rper ziehen, um die Abst&Atilde;&curren;nde zu &Atilde;&curren;ndern.</span>
+</div>
+<div class="row"><span>Kr&Atilde;&curren;fte zeigen an:</span><span id="fsel" class="row" style="margin:0;gap:6px"></span></div>
+
+<div class="grid" id="qs"></div>
+
+<div class="grid" id="tab"></div>
+
+<div class="legend small">
+  <span><span class="sw" style="border-top:3px solid var(--pen)"></span>Einzelkraft</span>
+  <span><span class="sw" style="border-top:5px solid var(--ink)"></span>resultierende Kraft</span>
+  <span id="scale"></span>
+</div>
+</div>
+</template>
+
+<script>
+(function(){
+const K=8.9875517923e9, W=10, H=5; // Feld in Metern
+const PAIRS=[[1,2],[2,3],[3,4],[1,3],[1,4],[2,4]];
+const INIT=[{x:1.2,y:3.4,q:2e-6},{x:4.4,y:3.5,q:-2e-6},{x:2.3,y:1.6,q:1e-6},{x:8.0,y:2.2,q:3e-6}];
+let B=INIT.map(o=>({...o,vx:0,vy:0})), n=4, show=0, playing=false, drag=-1;
+const host=document.getElementById('sim-coulomb'), root=host.attachShadow({mode:'open'});
+root.appendChild(document.getElementById('sim-coulomb-tpl').content.cloneNode(true));
+const $=id=>root.getElementById(id), cv=$('stage'), ctx=cv.getContext('2d');
+const css=getComputedStyle(host), C=v=>css.getPropertyValue(v).trim();
+
+const sup={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function fmt(x){ if(x===0) return '0'; const [m,e]=Math.abs(x).toExponential(3).split('e');
+  const mm=(x<0?'−':'')+m.replace('.',','); return +e===0?mm:mm+'·10'+String(+e).split('').map(c=>sup[c]).join(''); }
+const sgn=q=>q>0?1:q<0?-1:0;
+
+// Bedienelemente
+function mkBtns(el,labels,onClick,cur){ el.innerHTML=''; labels.forEach((l,i)=>{const b=document.createElement('button');b.className='sq';b.textContent=l;
+  b.setAttribute('aria-pressed',cur(i));b.onclick=()=>{onClick(i);mkBtns(el,labels,onClick,cur)};el.appendChild(b)}); }
+mkBtns($('nsel'),[1,2,3,4],i=>{n=i+1;if(show>n)show=0;drawF();updateTable()},i=>n===i+1);
+function drawF(){ mkBtns($('fsel'),['alle',1,2,3,4].slice(0,n+1),i=>{show=i},i=>show===i); }
+drawF();
+
+$('qs').innerHTML=[1,3,2,4].map(i=>`<label class="f">Q<sub>${i}</sub> = <input id="q${i}" inputmode="text" aria-label="Ladung Q${i} in Coulomb"> C <span class="tag" id="qt${i}"></span></label>`).join('');
+B.forEach((b,i)=>{const el=$('q'+(i+1));el.value=String(b.q).replace('.',',');
+  el.oninput=()=>{const v=parseFloat(el.value.replace(',','.'));if(isFinite(v)){b.q=v;el.style.borderColor=''}else el.style.borderColor='var(--pos)'}});
+$('tab').innerHTML=PAIRS.map(([a,b],k)=>`<div class="f">F<sub>${a}-${b}</sub> = <span class="val" id="F${k}"></span> N <span class="tag" id="Ft${k}"></span></div><div class="f">r<sub>${a}-${b}</sub> = <span class="val" id="R${k}"></span> m</div>`).join('');
+$('tab').style.gridTemplateColumns='';
+
+$('play').onclick=e=>{playing=!playing;e.target.setAttribute('aria-pressed',playing);e.target.textContent=playing?'Bewegung stoppen':'Bewegung starten';B.forEach(b=>b.vx=b.vy=0)};
+$('reset').onclick=()=>{B.forEach((b,i)=>Object.assign(b,INIT[i],{vx:0,vy:0}));B.forEach((b,i)=>{const el=$('q'+(i+1));el.value=String(b.q).replace('.',',');el.style.borderColor=''})};
+
+// Physik
+function force(i,j){ // Kraft auf i durch j (Vektor, N)
+  const dx=B[i].x-B[j].x, dy=B[i].y-B[j].y, r=Math.hypot(dx,dy)||1e-9, f=K*B[i].q*B[j].q/(r*r);
+  return {fx:f*dx/r, fy:f*dy/r, f:Math.abs(f), r};
+}
+function resultant(i){ let sx=0,sy=0; for(let j=0;j<n;j++) if(j!==i){const t=force(i,j);sx+=t.fx;sy+=t.fy} return {x:sx,y:sy}; }
+
+function updateTable(){
+  PAIRS.forEach(([a,b],k)=>{const ok=a<=n&&b<=n, i=a-1,j=b-1, d=Math.hypot(B[i].x-B[j].x,B[i].y-B[j].y);
+    $('F'+k).classList.toggle('off',!ok);$('R'+k).classList.toggle('off',!ok);
+    if(!ok){$('F'+k).textContent='';$('R'+k).textContent='';$('Ft'+k).textContent='';return}
+    const f=K*Math.abs(B[i].q*B[j].q)/(d*d), s=B[i].q*B[j].q;
+    $('F'+k).textContent=fmt(f);$('R'+k).textContent=fmt(d);
+    $('Ft'+k).textContent=s>0?'abstoßend':s<0?'anziehend':'keine Kraft';});
+  B.forEach((b,i)=>{$('qt'+(i+1)).textContent=i<n?(b.q>0?'positiv':b.q<0?'negativ':'neutral'):'(ausgeblendet)';$('q'+(i+1)).disabled=i>=n});
+}
+
+// Zeichnen
+function arrow(x1,y1,x2,y2,col,w){ const a=Math.atan2(y2-y1,x2-x1), h=6+w*2;
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-Math.cos(a)*h*.6,y2-Math.sin(a)*h*.6);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));ctx.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));ctx.closePath();ctx.fill(); }
+
+let sc=80, R=22;
+function resize(){ const d=devicePixelRatio||1, w=cv.clientWidth; cv.width=w*d;cv.height=w/2*d;ctx.setTransform(d,0,0,d,0,0);sc=w/W;R=Math.max(15,sc*.26); }
+new ResizeObserver(resize).observe(cv);
+
+function frame(){
+  if(!cv.clientWidth){requestAnimationFrame(frame);return}
+  const dt=1/60;
+  if(playing){ for(let i=0;i<n;i++){const b=B[i]; if(i===drag)continue; let ax=0,ay=0;
+      for(let j=0;j<n;j++) if(j!==i){const dx=b.x-B[j].x,dy=b.y-B[j].y,r=Math.max(Math.hypot(dx,dy),.5),f=K*b.q*B[j].q/(r*r);ax+=f*dx/r*300;ay+=f*dy/r*300}
+      b.vx=(b.vx+ax*dt)*.985;b.vy=(b.vy+ay*dt)*.985;
+      const sp=Math.hypot(b.vx,b.vy); if(sp>6){b.vx*=6/sp;b.vy*=6/sp}
+      b.x+=b.vx*dt;b.y+=b.vy*dt;
+      const m=R/sc; if(b.x<m){b.x=m;b.vx*=-.6} if(b.x>W-m){b.x=W-m;b.vx*=-.6} if(b.y<m){b.y=m;b.vy*=-.6} if(b.y>H-m){b.y=H-m;b.vy*=-.6} } }
+  const w=cv.clientWidth,h=w/2; ctx.clearRect(0,0,w,h);
+
+  // Pfeile sammeln
+  const arrows=[]; let maxF=0;
+  for(let i=0;i<n;i++){ if(show&&show!==i+1)continue;
+    for(let j=0;j<n;j++) if(j!==i&&B[i].q&&B[j].q){const t=force(i,j);arrows.push({i,t:{x:t.fx,y:t.fy},res:false});maxF=Math.max(maxF,t.f)}
+    const r=resultant(i), m=Math.hypot(r.x,r.y); if(n>2&&m>0){arrows.push({i,t:r,res:true});maxF=Math.max(maxF,m)} }
+  const maxLen=Math.min(w*.22,170), k=maxF?maxLen/maxF:0;
+  arrows.sort((a,b)=>a.res-b.res);
+  for(const a of arrows){const m=Math.hypot(a.t.x,a.t.y),L=m*k; if(L<2)continue;
+    const x=B[a.i].x*sc,y=B[a.i].y*sc; arrow(x,y,x+a.t.x/m*L,y+a.t.y/m*L,a.res?C('--ink'):C('--pen'),a.res?4:2);}
+
+  // Körper
+  for(let i=0;i<n;i++){const b=B[i],s=sgn(b.q);
+    ctx.beginPath();ctx.arc(b.x*sc,b.y*sc,R,0,7);ctx.fillStyle=C(s>0?'--posf':s<0?'--negf':'--zerof');ctx.fill();
+    ctx.lineWidth=2.5;ctx.strokeStyle=C(s>0?'--pos':s<0?'--neg':'--zero');ctx.stroke();
+    ctx.fillStyle=C('--ink');ctx.font='700 '+Math.round(R*1.1)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(i+1,b.x*sc,b.y*sc+1);}
+  if(n===1){ctx.font='15px system-ui,sans-serif';ctx.fillStyle=C('--soft');ctx.textAlign='left';ctx.fillText('Mit nur einem Körper wirkt keine Coulomb-Kraft.',12,24)}
+  $('scale').textContent=maxF?'Maßstab: längster Pfeil = '+fmt(maxF)+' N':'';
+  updateTable(); requestAnimationFrame(frame);
+}
+
+// Ziehen
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc}}
+cv.onpointerdown=e=>{const p=pos(e);let best=-1,bd=1e9;for(let i=0;i<n;i++){const d=Math.hypot(B[i].x-p.x,B[i].y-p.y)*sc;if(d<R*1.4&&d<bd){bd=d;best=i}}
+  if(best>=0){drag=best;B[best].vx=B[best].vy=0;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'}};
+cv.onpointermove=e=>{if(drag<0)return;const p=pos(e),m=R/sc;B[drag].x=Math.min(W-m,Math.max(m,p.x));B[drag].y=Math.min(H-m,Math.max(m,p.y))};
+cv.onpointerup=cv.onpointercancel=()=>{drag=-1;cv.style.cursor=''};
+
+resize();frame();
+})();
+</script>
+<!-- Animation Ende -->
+
+
+ <div class= "widget">
+<p><h3>Aufgaben</h3></p>
+
+<p><b>1.</b> Zwei kleine Holundermarkkugeln, die die gleiche Ladung besitzen und beide 0,5 g wiegen, h&auml;ngen an zwei 40 cm langen
+F&auml;den am selben Aufh&auml;ngepunkt. Durch die gegenseitige Absto&szlig;ung spreizen sich die F&auml;den auseinander, bis sie im
+Gleichgewichtszustand einen Abstand von 12 cm besitzen.</p>
+<p>Bestimme die Ladung beider Kugeln.</p>
+
+<p><b>2.</b> Jetzt kommen drei Punktladungen ins Spiel. Die erste Ladung A betr&auml;gt 7,3 &times; 10<sup>-10</sup> C und ist in einem
+Koordinatensystem bei A (1,5 cm / 1,5 cm) zu finden. Die zweite Ladung B betr&auml;gt 4,2 &times; 10<sup>-9</sup> C und l&auml;sst sich bei
+B (3,5 cm / 2,5 cm) finden. Und die dritte Ladung C betr&auml;gt 6,14 &times; 10 <sup>-8</sup> C und ist bei C (2 cm / 6 cm) zu finden.</p>
+
+<p>Zeichne diese Punktladungen in ein Koordinatensystem, berechne alle Einzelkr&auml;fte und zeichne die Kraftpfeile passend zu
+deinen Ergebnissen ein. Berechne die resultierende Kraft, die Ladung 1 und 3 auf Ladung 2 auswirken.</p>
+
+</div>
+<div class="widget">
+<p><h3>L&ouml;sungen</h3></p>
+
+<p><a href="Loesung1CG.html">Aufgabe 1</a><br/>
+<a href="Loesung2CG.html">Aufgabe 2</a></p>
+</div>
+</div>
+</body>
+</html>

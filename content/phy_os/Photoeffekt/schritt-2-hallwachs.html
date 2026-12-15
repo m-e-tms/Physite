@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallwachs-Versuch – Der Photoeffekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body data-step="2">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="step-2">
+  <div class="card">
+    <p class="eyebrow">Schritt 2 von 9</p>
+    <h1>Der Hallwachs-Versuch</h1>
+    <p>Versuchsaufbau: Eine negativ geladene Zinkplatte ist mit einem Elektroskop verbunden.
+    Bestrahlt man die Platte mit Licht, lässt sich am Ausschlag des Elektroskops erkennen,
+    ob die Platte Elektronen verliert.</p>
+
+    <div class="widget">
+      <div class="tabs">
+        <button class="tab-button active" onclick="setHallwachs(1, this)">☀️ UV-Licht</button>
+        <button class="tab-button" onclick="setHallwachs(2, this)">💚 Sichtbares Licht</button>
+        <button class="tab-button" onclick="setHallwachs(3, this)">⚡ Helleres UV-Licht</button>
+      </div>
+
+      <div id="hallwachs-stage" class="electron-stage">
+        <div class="electron-plate"></div>
+      </div>
+
+      <div class="results">
+        <div class="group">
+          <h4>Messwert</h4>
+          <span class="total" id="hallwachs-current">Photostrom: 50 nA</span>
+        </div>
+      </div>
+
+      <div class="info-box success" id="hallwachs-info">
+        ✅ Die Platte entlädt sich sofort. Es fliegen Elektronen weg!
+      </div>
+    </div>
+
+    <p style="margin-top:20px;"><strong>Erste Überraschung:</strong> UV-Licht wirkt sofort. Sichtbares
+    Licht dagegen bewegt gar nichts – egal wie lange oder wie intensiv man bestrahlt.<br>
+    <strong>Zweite Überraschung:</strong> Helleres UV-Licht löst mehr Elektronen pro Sekunde aus
+    (höherer Photostrom), aber die einzelnen Elektronen werden dadurch nicht schneller.</p>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="schritt-1-geschichte.html">← Zurück</a>
+    <a class="btn" href="schritt-3-raetsel.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="photoeffekt-common.js"></script>
+<script>
+let hallwachsTimer = null;
+
+function clearHallwachsStage() {
+  const stage = document.getElementById("hallwachs-stage");
+  stage.querySelectorAll(".electron-dot, .light-label").forEach(el => el.remove());
+  if (hallwachsTimer) { clearInterval(hallwachsTimer); hallwachsTimer = null; }
+}
+
+function spawnElectron(stage) {
+  const dot = document.createElement("div");
+  dot.className = "electron-dot";
+  dot.style.setProperty("--drift", (Math.random() * 60 - 30) + "px");
+  dot.style.marginTop = (Math.random() * 40 - 20) + "px";
+  stage.appendChild(dot);
+  setTimeout(() => dot.remove(), 1200);
+}
+
+function setHallwachs(scenario, btn) {
+  document.querySelectorAll("#step-2 .tab-button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  clearHallwachsStage();
+  const stage = document.getElementById("hallwachs-stage");
+  const currentEl = document.getElementById("hallwachs-current");
+  const infoEl = document.getElementById("hallwachs-info");
+  const label = document.createElement("div");
+  label.className = "light-label";
+
+  if (scenario === 1) {
+    label.classList.add("uv"); label.textContent = "UV-Licht";
+    stage.appendChild(label);
+    currentEl.textContent = "Photostrom: 50 nA";
+    infoEl.className = "info-box success";
+    infoEl.textContent = "✅ Die Platte entlädt sich sofort. Es fliegen Elektronen weg!";
+    hallwachsTimer = setInterval(() => spawnElectron(stage), 300);
+  } else if (scenario === 2) {
+    label.classList.add("visible"); label.textContent = "Grünes Licht";
+    stage.appendChild(label);
+    currentEl.textContent = "Photostrom: 0 nA";
+    infoEl.className = "info-box danger";
+    infoEl.textContent = "❌ Nichts passiert! Das Elektroskop bleibt geladen – egal wie lange man wartet.";
+  } else {
+    label.classList.add("uv"); label.textContent = "UV-Licht (10× heller)";
+    stage.appendChild(label);
+    currentEl.textContent = "Photostrom: 500 nA";
+    infoEl.className = "info-box warning";
+    infoEl.textContent = "⚠️ Viel mehr Elektronen fliegen weg, aber sie sind nicht schneller! Die Energie pro Elektron bleibt gleich.";
+    hallwachsTimer = setInterval(() => spawnElectron(stage), 60);
+  }
+}
+
+
+setHallwachs(1, document.querySelector("#step-2 .tab-button"));
+</script>
+</body>
+</html>

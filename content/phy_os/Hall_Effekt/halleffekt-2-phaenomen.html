@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Phänomen – Der Hall-Effekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="halleffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="2">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+<section id="step-2">
+<div class="card">
+    <p class="eyebrow">Schritt 2 von 9</p>
+    <h1>Das Phänomen</h1>
+    <p>Ein dünnes Plättchen wird von einem Strom <strong>I</strong> längs durchflossen. Ein
+    Magnetfeld <strong>B</strong> steht senkrecht auf der Plättchenfläche. Dann lässt sich
+    zwischen den beiden Längsseiten eine Spannung messen: die <strong>Hallspannung U<sub>H</sub></strong>.</p>
+
+    <div class="widget">
+      <div class="tabs">
+        <button class="tab-button active" onclick="setTraeger('e', this)">Elektronen (Silber)</button>
+        <button class="tab-button" onclick="setTraeger('h', this)">Löcher (Wolfram)</button>
+      </div>
+
+      <div class="sim-svg-container">
+        <svg id="hall-svg" class="hall-svg" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="pfeil-gelb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0L10 5L0 10z" fill="#ffcc00"/>
+            </marker>
+          </defs>
+          <rect x="110" y="90" width="420" height="140" fill="#2b2b3a" stroke="#999" stroke-width="2"/>
+          <rect id="hall-top" x="110" y="90" width="420" height="12" opacity="0"/>
+          <rect id="hall-bottom" x="110" y="218" width="420" height="12" opacity="0"/>
+          <g id="hall-bfield"></g>
+          <g id="hall-carriers"></g>
+          <g id="hall-charges"></g>
+          <line x1="15" y1="160" x2="104" y2="160" stroke="#ffcc00" stroke-width="3" marker-end="url(#pfeil-gelb)"/>
+          <text x="58" y="150" fill="#ffcc00" font-size="16" text-anchor="middle" font-family="Arial">I</text>
+          <line x1="536" y1="160" x2="625" y2="160" stroke="#ffcc00" stroke-width="3" marker-end="url(#pfeil-gelb)"/>
+          <text x="320" y="75" fill="#9ca3af" font-size="14" text-anchor="middle" font-family="Arial">B steht senkrecht auf der Platte (× = in die Zeichenebene hinein)</text>
+          <text x="320" y="262" fill="#9ca3af" font-size="14" text-anchor="middle" font-family="Arial">Ladungsträger werden zur oberen Kante gelenkt</text>
+        </svg>
+      </div>
+
+      <div class="slider-row">
+        <label for="p2-i">Stromstärke I: <span class="value-readout" id="p2-i-val"></span></label>
+        <input type="range" id="p2-i" min="0" max="20" step="0.5" value="10" oninput="aktualisiere()">
+      </div>
+      <div class="slider-row">
+        <label for="p2-b">Flussdichte B: <span class="value-readout" id="p2-b-val"></span></label>
+        <input type="range" id="p2-b" min="0" max="1" step="0.01" value="0.5" oninput="aktualisiere()">
+      </div>
+
+      <div class="results">
+        <div class="group">
+          <h4>Messung</h4>
+          <span class="total" id="p2-uh">–</span>
+          <span id="p2-pol">–</span>
+        </div>
+        <div class="group">
+          <h4>Plättchen</h4>
+          <span id="p2-typ">–</span>
+          <span>Dicke d = 80 µm</span>
+        </div>
+      </div>
+
+      <div class="info-box" id="p2-info"></div>
+    </div>
+
+    <div class="widget" id="grundlagen">
+      <h3>Grundlagen: Lorentzkraft und Hall-Spannung</h3>
+      <div class="callout">
+        <span class="callout-icon">🧲</span>
+        <div class="callout-text">Magnetfelder kann man weder sehen noch spüren. Man weist sie über ihre <strong>Wirkung</strong> nach, zum Beispiel über die Lorentzkraft.</div>
+      </div>
+      <div class="formula-card">
+        <span class="box">F<sub>L</sub> = q · v · B</span>
+        <span class="caption">Kraft auf eine Ladung <i>q</i>, die sich mit der Geschwindigkeit <i>v</i> senkrecht zu einem Magnetfeld der Flussdichte <i>B</i> bewegt. Sie steht senkrecht auf der Bewegungsrichtung <em>und</em> senkrecht auf dem Magnetfeld.</span>
+      </div>
+
+      <h3>So entsteht die Hall-Spannung</h3>
+      <div class="step-flow">
+        <div class="flow-step"><span class="flow-num">1</span>Ein Strom <i>I</i> fließt durch ein dünnes Leiterplättchen, das senkrecht von einem Magnetfeld durchsetzt wird.</div>
+        <div class="flow-step"><span class="flow-num">2</span>Die bewegten Ladungsträger (im Metall und in n-dotierten Halbleitern Elektronen) werden zu einer Längsseite abgelenkt.</div>
+        <div class="flow-step"><span class="flow-num">3</span>Auf einer Seite sammeln sich überschüssige negative Ladungen, gegenüber fehlen sie. Dazwischen liegt die <strong>Hall-Spannung</strong> <i>U</i><sub>H</sub>.</div>
+      </div>
+      <div class="callout key">
+        <span class="callout-icon">🏅</span>
+        <div class="callout-text">Dieses Phänomen heißt <strong>Hall-Effekt</strong> – entdeckt von Edwin Hall im Jahr 1879.</div>
+      </div>
+    </div>
+
+    <div class="callout-grid">
+      <div class="callout ok">
+        <span class="callout-icon">👀</span>
+        <div class="callout-text"><strong>Beobachtung:</strong> Ohne Strom oder ohne Magnetfeld bleibt die Spannung null. Sie wächst mit <i>I</i> und <i>B</i>.</div>
+      </div>
+      <div class="callout key">
+        <span class="callout-icon">🔎</span>
+        <div class="callout-text">Positive und negative Ladungsträger werden zur <em>gleichen</em> Seite gelenkt. Die Polung der Hallspannung verrät deshalb, welche Ladungsträger den Strom tragen.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="halleffekt-1-geschichte.html">← Zurück</a>
+    <a class="btn" href="halleffekt-3-kraefte.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="halleffekt-common.js"></script>
+<script>
+const D_PLATTE = 80e-6;     // m
+const RH_E = -8.9e-11;      // Silber (Elektronen), m^3/C
+const RH_H = 11.8e-11;      // Wolfram (Löcher), m^3/C
+let traeger = "e";
+const ladungsTraeger = [];
+
+(function init() {
+  const g = document.getElementById("hall-carriers");
+  for (let i = 0; i < 14; i++) {
+    const c = document.createElementNS(SVG_NS, "circle");
+    c.setAttribute("r", "5");
+    g.appendChild(c);
+    ladungsTraeger.push({ el: c, x: 130 + Math.random() * 380, y: 115 + (i % 5) * 20 });
+  }
+  const bg = document.getElementById("hall-bfield");
+  for (let r = 0; r < 3; r++) {
+    for (let k = 0; k < 9; k++) {
+      const t = document.createElementNS(SVG_NS, "text");
+      t.setAttribute("x", 150 + k * 45);
+      t.setAttribute("y", 135 + r * 35);
+      t.setAttribute("fill", "#9ca3af");
+      t.setAttribute("font-size", "20");
+      t.setAttribute("text-anchor", "middle");
+      t.textContent = "×";
+      bg.appendChild(t);
+    }
+  }
+})();
+
+function setTraeger(t, btn) {
+  traeger = t;
+  document.querySelectorAll("#step-2 .tab-button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  aktualisiere();
+}
+
+function aktualisiere() {
+  const I = parseFloat(document.getElementById("p2-i").value);
+  const B = parseFloat(document.getElementById("p2-b").value);
+  document.getElementById("p2-i-val").textContent = komma(I, 1) + " A";
+  document.getElementById("p2-b-val").textContent = komma(B, 2) + " T";
+
+  const elektronen = traeger === "e";
+  const rh = elektronen ? RH_E : RH_H;
+  const U = rh * I * B / D_PLATTE;                 // vorzeichenbehaftet: U(oben) - U(unten)
+  const farbe = elektronen ? "#60a5fa" : "#f87171";
+  ladungsTraeger.forEach(c => c.el.setAttribute("fill", farbe));
+  document.getElementById("hall-bfield").setAttribute("opacity", B === 0 ? 0 : 0.3 + 0.7 * B);
+
+  const anteil = Math.min(1, Math.abs(U) / 300e-6);
+  const top = document.getElementById("hall-top");
+  const bottom = document.getElementById("hall-bottom");
+  top.setAttribute("fill", elektronen ? "#60a5fa" : "#f87171");
+  bottom.setAttribute("fill", elektronen ? "#f87171" : "#60a5fa");
+  top.setAttribute("opacity", anteil * 0.8);
+  bottom.setAttribute("opacity", anteil * 0.8);
+
+  const zeichen = document.getElementById("hall-charges");
+  zeichen.innerHTML = "";
+  const n = Math.round(anteil * 12);
+  for (let k = 0; k < n; k++) {
+    const x = 130 + k * 33;
+    const t1 = document.createElementNS(SVG_NS, "text");
+    t1.setAttribute("x", x); t1.setAttribute("y", 112);
+    t1.setAttribute("fill", "#ffffff"); t1.setAttribute("font-size", "16"); t1.setAttribute("font-weight", "bold");
+    t1.textContent = elektronen ? "−" : "+";
+    zeichen.appendChild(t1);
+    const t2 = document.createElementNS(SVG_NS, "text");
+    t2.setAttribute("x", x); t2.setAttribute("y", 226);
+    t2.setAttribute("fill", "#ffffff"); t2.setAttribute("font-size", "16"); t2.setAttribute("font-weight", "bold");
+    t2.textContent = elektronen ? "+" : "−";
+    zeichen.appendChild(t2);
+  }
+
+  document.getElementById("p2-uh").textContent = "U_H = " + fmtSpannung(U);
+  document.getElementById("p2-pol").textContent = U === 0 ? "Keine Spannung"
+    : (elektronen ? "Oben Minuspol, unten Pluspol" : "Oben Pluspol, unten Minuspol");
+  document.getElementById("p2-typ").textContent = elektronen
+    ? "Ladungsträger: Elektronen (R_H < 0)" : "Ladungsträger: Löcher (R_H > 0)";
+
+  const info = document.getElementById("p2-info");
+  if (I === 0) {
+    info.className = "info-box warning";
+    info.textContent = "⚠️ Ohne Strom keine bewegten Ladungsträger – also auch keine Lorentzkraft und keine Hallspannung.";
+  } else if (B === 0) {
+    info.className = "info-box warning";
+    info.textContent = "⚠️ Ohne Magnetfeld wirkt keine Lorentzkraft. Die Ladungsträger fließen geradeaus, es gibt keine Hallspannung.";
+  } else {
+    info.className = "info-box success";
+    info.textContent = "✅ Die Lorentzkraft drängt die Ladungsträger zur oberen Kante. Dort sammelt sich Ladung, unten bleibt die Gegenladung zurück – zwischen beiden Kanten liegt die Hallspannung an.";
+  }
+}
+
+function bewegung() {
+  const I = parseFloat(document.getElementById("p2-i").value);
+  const B = parseFloat(document.getElementById("p2-b").value);
+  const richtung = traeger === "e" ? -1 : 1;   // Elektronen laufen entgegen der technischen Stromrichtung
+  const tempo = 0.3 + I * 0.15;
+  ladungsTraeger.forEach(c => {
+    c.x += richtung * tempo;
+    if (c.x < 125) c.x = 515;
+    if (c.x > 515) c.x = 125;
+    c.el.setAttribute("cx", c.x);
+    c.el.setAttribute("cy", c.y - B * 18);
+  });
+  requestAnimationFrame(bewegung);
+}
+
+aktualisiere();
+bewegung();
+</script>
+</body>
+</html>

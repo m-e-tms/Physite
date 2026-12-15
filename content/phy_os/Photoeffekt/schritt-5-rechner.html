@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>λ ↔ f Rechner – Der Photoeffekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body data-step="5">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="step-5">
+  <div class="card">
+    <p class="eyebrow">Schritt 5 von 9</p>
+    <h1>Wellenlänge ↔ Frequenz Rechner</h1>
+    <p>Wellenlänge und Frequenz hängen über die Lichtgeschwindigkeit zusammen: λ = c / f,
+    mit c ≈ 3 · 10⁸ m/s. Faustregel: <strong>Je kürzer die Wellenlänge, desto höher die
+    Energie.</strong></p>
+
+    <div class="widget">
+      <div class="slider-row">
+        <label for="rechner-lambda">Wellenlänge λ: <span class="value-readout" id="rechner-lambda-val">400 nm</span></label>
+        <input type="range" id="rechner-lambda" min="100" max="1000" step="1" value="400" oninput="updateRechner()">
+      </div>
+
+      <div style="text-align:center;" id="rechner-badge"></div>
+
+      <div class="results">
+        <div class="group">
+          <h4>Frequenz</h4>
+          <span class="total" id="rechner-freq">–</span>
+        </div>
+        <div class="group">
+          <h4>Photonenenergie</h4>
+          <span class="total" id="rechner-energy">–</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Bereiche</h3>
+      <p>UV: 100–400 nm &nbsp;|&nbsp; sichtbar: 400–750 nm &nbsp;|&nbsp; Infrarot: 750+ nm</p>
+      <table class="data-table">
+        <thead><tr><th>Beispiel</th><th>λ (nm)</th><th>Bereich</th></tr></thead>
+        <tbody>
+          <tr><td>UV-Lampe</td><td>405 nm</td><td>UV</td></tr>
+          <tr><td>Grünes Licht</td><td>546 nm</td><td>sichtbar</td></tr>
+          <tr><td>Rotes Licht</td><td>620 nm</td><td>sichtbar</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="schritt-4-einstein.html">← Zurück</a>
+    <a class="btn" href="schritt-6-fotozelle.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="photoeffekt-common.js"></script>
+<script>
+function updateRechner() {
+  const lambda = parseFloat(document.getElementById("rechner-lambda").value);
+  document.getElementById("rechner-lambda-val").textContent = lambda + " nm";
+  document.getElementById("rechner-freq").textContent = fmtFreq(lambda);
+  document.getElementById("rechner-energy").textContent = fmtEnergy(photonEnergyEV(lambda));
+
+  const band = wavelengthBand(lambda);
+  const badgeEl = document.getElementById("rechner-badge");
+  badgeEl.innerHTML = "";
+  const badge = document.createElement("span");
+  badge.className = "badge " + band.cls;
+  if (band.label === "sichtbar") badge.style.backgroundColor = wavelengthColor(lambda);
+  badge.textContent = band.label;
+  badgeEl.appendChild(badge);
+}
+
+
+updateRechner();
+</script>
+</body>
+</html>

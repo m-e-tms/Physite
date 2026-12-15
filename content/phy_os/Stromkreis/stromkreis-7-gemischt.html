@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemischte Schaltungen – Elektrische Schaltkreise</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="stromkreis-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="7">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section>
+<div class="card">
+  <p class="eyebrow">Schritt 7 von 9</p>
+  <h1>Gemischte Schaltungen und Kirchhoff</h1>
+  <p>Echte Schaltungen kombinieren Reihen- und Parallelschaltung. Mit einem festen Rezept lässt sich jede davon berechnen.</p>
+
+  <div class="widget">
+    <div id="sim"></div>
+  </div>
+
+  <div class="widget">
+    <h3>Rezept zum Berechnen</h3>
+    <div class="step-flow">
+      <div class="flow-step"><span class="flow-num">1</span>Jeden <strong>Parallelblock</strong> zu einem Ersatzwiderstand zusammenfassen.</div>
+      <div class="flow-step"><span class="flow-num">2</span>Alle Blöcke und Einzelwiderstände <strong>addieren</strong> → R<sub>ges</sub>.</div>
+      <div class="flow-step"><span class="flow-num">3</span><strong>I = U / R<sub>ges</sub></strong> berechnet den Gesamtstrom.</div>
+      <div class="flow-step"><span class="flow-num">4</span><strong>Rückwärts:</strong> U<sub>Block</sub> = I · R<sub>Block</sub>, dann I<sub>Zweig</sub> = U<sub>Block</sub> / R<sub>Zweig</sub>.</div>
+    </div>
+    <details class="fold gruen" open><summary>Rechenbeispiel: 50 Ω in Reihe mit (60 Ω ∥ 30 Ω) an 6 V</summary><div class="fold-body">
+      <p>Parallelblock: 60·30 / (60+30) = 20 Ω. Gesamt: R<sub>ges</sub> = 50 Ω + 20 Ω = 70 Ω.</p>
+      <p>Strom: I = 6 V / 70 Ω ≈ 86 mA. Spannung am Parallelblock: 86 mA · 20 Ω ≈ 1,7 V, am 50-Ω-Widerstand: ≈ 4,3 V (Summe 6 V ✔).</p>
+      <p>Zweigströme: 1,7 V / 60 Ω ≈ 29 mA und 1,7 V / 30 Ω ≈ 57 mA (Summe ≈ 86 mA ✔). Lade die Schaltung links über „Gemischt“ und vergleiche die Tabelle.</p></div></details>
+  </div>
+
+  <div class="widget">
+    <h3>Die Kirchhoffschen Gesetze</h3>
+    <div class="force-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+      <div class="compare-box success"><h3>Knotenregel</h3><p>In jedem Verzweigungspunkt gilt: Die Summe der zufließenden Ströme ist gleich der Summe der abfließenden.</p><p><strong>I = I₁ + I₂ + …</strong></p><p>Ladung geht nicht verloren und sammelt sich nicht an.</p></div>
+      <div class="compare-box danger"><h3>Maschenregel</h3><p>In jedem geschlossenen Umlauf ist die Summe aller Teilspannungen gleich der Quellenspannung.</p><p><strong>U = U₁ + U₂ + …</strong></p><p>Das ist die Energieerhaltung: Was die Quelle liefert, setzen die Verbraucher um.</p></div>
+    </div>
+    <div class="callout key"><span class="callout-icon">⚡</span><div class="callout-text"><strong>Leistung:</strong> P = U · I. In jeder Schaltung gilt: Die Quelle liefert genau so viel Leistung, wie alle Bauteile zusammen umsetzen. Prüfe es in der Tabelle: P<sub>ges</sub> = Summe der Einzelleistungen.</div></div>
+  </div>
+
+  <div class="widget"><h3>Übungen</h3><div id="ue"></div></div>
+</div>
+</section>
+<div class="card" style="margin-top:0;"><div class="nav-buttons"><a class="btn" href="stromkreis-6-parallel.html">← Zurück</a><a class="btn" href="stromkreis-8-baukasten.html">Weiter →</a></div></div>
+<script src="stromkreis-common.js"></script>
+<script>
+Sim("sim", { bl: [[R(50)], [R(60), R(30)]], U: 6, presets: [
+  { name: "Gemischt (Widerstände)", bl: [[R(50)], [R(60), R(30)]], U: 6 },
+  { name: "Lampe vor 2 Lampen", bl: [[L()], [L(), L()]], U: 12 },
+  { name: "Vorwiderstand + Lampe ∥ Widerstand", bl: [[R(20)], [L(), R(40)]], U: 12 }
+] });
+Uebungen("ue", () => {
+  const U = pick([6, 9, 12, 24, 48, 100]), a = pick([20, 40, 50]), b = pick([30, 60, 120]), c = pick([30, 60, 120]);
+  const rp = b * c / (b + c), rg = a + rp, I = U / rg, bl = [[R(a)], [R(b), R(c)]];
+  return [
+    { q: `R₁ = ${a} Ω liegt in Reihe mit R₂ = ${b} Ω ∥ R₃ = ${c} Ω. Wie groß ist R_ges? (in Ω)`, ans: rg, u: "Ω", ex: `Parallelblock ${komma(rp, 1)} Ω, plus ${a} Ω`, bl, U },
+    { q: `Die Schaltung liegt an ${U} V. Wie groß ist der Gesamtstrom? (in mA)`, ans: I * 1000, u: "mA", ex: `I = U / R_ges = ${U} V / ${komma(rg, 1)} Ω`, bl, U },
+    { q: `Wie groß ist die Spannung am Parallelblock (R₂ ∥ R₃)? (in V)`, ans: I * rp, u: "V", ex: `U_p = I · R_p = ${komma(I * 1000, 1)} mA · ${komma(rp, 1)} Ω`, bl, U }
+  ];
+}, "sim");
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Durchflussmessung – Der Hall-Effekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="halleffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="8">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+<section id="step-8">
+<div class="card">
+    <p class="eyebrow">Schritt 8 von 9</p>
+    <h1>Anwendung: Durchflussmessung</h1>
+    <p>Auch in Flüssigkeiten gibt es einen Hall-Effekt: Im Blut wandern positive und negative Ionen
+    mit der Strömung. Ein Magnetfeld quer zum Gefäß lenkt sie in <em>entgegengesetzte</em> Richtungen.
+    Zwischen zwei Elektroden an der Gefäßwand entsteht eine Spannung:</p>
+
+    <div class="widget">
+      <span class="box" style="font-size:26px;">U<sub>H</sub> = B · v · D</span>
+      <p style="margin-top:16px; font-size:19px;">(D: Gefäßdurchmesser, v: Strömungsgeschwindigkeit)</p>
+    </div>
+
+    <div class="widget">
+      <div class="sim-svg-container">
+        <svg class="hall-svg" viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+          <rect x="60" y="70" width="520" height="120" fill="#4a1d1d" stroke="#999" stroke-width="2"/>
+          <rect id="p8-el-top" x="300" y="62" width="40" height="10" fill="#f87171"/>
+          <rect x="300" y="188" width="40" height="10" fill="#60a5fa"/>
+          <text id="p8-top-s" x="320" y="55" fill="#fff" font-size="18" text-anchor="middle" font-family="Arial">+</text>
+          <text id="p8-bot-s" x="320" y="222" fill="#fff" font-size="18" text-anchor="middle" font-family="Arial">−</text>
+          <g id="p8-ionen"></g>
+          <text x="320" y="245" fill="#9ca3af" font-size="14" text-anchor="middle" font-family="Arial">Strömung nach rechts, B zeigt in die Zeichenebene</text>
+        </svg>
+      </div>
+
+      <div class="slider-row">
+        <label for="p8-b">Flussdichte B: <span class="value-readout" id="p8-b-val"></span></label>
+        <input type="range" id="p8-b" min="0.1" max="1" step="0.01" value="0.5" oninput="rechne8()">
+      </div>
+      <div class="slider-row">
+        <label for="p8-d">Gefäßdurchmesser D: <span class="value-readout" id="p8-d-val"></span></label>
+        <input type="range" id="p8-d" min="2" max="10" step="0.5" value="5" oninput="rechne8()">
+      </div>
+      <div class="slider-row">
+        <label for="p8-v">Strömungsgeschwindigkeit v: <span class="value-readout" id="p8-v-val"></span></label>
+        <input type="range" id="p8-v" min="0" max="1" step="0.01" value="0.11" oninput="rechne8()">
+      </div>
+
+      <div class="results">
+        <div class="group">
+          <h4>Messung</h4>
+          <span class="total" id="p8-u">–</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Aufgabe</h3>
+      <p style="font-size:21px;">Ein Blutgefäß hat den Durchmesser 5,0 mm, die Flussdichte beträgt 0,50 T und
+      man misst U<sub>H</sub> = 0,28 mV. Wie schnell strömt das Blut?</p>
+      <div style="text-align:center;">
+        <input type="number" id="p8-ant" class="number-input" step="0.01"> m/s
+        <br>
+        <button class="btn" onclick="pruefe8()">Prüfen</button>
+      </div>
+      <div class="info-box" id="p8-info">Stelle die Formel nach v um: v = U<sub>H</sub> / (B · D).</div>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="halleffekt-7-hallsonde.html">← Zurück</a>
+    <a class="btn" href="halleffekt-9-quiz.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="halleffekt-common.js"></script>
+<script>
+const ionen = [];
+(function () {
+  const g = document.getElementById("p8-ionen");
+  for (let i = 0; i < 16; i++) {
+    const c = document.createElementNS(SVG_NS, "circle");
+    c.setAttribute("r", "5");
+    c.setAttribute("fill", i % 2 ? "#f87171" : "#60a5fa");
+    g.appendChild(c);
+    ionen.push({ el: c, pos: i % 2 === 1, x: 70 + Math.random() * 500, y: 100 + (i % 5) * 18 });
+  }
+})();
+
+function rechne8() {
+  const B = parseFloat(document.getElementById("p8-b").value);
+  const D = parseFloat(document.getElementById("p8-d").value) * 1e-3;
+  const v = parseFloat(document.getElementById("p8-v").value);
+  document.getElementById("p8-b-val").textContent = komma(B, 2) + " T";
+  document.getElementById("p8-d-val").textContent = komma(D * 1000, 1) + " mm";
+  document.getElementById("p8-v-val").textContent = komma(v, 2) + " m/s";
+  document.getElementById("p8-u").textContent = "U_H = B · v · D = " + fmtSpannung(B * v * D);
+}
+
+function bewege() {
+  const B = parseFloat(document.getElementById("p8-b").value);
+  const v = parseFloat(document.getElementById("p8-v").value);
+  ionen.forEach(c => {
+    c.x += 0.5 + v * 6;
+    if (c.x > 570) c.x = 70;
+    c.el.setAttribute("cx", c.x);
+    c.el.setAttribute("cy", c.y + (c.pos ? -1 : 1) * B * 16);   // positive Ionen nach oben, negative nach unten
+  });
+  requestAnimationFrame(bewege);
+}
+
+function pruefe8() {
+  const a = parseFloat(document.getElementById("p8-ant").value);
+  const info = document.getElementById("p8-info");
+  if (isNaN(a)) { info.className = "info-box warning"; info.textContent = "Gib einen Wert in m/s ein."; return; }
+  const soll = 0.28e-3 / (0.5 * 5.0e-3);
+  if (Math.abs(a - soll) <= soll * 0.08) {
+    info.className = "info-box success";
+    info.textContent = "✅ Richtig: v = 0,28 mV / (0,50 T · 5,0 mm) ≈ 0,11 m/s.";
+  } else {
+    info.className = "info-box danger";
+    info.textContent = "❌ Noch nicht. Rechne in SI-Einheiten: v = 0,28·10⁻³ V / (0,50 T · 5,0·10⁻³ m) ≈ 0,11 m/s.";
+  }
+}
+
+rechne8();
+bewege();
+</script>
+</body>
+</html>

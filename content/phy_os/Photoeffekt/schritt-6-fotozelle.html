@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vakuum-Fotozelle – Der Photoeffekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=7" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=7" defer data-physite-nav></script>
+</head>
+<body data-step="6">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="step-6">
+  <div class="card">
+    <p class="eyebrow">Schritt 6 von 9</p>
+    <h1>Die Vakuum-Fotozelle</h1>
+    <p>Eine Fotozelle ist ein evakuierter Glaskolben mit zwei Elektroden: einer lichtempfindlichen
+    <strong>Kathode</strong> und einer ringförmigen <strong>Anode</strong>, die die
+    herausgelösten Elektronen einsammelt. Das Vakuum sorgt dafür, dass die Elektronen ungehindert
+    fliegen können – Luft würde die Messung durch Stöße verfälschen.</p>
+    <p>Diese Fotozelle nutzt eine mit Alkalimetall beschichtete Kathode (Austrittsarbeit
+    W<sub>A</sub> ≈ 2,1 eV), die – anders als reines Zink – auch auf sichtbares Licht reagiert.
+    Ein empfindliches Amperemeter misst den winzigen Photostrom im Nanoampere-Bereich.</p>
+
+    <div class="widget">
+      <div class="sim-svg-container">
+        <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="250" cy="100" rx="220" ry="80" fill="none" stroke="#888888" stroke-width="3"/>
+          <text x="250" y="20" fill="white" font-size="14" text-anchor="middle" font-family="Arial">Vakuum</text>
+          <line x1="90" y1="40" x2="90" y2="160" stroke="#cccccc" stroke-width="6"/>
+          <text x="90" y="180" fill="white" font-size="13" text-anchor="middle" font-family="Arial">Kathode</text>
+          <circle cx="400" cy="100" r="35" fill="none" stroke="#cccccc" stroke-width="4"/>
+          <text x="400" y="180" fill="white" font-size="13" text-anchor="middle" font-family="Arial">Anode</text>
+          <line id="fotozelle-beam" x1="10" y1="100" x2="80" y2="100" stroke="#7c3aed" stroke-width="4"/>
+          <text x="45" y="90" fill="#7c3aed" font-size="12" text-anchor="middle" font-family="Arial">Licht</text>
+          <g id="fotozelle-electrons"></g>
+        </svg>
+      </div>
+
+      <div style="text-align:center;">
+        <label for="fotozelle-filter" style="font-family:Arial; font-size:19px;">Farbfilter: </label>
+        <select id="fotozelle-filter" onchange="updateFotozelle()">
+          <option value="405">UV · 405 nm</option>
+          <option value="436">Blau · 436 nm</option>
+          <option value="546" selected>Grün · 546 nm</option>
+          <option value="578">Gelb · 578 nm</option>
+          <option value="620">Rot · 620 nm</option>
+        </select>
+        <br>
+        <button class="btn" onclick="toggleFotozelleLight()">Licht anschalten</button>
+      </div>
+
+      <div class="results">
+        <div class="group">
+          <h4>Licht</h4>
+          <span>Wellenlänge: <span id="fz-lambda">546 nm</span></span>
+          <span>Frequenz: <span id="fz-freq">–</span></span>
+        </div>
+        <div class="group">
+          <h4>Messung</h4>
+          <span class="total" id="fz-current">Photostrom: – nA</span>
+        </div>
+      </div>
+
+      <div class="info-box" id="fz-info"></div>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="schritt-5-rechner.html">← Zurück</a>
+    <a class="btn" href="schritt-7-gegenfeld.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="photoeffekt-common.js"></script>
+<script>
+let fotozelleOn = false;
+let fotozelleTimer = null;
+
+
+function updateFotozelle() {
+  const lambda = parseFloat(document.getElementById("fotozelle-filter").value);
+  document.getElementById("fz-lambda").textContent = lambda + " nm";
+  document.getElementById("fz-freq").textContent = fmtFreq(lambda);
+  document.getElementById("fotozelle-beam").setAttribute("stroke", wavelengthColor(lambda));
+
+  const infoEl = document.getElementById("fz-info");
+  const currentEl = document.getElementById("fz-current");
+
+  if (!fotozelleOn) {
+    currentEl.textContent = "Photostrom: – nA (Licht aus)";
+    infoEl.className = "info-box";
+    infoEl.textContent = "Schalte das Licht an, um zu messen.";
+    stopFotozelleAnimation();
+    return;
+  }
+
+  const current = fotozelleCurrent(lambda);
+  if (current > 0) {
+    currentEl.textContent = "Photostrom: " + current.toFixed(1) + " nA";
+    infoEl.className = "info-box success";
+    infoEl.textContent = "✅ Photoelektronen fließen zur Anode. Je kürzer die Wellenlänge, desto mehr Photonen pro Sekunde bei gleicher Lichtleistung.";
+    startFotozelleAnimation();
+  } else {
+    currentEl.textContent = "Photostrom: 0 nA";
+    infoEl.className = "info-box danger";
+    infoEl.textContent = "❌ Kein Photostrom nachweisbar! Die Wellenlänge liegt über der Grenzwellenlänge dieser Kathode (λ₀ ≈ " + LAMBDA0_FOTOZELLE.toFixed(0) + " nm).";
+    stopFotozelleAnimation();
+  }
+}
+
+function toggleFotozelleLight() {
+  fotozelleOn = !fotozelleOn;
+  updateFotozelle();
+}
+
+function startFotozelleAnimation() {
+  stopFotozelleAnimation();
+  const g = document.getElementById("fotozelle-electrons");
+  fotozelleTimer = setInterval(() => {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", "95");
+    c.setAttribute("cy", 90 + Math.random() * 20);
+    c.setAttribute("r", "3");
+    c.setAttribute("fill", "#ffe066");
+    g.appendChild(c);
+    let x = 95;
+    const move = setInterval(() => {
+      x += 15;
+      c.setAttribute("cx", x);
+      if (x > 390) { clearInterval(move); c.remove(); }
+    }, 40);
+  }, 200);
+}
+function stopFotozelleAnimation() {
+  if (fotozelleTimer) { clearInterval(fotozelleTimer); fotozelleTimer = null; }
+  document.getElementById("fotozelle-electrons").innerHTML = "";
+}
+
+
+updateFotozelle();
+</script>
+</body>
+</html>

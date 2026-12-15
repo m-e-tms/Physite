@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Stromkreis – Elektrische Schaltkreise</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="stromkreis-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="1">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section>
+<div class="card">
+  <p class="eyebrow">Schritt 1 von 9</p>
+  <h1>Der Stromkreis</h1>
+  <p>Eine Lampe leuchtet nur, wenn der Strom einen <strong>geschlossenen Weg</strong> von der Quelle durch den Verbraucher und zurück findet. Probiere es aus: Öffne und schließe den Schalter.</p>
+
+  <div class="widget"><div id="sim"></div></div>
+
+  <div class="widget">
+    <h3>Die vier Bestandteile</h3>
+    <div class="feature-grid">
+      <div class="feature-tile"><div class="icon">🔋</div><h4>Quelle</h4><p>Batterie, Netzteil, Steckdose. Sie trennt Ladungen und liefert die Spannung.</p></div>
+      <div class="feature-tile"><div class="icon">🔌</div><h4>Leitungen</h4><p>Metalldrähte mit vielen frei beweglichen Elektronen, meist Kupfer.</p></div>
+      <div class="feature-tile"><div class="icon">💡</div><h4>Verbraucher</h4><p>Lampe, Motor, Heizung: Hier wird elektrische Energie umgewandelt.</p></div>
+      <div class="feature-tile"><div class="icon">🔘</div><h4>Schalter</h4><p>Öffnet oder schließt den Kreis. Offen heißt: kein Strom.</p></div>
+    </div>
+    <div class="callout key"><span class="callout-icon">🔁</span><div class="callout-text">Der Strom wird <strong>nicht verbraucht</strong>. Die Stromstärke ist vor und nach der Lampe gleich groß. Verbraucht wird die <em>Energie</em>, die die Ladungen mitbringen.</div></div>
+  </div>
+
+  <div class="widget">
+    <h3>Leiter und Nichtleiter</h3>
+    <div class="compare-container">
+      <div class="compare-box success"><h3>Leiter</h3><ul><li>Metalle (Kupfer, Silber, Aluminium)</li><li>Graphit</li><li>Salzwasser</li><li>Der Mensch (!)</li></ul></div>
+      <div class="compare-box danger"><h3>Nichtleiter (Isolatoren)</h3><ul><li>Kunststoff, Gummi</li><li>Glas, Porzellan</li><li>Trockenes Holz, Luft</li><li>Destilliertes Wasser</li></ul></div>
+    </div>
+    <details class="fold"><summary>Warum leiten Metalle?</summary><div class="fold-body"><p>In Metallen sind Elektronen nicht an einzelne Atome gebunden, sondern frei beweglich („Elektronengas“). Legt man eine Spannung an, setzt sich dieses Gas in Bewegung. In Isolatoren sind alle Elektronen fest gebunden.</p></div></details>
+    <details class="fold rot"><summary>Wirkungen des elektrischen Stroms</summary><div class="fold-body">
+      <p>🔥 <strong>Wärme</strong> (Herd, Föhn, Glühlampe) · 💡 <strong>Licht</strong> (Glühlampe, LED) · 🧲 <strong>Magnetismus</strong> (Elektromagnet, Motor) · ⚗️ <strong>Chemie</strong> (Elektrolyse, Galvanisieren) · 🧬 <strong>Wirkung auf den Körper</strong> (gefährlich ab etwa 50 mA).</p></div></details>
+    <details class="fold gelb"><summary>Kurzschluss und Sicherung</summary><div class="fold-body">
+      <p>Verbindet man die Pole der Quelle direkt mit einer Leitung, fließt wegen des winzigen Widerstands ein riesiger Strom. Die Leitung erhitzt sich, es droht Brand. Eine <strong>Sicherung</strong> schmilzt oder schaltet dann ab und unterbricht den Kreis.</p></div></details>
+    <details class="fold lila"><summary>Etwas Geschichte</summary><div class="fold-body">
+      <p>1800 baute Alessandro Volta die erste Batterie, die „Voltasche Säule“. 1879 brachte Thomas Edison die praxistaugliche Kohlefaden-Glühlampe auf den Markt – im selben Jahr, in dem Edwin Hall seinen Effekt entdeckte.</p></div></details>
+  </div>
+  <p class="source-note">Inhaltlich orientiert an den Themen „Einfache Stromkreise“ und „Elektrische Grundgrößen“ von LEIFIphysik (leifiphysik.de); Texte und Simulation sind eigenständig formuliert.</p>
+</div>
+</section>
+<div class="card" style="margin-top:0;"><div class="nav-buttons" style="justify-content:flex-end;"><a class="btn" href="stromkreis-2-stromrichtung.html">Weiter →</a></div></div>
+<script src="stromkreis-common.js"></script>
+<script>
+Sim("sim", { bl: [[L()]], U: 6 });
+</script>
+</body>
+</html>

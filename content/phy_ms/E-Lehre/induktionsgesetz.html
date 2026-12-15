@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elektromagnetische Induktion – Induktionsgesetz</title>
+<link rel="stylesheet" href="../../../resources/Vorlage_Standard/test.css">
+<style>
+  /* Ergänzende Regeln – bestehendes Design bleibt unverändert */
+  body { padding-top: 20px; }
+  section { scroll-margin-top: 20px; }
+  .hidden { display: none; }
+  .widget input[type="range"] { width: 80%; vertical-align: middle; }
+  .widget label { display: inline-block; width: 100%; margin: 15px 0 5px; font-size: 22px; }
+  .widget .readout { font-size: 22px; }
+  table.formel-tab { margin: 20px auto; border-collapse: collapse; font-size: 24px; }
+  table.formel-tab td, table.formel-tab th { border: 1px solid #ffffff; padding: 8px 16px; }
+  .loesung-btn {
+    font-size: 22px; padding: 10px 25px; margin-top: 15px;
+    border-radius: 10px; border: 2px solid #ffffff; background-color: #440044;
+    color: #ffffff; cursor: pointer;
+  }
+  .loesung-btn:hover { background-color: #660066; }
+  .aufgabe { text-align: left; margin: 30px 0; padding-bottom: 20px; border-bottom: 1px dashed #ffffff; }
+  .loesung-box { text-align: left; margin-top: 10px; }
+</style>
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js" defer data-physite-nav></script>
+</head>
+<body>
+
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section id="uebersicht">
+  <div class="card">
+    <h1>Elektromagnetische Induktion</h1>
+    <canvas id="introCanvas" class="left" width="120" height="120"></canvas>
+    <p>
+      Ohne elektromagnetische Induktion gäbe es keinen elektrischen Strom aus der Steckdose:
+      Praktisch der gesamte weltweit erzeugte Strom entsteht durch Induktion in Generatoren –
+      egal ob im Kohlekraftwerk, im Windrad oder im Wasserkraftwerk. Auch Transformatoren,
+      induktive Ladegeräte und Metalldetektoren nutzen dieses Prinzip.
+    </p>
+    <p>
+      Physikalisch beschreibt die Induktion, wie eine <b>Änderung eines Magnetfeldes</b> eine
+      <b>elektrische Spannung</b> erzeugen kann. Damit stellt sie die Umkehrung des Zusammenhangs
+      "elektrischer Strom erzeugt Magnetfeld" dar und verbindet Elektrizitätslehre und Magnetismus
+      zu einem gemeinsamen Themengebiet, dem Elektromagnetismus.
+    </p>
+  </div>
+</section>
+
+
+<section id="grundlagen">
+  <div class="card">
+    <h3>Grundlagen</h3>
+    <p>
+      Zentral für die Induktion ist der Begriff des <span class="box">magnetischen Flusses Φ</span>.
+      Er beschreibt, wie viele Feldlinien eines Magnetfeldes durch eine Fläche hindurchtreten.
+      Je größer die Fläche, je stärker das Feld und je senkrechter die Feldlinien zur Fläche stehen,
+      desto größer ist der magnetische Fluss.
+    </p>
+    <p>
+      Das <span class="box">Induktionsgesetz</span> besagt: Immer wenn sich der magnetische Fluss
+      durch eine Leiterschleife oder Spule <b>zeitlich ändert</b>, wird in dieser Schleife eine
+      <span class="box">Induktionsspannung U<sub>ind</sub></span> erzeugt. Eine Änderung des Flusses
+      kann entstehen durch:
+    </p>
+    <p style="text-align:left; margin-left:10%;">
+      • Bewegung eines Magneten relativ zur Spule<br>
+      • Veränderung der Stärke des Magnetfeldes<br>
+      • Veränderung der Fläche der Leiterschleife<br>
+      • Drehung der Spule im Magnetfeld (Generatorprinzip)
+    </p>
+    <p>
+      Die Richtung des induzierten Stroms wird durch die <span class="box">Lenzsche Regel</span>
+      bestimmt: Der induzierte Strom fließt stets so, dass er seiner Ursache – also der Änderung
+      des Flusses – entgegenwirkt. Das ist eine Konsequenz der Energieerhaltung: Ohne diesen
+      "Widerstand" könnte man Energie aus dem Nichts gewinnen.
+    </p>
+  </div>
+</section>
+
+
+<section id="formeln">
+  <div class="card">
+    <h3>Wichtige Formeln und Größen</h3>
+    <p>Magnetischer Fluss durch eine Fläche:</p>
+    <p class="box" style="font-size:28px;">Φ = B · A · cos(α)</p>
+    <p>Faradaysches Induktionsgesetz (allgemein):</p>
+    <p class="box" style="font-size:28px;">U<sub>ind</sub> = − N · (ΔΦ / Δt)</p>
+    <p>Für einen geraden Leiter, der sich mit Geschwindigkeit v im Feld bewegt:</p>
+    <p class="box" style="font-size:28px;">U<sub>ind</sub> = B · l · v</p>
+    <p>Für eine mit konstanter Winkelgeschwindigkeit ω rotierende Spule (Generatorprinzip):</p>
+    <p class="box" style="font-size:28px;">U(t) = U₀ · sin(ω t) &nbsp;&nbsp; mit &nbsp;&nbsp; U₀ = N · B · A · ω</p>
+
+
+    <table class="formel-tab">
+      <tr><th>Symbol</th><th>Bedeutung</th><th>Einheit</th></tr>
+      <tr><td>Φ</td><td>magnetischer Fluss</td><td>Weber (Wb) = T·m²</td></tr>
+      <tr><td>B</td><td>magnetische Flussdichte</td><td>Tesla (T)</td></tr>
+      <tr><td>A</td><td>Fläche der Leiterschleife</td><td>m²</td></tr>
+      <tr><td>α</td><td>Winkel zwischen B und Flächennormale</td><td>Grad / rad</td></tr>
+      <tr><td>N</td><td>Windungszahl der Spule</td><td>–</td></tr>
+      <tr><td>U<sub>ind</sub></td><td>induzierte Spannung</td><td>Volt (V)</td></tr>
+      <tr><td>ω</td><td>Winkelgeschwindigkeit (ω = 2πf)</td><td>rad/s</td></tr>
+    </table>
+  </div>
+</section>
+
+
+<section id="interaktiv">
+  <div class="card">
+    <h3>Interaktive Simulation: Generatorprinzip</h3>
+    <p>
+      Verändere die Parameter und beobachte, wie sich die rotierende Spule im Magnetfeld
+      und die dabei erzeugte Wechselspannung verhalten.
+    </p>
+    <div class="widget">
+      <label for="rangeN">Windungszahl N: <span id="nVal">200</span></label>
+      <input type="range" id="rangeN" min="1" max="500" value="200">
+
+
+      <label for="rangeB">Flussdichte B: <span id="bVal">0.5</span> T</label>
+      <input type="range" id="rangeB" min="0.1" max="2" step="0.1" value="0.5">
+
+
+      <label for="rangeA">Spulenfläche A: <span id="aVal">50</span> cm²</label>
+      <input type="range" id="rangeA" min="10" max="200" step="5" value="50">
+
+
+      <label for="rangeF">Drehfrequenz f: <span id="fVal">1.0</span> Hz</label>
+      <input type="range" id="rangeF" min="0.1" max="5" step="0.1" value="1.0">
+
+
+      <p class="readout">Berechnete Scheitelspannung: <span class="box" id="u0Val">0 V</span></p>
+      <p class="readout">Aktueller Momentanwert: <span class="box" id="utVal">0 V</span></p>
+
+
+      <canvas id="coilCanvas" width="360" height="200"></canvas>
+      <canvas id="graphCanvas" width="360" height="200"></canvas>
+    </div>
+  </div>
+</section>
+
+
+<section id="beispiele">
+  <div class="card">
+    <h3>Anschauliche Beispiele</h3>
+    <p>
+      <b>Generator im Kraftwerk:</b> Eine Turbine (angetrieben durch Wasser, Wind oder Dampf)
+      dreht eine Spule zwischen zwei Magnetpolen. Durch die ständige Änderung des magnetischen
+      Flusses entsteht eine sinusförmige Wechselspannung – genau das Prinzip aus der Simulation
+      oben, nur mit sehr viel größeren Werten für N, B und A.
+    </p>
+    <p>
+      <b>Transformator:</b> Zwei Spulen sind über einen gemeinsamen Eisenkern magnetisch
+      gekoppelt. Ändert sich der Strom (und damit das Magnetfeld) in der Primärspule, wird in
+      der Sekundärspule durch Induktion eine Spannung erzeugt – so lassen sich Spannungen
+      hoch- oder heruntertransformieren.
+    </p>
+    <p>
+      <b>Induktionsherd:</b> Eine Spule unter der Kochfläche erzeugt ein schnell wechselndes
+      Magnetfeld. Im Boden des (ferromagnetischen) Kochtopfs werden dadurch Wirbelströme
+      induziert, die den Topf direkt erhitzen.
+    </p>
+    <p>
+      <b>Wirbelstrombremse:</b> Bewegt sich ein Leiter durch ein Magnetfeld, werden Wirbelströme
+      induziert, die nach der Lenzschen Regel der Bewegung entgegenwirken – dieses Prinzip
+      wird z. B. bei Zug- und Achterbahnbremsen berührungslos genutzt.
+    </p>
+  </div>
+</section>
+
+
+<section id="zusammenfassung">
+  <div class="card">
+    <h3>Zusammenfassung</h3>
+    <p style="text-align:left; margin-left:10%;">
+      • Eine Änderung des magnetischen Flusses Φ durch eine Leiterschleife induziert eine Spannung U<sub>ind</sub>.<br>
+      • Es gilt: U<sub>ind</sub> = −N · (ΔΦ/Δt).<br>
+      • Die Lenzsche Regel legt die Richtung des induzierten Stroms fest (Gegenwirkung zur Ursache).<br>
+      • Eine rotierende Spule im Magnetfeld erzeugt eine sinusförmige Wechselspannung: das Generatorprinzip.<br>
+      • Anwendungen: Generatoren, Transformatoren, Induktionsherde, Wirbelstrombremsen.
+    </p>
+  </div>
+</section>
+
+
+<section id="aufgaben">
+  <div class="card">
+    <h3>Aufgaben</h3>
+
+
+    <div class="aufgabe">
+      <p><b>Aufgabe 1 (leicht):</b> Eine Leiterschleife mit der Fläche A = 20 cm² befindet sich
+      senkrecht zu einem homogenen Magnetfeld mit B = 0,8 T. Berechne den magnetischen Fluss Φ.</p>
+      <button class="loesung-btn" onclick="toggle('loesung1')">Lösung anzeigen/verbergen</button>
+      <div id="loesung1" class="loesung-box hidden">
+        <p>Φ = B · A = 0,8 T · 0,0020 m² = 0,0016 Wb = 1,6 mWb</p>
+      </div>
+    </div>
+
+
+    <div class="aufgabe">
+      <p><b>Aufgabe 2 (mittel):</b> In einer Spule mit N = 150 Windungen ändert sich der magnetische
+      Fluss innerhalb von 0,2 s von 0,004 Wb auf 0,001 Wb. Berechne die induzierte Spannung.</p>
+      <button class="loesung-btn" onclick="toggle('loesung2')">Lösung anzeigen/verbergen</button>
+      <div id="loesung2" class="loesung-box hidden">
+        <p>ΔΦ = 0,001 − 0,004 = −0,003 Wb<br>
+        U<sub>ind</sub> = −N · ΔΦ/Δt = −150 · (−0,003/0,2) = 2,25 V</p>
+      </div>
+    </div>
+
+
+    <div class="aufgabe">
+      <p><b>Aufgabe 3 (schwer):</b> Eine Generatorspule mit N = 300 Windungen und Fläche
+      A = 40 cm² rotiert mit einer Frequenz von f = 50 Hz in einem Feld mit B = 0,6 T.
+      a) Berechne die Scheitelspannung U₀. b) Berechne die Momentanspannung nach t = 2 ms
+      (Startpunkt bei α = 0°).</p>
+      <button class="loesung-btn" onclick="toggle('loesung3')">Lösung anzeigen/verbergen</button>
+      <div id="loesung3" class="loesung-box hidden">
+        <p>ω = 2π·f = 2π·50 ≈ 314,16 rad/s<br>
+        U₀ = N·B·A·ω = 300 · 0,6 · 0,0040 · 314,16 ≈ 226,2 V<br><br>
+        U(t) = U₀ · sin(ωt) = 226,2 · sin(314,16 · 0,002) ≈ 226,2 · sin(0,628) ≈ 133,4 V</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<script>
+function toggle(id) {
+  document.getElementById(id).classList.toggle('hidden');
+}
+
+
+// --- Einführungsgrafik (Magnet mit N/S-Pol) auf Canvas gezeichnet ---
+(function drawIntroMagnet() {
+  const c = document.getElementById('introCanvas');
+  const ctx = c.getContext('2d');
+
+
+  // Nordpol (rot)
+  ctx.fillStyle = '#c0392b';
+  ctx.fillRect(10, 30, 40, 60);
+  // Südpol (dunkelblau/grau)
+  ctx.fillStyle = '#2c3e50';
+  ctx.fillRect(70, 30, 40, 60);
+
+
+  // Beschriftung
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 26px Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('N', 30, 62);
+  ctx.fillText('S', 90, 62);
+
+
+  // Feldlinien zwischen den Polen
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  [45, 60, 75].forEach((y) => {
+    ctx.beginPath();
+    ctx.moveTo(50, y);
+    ctx.lineTo(70, y);
+    ctx.stroke();
+  });
+})();
+
+
+const rangeN = document.getElementById('rangeN');
+const rangeB = document.getElementById('rangeB');
+const rangeA = document.getElementById('rangeA');
+const rangeF = document.getElementById('rangeF');
+
+
+const nVal = document.getElementById('nVal');
+const bVal = document.getElementById('bVal');
+const aVal = document.getElementById('aVal');
+const fVal = document.getElementById('fVal');
+const u0Val = document.getElementById('u0Val');
+const utVal = document.getElementById('utVal');
+
+
+const coilCanvas = document.getElementById('coilCanvas');
+const coilCtx = coilCanvas.getContext('2d');
+const graphCanvas = document.getElementById('graphCanvas');
+const graphCtx = graphCanvas.getContext('2d');
+
+
+let t = 0;
+let lastTime = null;
+
+
+function getParams() {
+  const N = parseFloat(rangeN.value);
+  const B = parseFloat(rangeB.value);
+  const A_cm2 = parseFloat(rangeA.value);
+  const A_m2 = A_cm2 / 10000;
+  const f = parseFloat(rangeF.value);
+  const omega = 2 * Math.PI * f;
+  const U0 = N * B * A_m2 * omega;
+  return { N, B, A_m2, f, omega, U0 };
+}
+
+
+function updateLabels(p) {
+  nVal.textContent = p.N;
+  bVal.textContent = p.B.toFixed(1);
+  aVal.textContent = document.getElementById('rangeA').value;
+  fVal.textContent = p.f.toFixed(1);
+  u0Val.textContent = p.U0.toFixed(1) + ' V';
+}
+
+
+function drawCoil(angle, p) {
+  const w = coilCanvas.width, h = coilCanvas.height;
+  coilCtx.clearRect(0, 0, w, h);
+  coilCtx.fillStyle = '#ffffff';
+  coilCtx.fillRect(0, 0, w, h);
+
+
+  // Magnetpole
+  coilCtx.fillStyle = '#c0392b';
+  coilCtx.fillRect(10, h/2 - 50, 40, 100);
+  coilCtx.fillStyle = '#2c3e50';
+  coilCtx.fillRect(w - 50, h/2 - 50, 40, 100);
+  coilCtx.fillStyle = '#000000';
+  coilCtx.font = '20px Arial';
+  coilCtx.fillText('N', 25, h/2 + 7);
+  coilCtx.fillText('S', w - 35, h/2 + 7);
+
+
+  // Feldlinien
+  coilCtx.strokeStyle = '#888888';
+  coilCtx.lineWidth = 1;
+  for (let y = h/2 - 40; y <= h/2 + 40; y += 20) {
+    coilCtx.beginPath();
+    coilCtx.moveTo(50, y);
+    coilCtx.lineTo(w - 50, y);
+    coilCtx.stroke();
+  }
+
+
+  // Rotierende Spule (Ellipse zur Simulation der Drehung, Foreshortening)
+  const cx = w / 2, cy = h / 2;
+  const scaleX = Math.abs(Math.cos(angle));
+  const flowSign = Math.cos(angle) >= 0 ? 1 : -1;
+  coilCtx.save();
+  coilCtx.translate(cx, cy);
+  coilCtx.scale(Math.max(scaleX, 0.05), 1);
+  coilCtx.beginPath();
+  coilCtx.ellipse(0, 0, 45, 55, 0, 0, 2 * Math.PI);
+  coilCtx.strokeStyle = flowSign > 0 ? '#e74c3c' : '#2980b9';
+  coilCtx.lineWidth = 6;
+  coilCtx.stroke();
+  coilCtx.restore();
+}
+
+
+// Feste Achsen-Skalierung, damit Amplituden- und Frequenzänderungen
+// tatsächlich sichtbar werden (kein automatisches Anpassen der Skala).
+const GRAPH_U_MAX = 700;      // feste Spannungsskala in Volt (+/- 700 V)
+const GRAPH_TIME_WINDOW = 2;  // feste Zeitfenster-Breite in Sekunden
+const GRAPH_MARGIN_LEFT = 45; // Platz für die Spannungs-Beschriftung
+
+
+function drawGraph(p) {
+  const w = graphCanvas.width, h = graphCanvas.height;
+  const plotLeft = GRAPH_MARGIN_LEFT;
+  const plotW = w - plotLeft;
+  const midY = h / 2;
+  const yScale = (h / 2 - 15) / GRAPH_U_MAX;
+
+
+  graphCtx.clearRect(0, 0, w, h);
+  graphCtx.fillStyle = '#ffffff';
+  graphCtx.fillRect(0, 0, w, h);
+
+
+  // Horizontale Gitterlinien mit fester Spannungsskala
+  graphCtx.strokeStyle = '#dddddd';
+  graphCtx.fillStyle = '#555555';
+  graphCtx.font = '11px Arial';
+  graphCtx.textAlign = 'right';
+  for (let u = -GRAPH_U_MAX; u <= GRAPH_U_MAX; u += 100) {
+    const py = midY - u * yScale;
+    graphCtx.beginPath();
+    graphCtx.moveTo(plotLeft, py);
+    graphCtx.lineTo(w, py);
+    graphCtx.stroke();
+    graphCtx.fillText(u + ' V', plotLeft - 4, py + 3);
+  }
+
+
+  // Nulllinie hervorheben
+  graphCtx.strokeStyle = '#999999';
+  graphCtx.beginPath();
+  graphCtx.moveTo(plotLeft, midY);
+  graphCtx.lineTo(w, midY);
+  graphCtx.stroke();
+
+
+  // Feste Zeitachse
+  const tStart = t - GRAPH_TIME_WINDOW;
+  graphCtx.strokeStyle = '#8e44ad';
+  graphCtx.lineWidth = 2;
+  graphCtx.beginPath();
+  for (let px = 0; px <= plotW; px++) {
+    const tx = tStart + (px / plotW) * GRAPH_TIME_WINDOW;
+    const u = p.U0 * Math.sin(p.omega * tx);
+    const py = midY - u * yScale;
+    if (px === 0) graphCtx.moveTo(plotLeft + px, py);
+    else graphCtx.lineTo(plotLeft + px, py);
+  }
+  graphCtx.stroke();
+
+
+  const uNow = p.U0 * Math.sin(p.omega * t);
+  graphCtx.fillStyle = '#8e44ad';
+  graphCtx.beginPath();
+  graphCtx.arc(w - 2, midY - uNow * yScale, 4, 0, 2 * Math.PI);
+  graphCtx.fill();
+
+
+  utVal.textContent = uNow.toFixed(2) + ' V';
+}
+
+
+function loop(timestamp) {
+  if (lastTime === null) lastTime = timestamp;
+  const dt = (timestamp - lastTime) / 1000;
+  lastTime = timestamp;
+  t += dt;
+
+
+  const p = getParams();
+  updateLabels(p);
+  const angle = p.omega * t;
+  drawCoil(angle, p);
+  drawGraph(p);
+
+
+  requestAnimationFrame(loop);
+}
+
+
+[rangeN, rangeB, rangeA, rangeF].forEach(el => {
+  el.addEventListener('input', () => { const p = getParams(); updateLabels(p); });
+});
+
+
+requestAnimationFrame(loop);
+</script>
+
+
+</body>
+</html>

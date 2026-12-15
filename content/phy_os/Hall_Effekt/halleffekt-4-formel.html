@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Hall-Formel – Der Hall-Effekt</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="halleffekt-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="4">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+
+<section id="step-4">
+<div class="card">
+    <p class="eyebrow">Schritt 4 von 9</p>
+    <h1>Die Hall-Formel</h1>
+    <p>Aus dem Kräftegleichgewicht lässt sich die Hallspannung allgemein berechnen. Klick dich
+    Schritt für Schritt durch die Herleitung.</p>
+
+    <div class="widget">
+      <div class="deriv-step shown" id="ds-1">
+        <strong>1. Kräftegleichgewicht.</strong> Lorentzkraft und elektrische Kraft sind gleich groß:
+        <span class="formel">e · v · B = e · U<sub>H</sub> / b &nbsp;⇒&nbsp; U<sub>H</sub> = b · v · B</span>
+      </div>
+      <div class="deriv-step" id="ds-2">
+        <strong>2. Driftgeschwindigkeit aus dem Strom.</strong> Bei der Ladungsträgerdichte n und
+        dem Querschnitt A = b · d fließt der Strom
+        <span class="formel">I = n · e · v · b · d &nbsp;⇒&nbsp; v = I / (n · e · b · d)</span>
+      </div>
+      <div class="deriv-step" id="ds-3">
+        <strong>3. Einsetzen.</strong> Die Breite b kürzt sich heraus:
+        <span class="formel">U<sub>H</sub> = b · B · I / (n · e · b · d) = (1 / (n · e)) · I · B / d</span>
+      </div>
+      <div class="deriv-step" id="ds-4">
+        <strong>4. Hall-Konstante.</strong> Den Materialfaktor fasst man zusammen:
+        <span class="formel">R<sub>H</sub> = 1 / (n · e) &nbsp;⇒&nbsp; U<sub>H</sub> = R<sub>H</sub> · I · B / d</span>
+        <span style="display:block; margin-top:10px;">Das Vorzeichen von R<sub>H</sub> zeigt die Ladungsträgerart:
+        negativ bei Elektronen, positiv bei Löchern.</span>
+      </div>
+
+      <div style="text-align:center;">
+        <button class="btn" id="ds-weiter" onclick="naechsterSchritt()">Nächster Schritt →</button>
+        <button class="btn" onclick="zuruecksetzen()">Zurücksetzen</button>
+      </div>
+    </div>
+
+    <div class="widget" id="hall-effekt">
+      <h3>Zweiter Weg: über das Hall-Feld E<sub>H</sub></h3>
+      <div class="deriv-step shown">
+        <strong>1. Gleichgewicht der Kräfte.</strong> Die Ladungstrennung wächst, bis das entstehende Hall-Feld <i>E</i><sub>H</sub> die Lorentzkraft genau aufhebt:
+        <span class="formel">e · E<sub>H</sub> = e · v · B</span>
+      </div>
+      <div class="deriv-step shown">
+        <strong>2. Einsetzen.</strong> Mit <i>E</i><sub>H</sub> = <i>U</i><sub>H</sub> / <i>b</i> (Breite des Plättchens) und <i>v</i> = <i>I</i> / (<i>n</i> · <i>e</i> · <i>b</i> · <i>d</i>) ergibt sich:
+        <span class="formel">U<sub>H</sub> = (I · B) / (n · e · d)</span>
+      </div>
+      <div class="deriv-step shown">
+        <strong>3. Nach B auflösen.</strong> So wird aus der Spannung eine Messgröße:
+        <span class="formel">B = (U<sub>H</sub> · n · e · d) / I</span>
+      </div>
+
+      <h3>Die Formelzeichen</h3>
+      <div class="feature-grid">
+        <div class="feature-tile"><div class="icon">I</div><h4>Steuerstrom</h4><p>Strom durch das Plättchen.</p></div>
+        <div class="feature-tile"><div class="icon">n</div><h4>Ladungsträgerdichte</h4><p>Anzahl der Ladungsträger pro Volumen.</p></div>
+        <div class="feature-tile"><div class="icon">e</div><h4>Elementarladung</h4><p>e = 1,602 · 10<sup>-19</sup> C</p></div>
+        <div class="feature-tile"><div class="icon">d</div><h4>Plättchendicke</h4><p>Ausdehnung in Richtung des Magnetfelds.</p></div>
+      </div>
+
+      <div class="callout key">
+        <span class="callout-icon">💡</span>
+        <div class="callout-text">Mit der Hall-Konstante <i>R</i><sub>H</sub> = 1 / (<i>n</i> · <i>e</i>) gilt auch <i>U</i><sub>H</sub> = <i>R</i><sub>H</sub> · <i>I</i> · <i>B</i> / <i>d</i>. Bei konstantem Strom ist die Hall-Spannung <strong>direkt proportional zur Flussdichte</strong> – das macht sie zur Messgröße.</div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Was passiert, wenn du … verdoppelst?</h3>
+      <div style="text-align:center;">
+        <select id="p4-wahl" onchange="verdoppeln()">
+          <option value="I">die Stromstärke I</option>
+          <option value="B">die Flussdichte B</option>
+          <option value="d">die Plattendicke d</option>
+          <option value="n">die Ladungsträgerdichte n</option>
+        </select>
+      </div>
+      <div class="info-box" id="p4-antwort"></div>
+    </div>
+  </div>
+</section>
+
+<div class="card" style="margin-top:0;">
+  <div class="nav-buttons">
+    <a class="btn" href="halleffekt-3-kraefte.html">← Zurück</a>
+    <a class="btn" href="halleffekt-5-rechner.html">Weiter →</a>
+  </div>
+</div>
+
+<script src="halleffekt-common.js"></script>
+<script>
+let sichtbar = 1;
+function naechsterSchritt() {
+  if (sichtbar < 4) {
+    sichtbar++;
+    document.getElementById("ds-" + sichtbar).classList.add("shown");
+  }
+  document.getElementById("ds-weiter").disabled = sichtbar >= 4;
+}
+function zuruecksetzen() {
+  for (let i = 2; i <= 4; i++) document.getElementById("ds-" + i).classList.remove("shown");
+  sichtbar = 1;
+  document.getElementById("ds-weiter").disabled = false;
+}
+function verdoppeln() {
+  const w = document.getElementById("p4-wahl").value;
+  const t = {
+    I: ["info-box success", "U_H wird doppelt so groß (U_H ~ I)."],
+    B: ["info-box success", "U_H wird doppelt so groß (U_H ~ B)."],
+    d: ["info-box warning", "U_H halbiert sich (U_H ~ 1/d): Bei dünneren Plättchen ist die Hallspannung größer."],
+    n: ["info-box warning", "U_H halbiert sich, denn R_H = 1/(n·e): Wenige Ladungsträger (Halbleiter) geben eine große Hallspannung."]
+  }[w];
+  const el = document.getElementById("p4-antwort");
+  el.className = t[0];
+  el.textContent = t[1];
+}
+verdoppeln();
+</script>
+</body>
+</html>

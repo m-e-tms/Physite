@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spannung und Stromstärke – Elektrische Schaltkreise</title>
+<link rel="stylesheet" href="test.css">
+<link rel="stylesheet" href="photoeffekt-erweiterung.css">
+<link rel="stylesheet" href="stromkreis-erweiterung.css">
+<link rel="stylesheet" href="../../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
+</head>
+<body data-step="3">
+<nav class="physite-nav" aria-label="Physite"></nav>
+
+<section>
+<div class="card">
+  <p class="eyebrow">Schritt 3 von 9</p>
+  <h1>Spannung und Stromstärke</h1>
+  <p>Zwei Größen beschreiben jeden Stromkreis: <strong>wie viel</strong> Ladung fließt (Stromstärke) und <strong>wie stark</strong> sie angetrieben wird (Spannung).</p>
+
+  <div class="widget">
+    <h3>⚡ Stromstärke I</h3>
+    <div class="formula-card"><span class="box">I = Q / t</span><span class="caption">Ladung Q (in Coulomb), die in der Zeit t (in Sekunden) durch einen Querschnitt fließt. 1 A = 1 C / 1 s.</span></div>
+    <div class="slider-row"><label>Stromstärke I: <span class="value-readout" id="vi"></span></label><input type="range" id="si" min="0.01" max="2" step="0.01" value="0.5" oninput="rechne()"></div>
+    <div class="slider-row"><label>Zeit t: <span class="value-readout" id="vt"></span></label><input type="range" id="st" min="1" max="60" step="1" value="10" oninput="rechne()"></div>
+    <div class="results"><div class="group"><h4>Durch die Leitung geflossen</h4><span id="rq"></span><span id="rn"></span></div></div>
+    <div class="callout"><span class="callout-icon">🔢</span><div class="callout-text">Eine einzelne Elementarladung ist winzig: e = 1,602 · 10⁻¹⁹ C. Schon bei 1 A fließen jede Sekunde etwa 6,2 · 10¹⁸ Elektronen durch den Draht.</div></div>
+  </div>
+
+  <div class="widget">
+    <h3>🔋 Spannung U</h3>
+    <div class="formula-card"><span class="box">U = W / Q</span><span class="caption">Energie W, die die Quelle je Ladung Q übertragen kann. 1 V = 1 J / 1 C.</span></div>
+    <p style="font-size:19px">Die Spannung ist der „Druckunterschied“ zwischen Plus- und Minuspol. Sie treibt den Strom an – selbst fließt sie aber nicht. Man spricht von der Spannung <em>an</em> einem Bauteil und vom Strom <em>durch</em> ein Bauteil.</p>
+    <table class="data-table"><thead><tr><th>Beispiel</th><th>Spannung</th></tr></thead><tbody>
+      <tr><td>Knopfzelle</td><td>1,5 V</td></tr><tr><td>Taschenlampen-Flachbatterie</td><td>4,5 V</td></tr><tr><td>Autobatterie</td><td>12 V</td></tr>
+      <tr><td>Steckdose (Deutschland)</td><td>230 V</td></tr><tr><td>Oberleitung der Bahn</td><td>15 000 V</td></tr><tr><td>Blitz</td><td>bis zu 10⁸ V</td></tr></tbody></table>
+    <div class="callout warn"><span class="callout-icon">⚠️</span><div class="callout-text">Gefährlich ist vor allem der <strong>Strom durch den Körper</strong>. Ab etwa 50 mA besteht Lebensgefahr. Nasse Haut leitet besser, deshalb sind auch niedrigere Spannungen riskant.</div></div>
+  </div>
+
+  <div class="widget">
+    <h3>📏 Messen im Stromkreis</h3>
+    <div class="compare-container">
+      <div class="compare-box success"><h3>Amperemeter (I)</h3><ul><li>Wird <strong>in Reihe</strong> geschaltet</li><li>Der gesamte Strom fließt hindurch</li><li>Hat einen sehr <em>kleinen</em> Eigenwiderstand</li></ul></div>
+      <div class="compare-box danger"><h3>Voltmeter (U)</h3><ul><li>Wird <strong>parallel</strong> zum Bauteil geschaltet</li><li>Es soll kaum Strom abzweigen</li><li>Hat einen sehr <em>großen</em> Eigenwiderstand</li></ul></div>
+    </div>
+  </div>
+
+  <div class="widget"><h3>Übungen</h3><div id="ue"></div></div>
+</div>
+</section>
+<div class="card" style="margin-top:0;"><div class="nav-buttons"><a class="btn" href="stromkreis-2-stromrichtung.html">← Zurück</a><a class="btn" href="stromkreis-4-widerstand.html">Weiter →</a></div></div>
+<script src="stromkreis-common.js"></script>
+<script>
+function rechne() {
+  const I = +$("si").value, t = +$("st").value, Q = I * t;
+  $("vi").textContent = komma(I, 2) + " A"; $("vt").textContent = t + " s";
+  $("rq").textContent = "Q = I · t = " + komma(Q, 2) + " C";
+  $("rn").textContent = "≈ " + fmtSci(Q / 1.602e-19, 2) + " Elektronen";
+}
+rechne();
+Uebungen("ue", () => {
+  const Q = pick([6, 12, 30, 45]), t = pick([2, 3, 5, 10]), I = pick([0.2, 0.5, 2]), t2 = pick([20, 30, 60]), W = pick([45, 90, 180]), Q2 = pick([10, 15, 30]);
+  return [
+    { q: `Durch eine Lampe fließen in ${t} s insgesamt ${Q} C. Wie groß ist die Stromstärke? (in A)`, ans: Q / t, u: "A", ex: `I = Q / t = ${Q} C / ${t} s` },
+    { q: `Ein Gerät wird ${t2} s lang von ${komma(I, 1)} A durchflossen. Wie viel Ladung fließt? (in C)`, ans: I * t2, u: "C", ex: `Q = I · t = ${komma(I, 1)} A · ${t2} s` },
+    { q: `Eine Quelle gibt an ${Q2} C eine Energie von ${W} J ab. Welche Spannung hat sie? (in V)`, ans: W / Q2, u: "V", ex: `U = W / Q = ${W} J / ${Q2} C` }
+  ];
+});
+</script>
+</body>
+</html>
