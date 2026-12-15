@@ -19,7 +19,7 @@
 <p class="timer-line">Zeit: <span id="timer" class="time-digits">00:00</span></p>
 
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 $solution = $_POST["solution"] ??0;
 $score = $_POST["score"] ??0;
 $endTime = $_POST["endTime"]??0;

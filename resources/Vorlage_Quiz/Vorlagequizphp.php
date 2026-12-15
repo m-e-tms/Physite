@@ -22,7 +22,7 @@
 <div class="widget">
 <?php
 //Körper des Php-Quizes
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 $solution = $_POST["answer"] ??0;
 $score = $_POST["score"] ??0;

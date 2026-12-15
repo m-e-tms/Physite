@@ -33,7 +33,7 @@ if (!empty($_SESSION['user_id']) && $score > 0) {
 <div class="widget">
   <h1>Spiel beendet</h1>
     <?php
-    //session_start();
+    if (session_status() === PHP_SESSION_NONE) session_start();
     $score = isset($_GET["score"]) ? intval($_GET["score"]) : 0;
     echo "<p>Punkte: $score</p>";
     ?>

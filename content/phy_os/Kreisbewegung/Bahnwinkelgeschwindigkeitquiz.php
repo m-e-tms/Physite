@@ -18,7 +18,7 @@
     <h2>Der Jahrmarktbesuch</h2>
     <p align="left"> Anton, Babara und Claus besuchen den Jahrmarkt. Dort sehen die Drei kleines Kinder-Karussel. Der Umfang dieses Karussells beträgt ca. 12m mit einem Radius von ca. 2m. Anton nimmt an einer Fahrt teil, wobei er sich ganz außen auf das Karussel setzt. Barbara läuft mit einem Abstand von 4 Metern neben Anton her. Claus will wissen, wie schnell beide sind. Er stoppt misst die Fahrtzeit mit einer Stoppuhr. Eine Karussellfahrt dauert 3 Minuten. Dabei dreht das Karussell 9 Runden. </p>
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 $solution = $_POST["answer"] ??0;
 $score = $_POST["score"] ??0;
 $tasknumber = $_POST["tasknumber"] ??1;

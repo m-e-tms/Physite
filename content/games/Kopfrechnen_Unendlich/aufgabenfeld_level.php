@@ -18,7 +18,7 @@
 <div class="widget">
 <p class="timer-line">Zeit: <span id="timer">00:00</span></p>
  <?php
- session_start();
+ if (session_status() === PHP_SESSION_NONE) session_start();
 $solution = $_POST["solution"] ?? "";
 $score = $_POST["score"] ?? 0;
 $hide = $_POST["hide"] ?? 0;
