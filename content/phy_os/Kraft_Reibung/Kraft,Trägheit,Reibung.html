@@ -3,13 +3,20 @@
 <head>
     
   <meta charset="UTF-8">
-  <link rel="stylesheet" href="../../../resources/Vorlage_Standard/test.css">
+  <link rel="stylesheet" href="test.css">
     <title>Physik-Wissen: Kraft, Trägheit & Reibung</title>
-<link rel="stylesheet" href="../../../resources/nav/physite-nav.css" data-physite-nav-css>
-<script src="../../../resources/nav/physite-nav.js" defer data-physite-nav></script>
+    <script>
+MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
+  }
+};
+</script>
+
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-<nav class="physite-nav" aria-label="Physite"></nav>
     <div class="card">
         <div class="widget">
     <h1>Kraft, Masse & Bewegung</h1>
@@ -48,16 +55,21 @@ a = F / m = 40 N / 20 kg = 2 m/s²</p>
 </ul>
 <p>Man unterscheidet Haftreibung (muss überwunden werden, damit ein ruhender Körper sich in Bewegung setzt) und Gleitreibung (wirkt während der Bewegung). Die Haftreibung ist meist etwas größer.</p>
 <p><i>Beispiel:</i> Eine Kiste mit m = 5 kg liegt auf Holz (&mu; = 0.30).<br>
-F_N = m * g = 5 kg * 9.81 m/s² = 49.05 N<br>
+    F_N = m * g = 5 kg * 9.81 m/s² = 49.05 N<br>
 F_R = &mu; * F_N = 0.30 * 49.05 N = 14.72 N</p>
+<P>Verzögerung</P>
+\[
+a = \frac{-F_R}{m}
+\]
 </div>
 
  <div class="widget">
 <h2>Formeln auf einen Blick</h2>
 <ul>
-<li>F = m * a -- Kraft = Masse * Beschleunigung</li>
+<li>F = m * a -> Kraft = Masse * Beschleunigung</li>
 <li>F = 0 => v = konstant -- Trägheitsprinzip</li>
-<li>FR = &mu; * FN -- Reibungskraft = Reibungskoeffizient * Normalkraft</li>
+<li>FR = &mu; * FN   -> Reibungskraft = Reibungskoeffizient * Normalkraft</li>
+
 </ul>
 
 

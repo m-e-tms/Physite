@@ -468,13 +468,14 @@
       const W = 500,
         H = 420;
 
-      const C = 120;
       let f = 1.5;
-      /* Straßenabschnitt im Canvas ≈ 50 m → visuelle Geschwindigkeit = m/s × px/m */
+      /* Straßenabschnitt im Canvas ≈ 200 m → visuelle Geschwindigkeit = m/s × px/m */
       const ROAD_LENGTH_M = 200;
       const PX_PER_M = W / ROAD_LENGTH_M;
 
       const C_SOUND = 340;
+      /* Wellenfronten laufen mit derselben Schallgeschwindigkeit wie in der Formel (px/s) */
+      const C = C_SOUND * PX_PER_M;
       const AUDIO_SCALE = 220;
       const ROAD_Y = 250;
       const ROAD_H = 44;
@@ -791,7 +792,7 @@
           lastEmit = t;
         }
 
-        if (t - lastEmit >= 1 / (f * 2)) {
+        if (t - lastEmit >= 1 / f) {
           lastEmit = t;
           waves.push({ x: sirenX(), y: ROAD_Y - 8, born: t });
         }
