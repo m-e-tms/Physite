@@ -4,10 +4,10 @@
 //  Passe die Zugangsdaten unten an deine MySQL-Installation an.
 // ============================================================
 
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');          // <-- Benutzername anpassen
-define('DB_PASS', '');              // <-- Passwort anpassen
-define('DB_NAME', 'mint_db');
+define('DB_HOST', '172.28.0.10');
+define('DB_USER', 'physik');          // <-- Benutzername anpassen
+define('DB_PASS', 'physik101');              // <-- Passwort anpassen
+define('DB_NAME', 'physik');
 
 function getDB(): mysqli {
     static $conn = null;

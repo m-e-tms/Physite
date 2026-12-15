@@ -1,7 +1,7 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
 if (!empty($_SESSION['user_id'])) {
-    header('Location: Hub_Mainpage/Hub_Lernseite_Mint.php');
+    header('Location: ../Hub_Mainpage/Hub_Lernseite_Mint.php');
     exit;
 }
 ?>
@@ -12,8 +12,12 @@ if (!empty($_SESSION['user_id'])) {
 <meta charset="UTF-8">
 <link rel="stylesheet" href="../../resources/test.css">
 <link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="../../resources/nav/physite-nav.css?v=5" data-physite-nav-css>
+<script src="../../resources/nav/physite-nav.js?v=5" defer data-physite-nav></script>
 </head>
 <body>
+<nav class="physite-nav" aria-label="Physite"></nav>
+
   <canvas id="space-canvas"></canvas>
   <main class="stage">
     <h1>Willkommen</h1>
